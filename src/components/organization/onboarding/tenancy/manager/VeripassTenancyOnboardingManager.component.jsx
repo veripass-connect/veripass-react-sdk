@@ -150,6 +150,7 @@ export const VeripassTenancyOnboardingManager = ({
   onEvent,
   services,
   countdownSeconds = 15,
+  mode = 'host',
   environment = 'production',
   apiKey = '',
   ...props
@@ -169,17 +170,26 @@ export const VeripassTenancyOnboardingManager = ({
   // expect a plain id, so resolve one from either shape.
   const resolvedUserId = user?.id || user?.identity;
 
+  // Host mode: the organization is created to use the host app, so there is no application step. Developer mode keeps
+  // it, for someone building a product on Veripass.
+  const isHostMode = mode !== 'developer';
+
+  const reachableView = (candidate) => {
+    if (!Object.values(VIEWS).includes(candidate)) {
+      return null;
+    }
+
+    return isHostMode && candidate === VIEWS.CREATE_APPLICATION ? VIEWS.CREATE_ORGANIZATION : candidate;
+  };
+
   const getInitialView = () => {
     if (typeof window !== 'undefined' && window.location.hash) {
-      const hashView = window.location.hash.replace('#view=', '');
-      if (Object.values(VIEWS).includes(hashView)) {
+      const hashView = reachableView(window.location.hash.replace('#view=', ''));
+      if (hashView) {
         return hashView;
       }
     }
-    if (savedState?.view && Object.values(VIEWS).includes(savedState.view)) {
-      return savedState.view;
-    }
-    return VIEWS.HUB;
+    return reachableView(savedState?.view) || VIEWS.HUB;
   };
 
   // State
@@ -232,8 +242,8 @@ export const VeripassTenancyOnboardingManager = ({
   // Handle Hash change for browser back/forward buttons
   useEffect(() => {
     const handleHashChange = () => {
-      const hashView = window.location.hash.replace('#view=', '');
-      if (Object.values(VIEWS).includes(hashView) && hashView !== view) {
+      const hashView = reachableView(window.location.hash.replace('#view=', ''));
+      if (hashView && hashView !== view) {
         setView(hashView);
       }
     };
@@ -363,11 +373,17 @@ export const VeripassTenancyOnboardingManager = ({
         break;
 
       case ACTIONS.ORGANIZATION_CONTINUE:
-        if (payload?.organization?.name && payload?.organization?.slug) {
-          setView(VIEWS.CREATE_APPLICATION);
-        } else {
+        if (!payload?.organization?.name || !payload?.organization?.slug) {
           setError('Name and slug are required.');
+          break;
         }
+
+        if (isHostMode) {
+          handleCreateAppSubmit({ organization: payload.organization, createApp: false });
+          break;
+        }
+
+        setView(VIEWS.CREATE_APPLICATION);
         break;
 
       case ACTIONS.CREATE_APP_BACK:
@@ -614,6 +630,10 @@ export const VeripassTenancyOnboardingManager = ({
             ui={ui}
             errorTitle="Setup Timeout"
             errorBody={error || 'An unexpected error occurred.'}
+            onRetry={() => {
+              setError(null);
+              setView(selectedAction === 'create-organization' ? VIEWS.CREATE_ORGANIZATION : VIEWS.HUB);
+            }}
             onBack={() => {
               setError(null);
               setView(VIEWS.HUB);
@@ -630,6 +650,7 @@ export const VeripassTenancyOnboardingManager = ({
             updateOnAction={handleUpdateOnAction}
             isLoading={loading}
             error={error}
+            isFinalStep={isHostMode}
             environment={environment}
             apiKey={apiKey}
           />
@@ -687,7 +708,7 @@ export const VeripassTenancyOnboardingManager = ({
 
     // Determine base total steps based on chosen flow
     if (selectedAction === 'create-organization') {
-      totalSteps = 2; // Create Org -> Create App
+      totalSteps = isHostMode ? 1 : 2; // Create Org (-> Create App in developer mode)
     } else if (selectedAction === 'choose-organization' || selectedAction === 'join-host') {
       totalSteps = 1; // Choose/Join
     }
@@ -707,7 +728,9 @@ export const VeripassTenancyOnboardingManager = ({
     }
 
     if (currentStep > 0 && totalSteps > 0 && currentStep <= totalSteps) {
-      return `STEP ${currentStep} OF ${totalSteps}`;
+      return (ui?.copy?.stepIndicator || 'STEP {current} OF {total}')
+        .replace('{current}', currentStep)
+        .replace('{total}', totalSteps);
     }
     return null;
   };
@@ -745,7 +768,9 @@ export const VeripassTenancyOnboardingManager = ({
                 '&:hover': { backgroundColor: 'transparent', color: '#0f172a' },
               }}
             >
-              {view === VIEWS.CHOOSE_ORGANIZATION || view === VIEWS.JOIN_HOST ? 'Back to setup' : 'Back'}
+              {view === VIEWS.CHOOSE_ORGANIZATION || view === VIEWS.JOIN_HOST
+                ? ui?.copy?.backToSetupLabel || 'Back to setup'
+                : ui?.copy?.backLabel || 'Back'}
             </Button>
             {getStepIndicator() && (
               <StepIndicator className="veripass-text-uppercase veripass-fw-bold">{getStepIndicator()}</StepIndicator>

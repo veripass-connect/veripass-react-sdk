@@ -268,7 +268,7 @@ function VeripassTenancyAllSetComponent({
         <ViewSubtitle className="veripass-text-secondary veripass-m-0">
           {copy.allSetSubtitle || 'We have successfully configured your tenancy.'}
           <br />
-          Redirecting you to your organization now.
+          {copy.allSetRedirectText || 'Redirecting you to your organization now.'}
         </ViewSubtitle>
       </header>
 
@@ -277,14 +277,14 @@ function VeripassTenancyAllSetComponent({
           <CorporateFareIcon sx={{ color: '#64748b', fontSize: '1.25rem' }} />
           <SummaryOrgName className="veripass-fw-bold">{organization.name}</SummaryOrgName>
           <BulletSeparator>•</BulletSeparator>
-          <ActiveBadge>ACTIVE</ActiveBadge>
+          <ActiveBadge>{copy.allSetActiveBadge || 'ACTIVE'}</ActiveBadge>
         </SummaryCard>
       )}
 
       {countdownSeconds > 0 && (
         <div className="veripass-mb-4 veripass-text-left">
           <CountdownContainer>
-            <CountdownLabel>Continuing to your organization...</CountdownLabel>
+            <CountdownLabel>{copy.allSetCountdownLabel || 'Continuing to your organization...'}</CountdownLabel>
             <CountdownValue>{countdown}s</CountdownValue>
           </CountdownContainer>
           <ProgressBarContainer>
@@ -302,19 +302,20 @@ function VeripassTenancyAllSetComponent({
           className="veripass-py-3 veripass-fw-bold veripass-fs-6 veripass-mb-3"
           onClick={handleContinue}
         >
-          {ui.primaryActionLabel || 'Continue'}
+          {copy.allSetContinueLabel || ui.primaryActionLabel || 'Continue'}
         </VeripassActionButton>
 
         <ActionParagraph className="veripass-m-0 veripass-mb-4">
           <ActionLink href="#" onClick={handleGoDashboard} className="veripass-text-decoration-none">
-            Go to Dashboard instead <ArrowForwardIcon sx={{ fontSize: '1rem', ml: 0.5 }} />
+            {copy.allSetDashboardLabel || 'Go to Dashboard instead'} <ArrowForwardIcon sx={{ fontSize: '1rem', ml: 0.5 }} />
           </ActionLink>
         </ActionParagraph>
       </div>
 
       <SupportFooter>
         <SupportText>
-          Having trouble? <SupportLink href="#">Contact Support</SupportLink>
+          {copy.allSetSupportText || 'Having trouble?'}{' '}
+          <SupportLink href={copy.allSetSupportHref || '#'}>{copy.allSetSupportLinkLabel || 'Contact Support'}</SupportLink>
         </SupportText>
       </SupportFooter>
     </section>

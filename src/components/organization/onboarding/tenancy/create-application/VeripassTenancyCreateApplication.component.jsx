@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Switch, CircularProgress, TextField } from '@mui/material';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import LockIcon from '@mui/icons-material/Lock';
-import ShieldIcon from '@mui/icons-material/Shield';
-import styled, { keyframes, css } from 'styled-components';
+import styled from 'styled-components';
 import { VeripassSlugInput } from '../shared/VeripassSlugInput.component';
+import { VeripassProvisioningProgress } from '../shared/VeripassProvisioningProgress.component';
 
 import { VeripassActionButton } from '@components/shared/buttons/VeripassActionButton.component';
 
@@ -92,19 +92,6 @@ const SecurityLabel = styled('span')({
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
-const GoBackLink = styled('button')({
-  color: '#6b7280',
-  fontSize: '0.875rem',
-  fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  padding: 0,
-  '&:hover': {
-    color: '#374151',
-  },
-});
-
 const NAMESPACE = 'veripass-tenancy-onboarding';
 const ACTIONS = {
   CREATE_APP_BACK: `${NAMESPACE}::create-application/back`,
@@ -127,68 +114,6 @@ const PROVISIONING_STEPS = [
   'Finishing...',
 ];
 
-const fadeSlideUp = keyframes`
-  0% {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  15% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  85% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-15px);
-  }
-`;
-
-const fadeSlideUpLast = keyframes`
-  0% {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  15% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const ProgressStepContainer = styled('div')({
-  height: '24px',
-  marginTop: '16px',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  overflow: 'hidden',
-  position: 'relative',
-});
-
-const ProgressText = styled('span')(
-  ({ $isLast, $duration }) => css`
-    font-size: 0.875rem;
-    color: #64748b;
-    font-weight: 500;
-    position: absolute;
-    font-family:
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
-    animation: ${$isLast ? fadeSlideUpLast : fadeSlideUp} ${$duration}ms ease-in-out forwards;
-  `,
-);
-
 function VeripassTenancyCreateApplicationComponent({
   ui = {},
   organization = {},
@@ -202,28 +127,8 @@ function VeripassTenancyCreateApplicationComponent({
   apiKey = '',
 }) {
   const [form, setForm] = useState(appForm);
-  const [currentStep, setCurrentStep] = useState(0);
-  const stepDuration = 2400; // ~26 seconds total for 11 steps
   const copy = ui.copy || {};
-
-  useEffect(() => {
-    if (isLoading) {
-      setCurrentStep(0);
-      const interval = setInterval(() => {
-        setCurrentStep((prev) => {
-          if (prev < PROVISIONING_STEPS.length - 1) {
-            return prev + 1;
-          }
-          clearInterval(interval);
-          return prev;
-        });
-      }, stepDuration);
-
-      return () => clearInterval(interval);
-    } else {
-      setCurrentStep(0);
-    }
-  }, [isLoading]);
+  const provisioningSteps = copy.createAppProvisioningSteps || copy.provisioningSteps || PROVISIONING_STEPS;
 
   useEffect(() => {
     if (appForm.createApp === undefined) {
@@ -339,8 +244,12 @@ function VeripassTenancyCreateApplicationComponent({
                 <RocketLaunchIcon sx={{ fontSize: '1.25rem', color: '#1e293b' }} />
               </AppFeatureIcon>
               <article>
-                <AppFeatureTitle className="veripass-fw-bold veripass-m-0">Create my first application</AppFeatureTitle>
-                <AppFeatureSubtitle className="veripass-m-0 veripass-mt-1">Generate API keys automatically</AppFeatureSubtitle>
+                <AppFeatureTitle className="veripass-fw-bold veripass-m-0">
+                  {copy.createAppToggleTitle || 'Create my first application'}
+                </AppFeatureTitle>
+                <AppFeatureSubtitle className="veripass-m-0 veripass-mt-1">
+                  {copy.createAppToggleSubtitle || 'Generate API keys automatically'}
+                </AppFeatureSubtitle>
               </article>
             </section>
             <Switch
@@ -359,14 +268,19 @@ function VeripassTenancyCreateApplicationComponent({
             />
           </header>
 
+          <AppHelperText className="veripass-m-0 veripass-mt-3">
+            {copy.createAppExplanation ||
+              'An application is a product of yours that will use Veripass to sign in its users. We generate its API keys so you can integrate it. If you only want to use this platform, you do not need one.'}
+          </AppHelperText>
+
           {form.createApp && (
             <article className="veripass-mt-4">
               <fieldset className="veripass-mb-4 veripass-mt-3 veripass-border-0 veripass-p-0">
                 <StyledTextField
                   fullWidth
-                  label="Application name"
+                  label={copy.appNameLabel || 'Application name'}
                   variant="outlined"
-                  placeholder="My First App"
+                  placeholder={copy.appNamePlaceholder || 'My First App'}
                   autoFocus
                   autoComplete="off"
                   value={form.name || ''}
@@ -378,12 +292,12 @@ function VeripassTenancyCreateApplicationComponent({
 
               <fieldset className="veripass-mb-1 veripass-border-0 veripass-p-0">
                 <aside className="veripass-d-flex veripass-justify-content-end veripass-align-items-center veripass-mb-2">
-                  {!form.isSlugEdited && <SlugAutoBadge>Auto-generated</SlugAutoBadge>}
+                  {!form.isSlugEdited && <SlugAutoBadge>{copy.slugAutoBadge || 'Auto-generated'}</SlugAutoBadge>}
                 </aside>
                 <VeripassSlugInput
-                  label={copy.slugLabel || 'Slug'}
-                  prefix="veripass.com/app/"
-                  placeholder="my-first-app"
+                  label={copy.appSlugLabel || copy.slugLabel || 'Slug'}
+                  prefix={copy.appSlugPrefix ?? 'veripass.com/app/'}
+                  placeholder={copy.appSlugPlaceholder || 'my-first-app'}
                   value={form.slug || ''}
                   onChange={handleSlugChange}
                   required={form.createApp}
@@ -392,7 +306,7 @@ function VeripassTenancyCreateApplicationComponent({
                   helperText={
                     form.slug?.length > 0 && !isSlugValid ? 'Only lowercase letters, numbers, and hyphens allowed.' : ''
                   }
-                  infoText={copy.slugInfoText || 'This will be your unique URL identifier.'}
+                  infoText={copy.appSlugInfoText || copy.slugInfoText || 'This will be your unique URL identifier.'}
                 />
               </fieldset>
             </article>
@@ -410,23 +324,19 @@ function VeripassTenancyCreateApplicationComponent({
         >
           {isLoading && <CircularProgress size={20} className="veripass-me-2" sx={{ color: ui?.theme?.brandPrimary }} />}
 
-          {isLoading ? ui.primaryActionLoadingLabel || 'Creating workspace...' : ui.primaryActionLabel || 'Create my workspace'}
+          {isLoading
+            ? copy.createAppSubmitLoadingLabel || ui.primaryActionLoadingLabel || 'Creating workspace...'
+            : copy.createAppSubmitLabel || ui.primaryActionLabel || 'Create my workspace'}
         </VeripassActionButton>
 
-        {isLoading && (
-          <ProgressStepContainer>
-            <ProgressText key={currentStep} $isLast={currentStep === PROVISIONING_STEPS.length - 1} $duration={stepDuration}>
-              {copy.provisioningSteps?.[currentStep] || PROVISIONING_STEPS[currentStep]}
-            </ProgressText>
-          </ProgressStepContainer>
-        )}
+        <VeripassProvisioningProgress isActive={isLoading} steps={provisioningSteps} />
       </form>
 
       <FooterDivider />
       <footer className="veripass-d-flex veripass-justify-content-center">
         <SecurityBadge className="veripass-d-inline-flex veripass-align-items-center veripass-gap-2">
           <LockIcon sx={{ fontSize: '0.9rem' }} />
-          <SecurityLabel>Encrypted end-to-end</SecurityLabel>
+          <SecurityLabel>{copy.securityFooter || 'Encrypted end-to-end'}</SecurityLabel>
         </SecurityBadge>
       </footer>
     </section>

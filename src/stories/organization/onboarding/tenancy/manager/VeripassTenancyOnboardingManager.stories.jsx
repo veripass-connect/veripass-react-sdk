@@ -130,6 +130,39 @@ DefaultMockedFlow.args = {
   },
 };
 
+export const HostModeCreateOrganization = Template.bind({});
+HostModeCreateOrganization.args = {
+  services: mockServicesSuccess,
+  organization: { name: 'Virtual Capital of America', logoSrc: '', slogan: '' },
+  user: {
+    id: 'user_1',
+    payload: {
+      profile: { first_name: 'John', last_name: 'Doe', display_name: 'John Doe' },
+    },
+  },
+  ui: {
+    theme: { brandPrimary: '#000000' },
+    defaultAction: 'create-organization',
+  },
+};
+
+export const DeveloperModeWithApplication = Template.bind({});
+DeveloperModeWithApplication.args = {
+  services: mockServicesSuccess,
+  mode: 'developer',
+  user: {
+    id: 'user_1',
+    payload: {
+      profile: { first_name: 'John', last_name: 'Doe', display_name: 'John Doe' },
+    },
+  },
+  ui: {
+    theme: { brandPrimary: '#000000' },
+    defaultAction: 'create-organization',
+    defaultCreateApp: true,
+  },
+};
+
 export const CompleteProfileInterception = Template.bind({});
 CompleteProfileInterception.args = {
   services: mockServicesSuccess,

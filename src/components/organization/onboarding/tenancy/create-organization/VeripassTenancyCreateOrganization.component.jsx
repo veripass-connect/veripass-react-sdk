@@ -4,6 +4,7 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import LockIcon from '@mui/icons-material/Lock';
 import styled from 'styled-components';
 import { VeripassSlugInput } from '../shared/VeripassSlugInput.component';
+import { VeripassProvisioningProgress } from '../shared/VeripassProvisioningProgress.component';
 
 import { VeripassActionButton } from '@components/shared/buttons/VeripassActionButton.component';
 
@@ -107,6 +108,22 @@ const COMPACT_BUTTON_STYLE = {
   boxShadow: 'none',
 };
 
+const HostNotice = styled('p')({
+  margin: '8px 0 0',
+  fontSize: '0.875rem',
+  color: '#475569',
+  fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+});
+
+// Shown while the organization is created inside a host (no application involved).
+const HOST_PROVISIONING_STEPS = [
+  'Verifying your details...',
+  'Creating your organization...',
+  'Connecting it to the platform...',
+  'Setting up your access...',
+  'Finishing...',
+];
+
 const NAMESPACE = 'veripass-tenancy-onboarding';
 const ACTIONS = {
   ORGANIZATION_BACK: `${NAMESPACE}::organization/back`,
@@ -125,6 +142,7 @@ function VeripassTenancyCreateOrganizationComponent({
   slugError = '',
   isSlugChecking = false,
   onCancel,
+  isFinalStep = false,
   environment = 'production',
   apiKey = '',
 }) {
@@ -133,6 +151,15 @@ function VeripassTenancyCreateOrganizationComponent({
 
   // Models
   const copy = ui.copy || {};
+  const hostName = organization?.name || '';
+  const hostNotice =
+    isFinalStep && hostName ? (copy.createHostNotice || 'Your organization will use {host}.').replace('{host}', hostName) : '';
+  const slugPrefix = copy.orgSlugPrefix ?? copy.slugPrefix ?? (isFinalStep ? '' : 'veripass.com/');
+  const submitLabel = isFinalStep
+    ? isLoading
+      ? copy.createSubmitLoadingLabel || 'Creating organization...'
+      : copy.createSubmitLabel || 'Create organization'
+    : copy.submitLabel || 'Continue';
 
   // Component Functions
   useEffect(() => {
@@ -211,6 +238,7 @@ function VeripassTenancyCreateOrganizationComponent({
           <ViewSubtitle $compact={ui.compact}>
             {copy.createSubtitle || 'Enter details to configure your environment.'}
           </ViewSubtitle>
+          {hostNotice && <HostNotice>{hostNotice}</HostNotice>}
         </header>
       )}
 
@@ -228,7 +256,7 @@ function VeripassTenancyCreateOrganizationComponent({
           <StyledTextField
             fullWidth
             size={ui.compact ? 'small' : 'medium'}
-            label="Organization Name"
+            label={copy.nameLabel || 'Organization Name'}
             variant="outlined"
             placeholder={copy.namePlaceholder || 'e.g. Blackwood Stone Holdings, inc.'}
             autoFocus
@@ -241,11 +269,11 @@ function VeripassTenancyCreateOrganizationComponent({
         </Field>
 
         <Field style={{ marginBottom: '4px' }}>
-          {!ui.compact && <SlugBadgeRow>{!form.isSlugEdited && <SlugAutoBadge>Auto-generated</SlugAutoBadge>}</SlugBadgeRow>}
+          {!ui.compact && <SlugBadgeRow>{!form.isSlugEdited && <SlugAutoBadge>{copy.slugAutoBadge || 'Auto-generated'}</SlugAutoBadge>}</SlugBadgeRow>}
           <VeripassSlugInput
             size={ui.compact ? 'small' : 'medium'}
-            label={copy.slugLabel || 'Slug'}
-            prefix={copy.slugPrefix ?? 'veripass.com/'}
+            label={copy.orgSlugLabel || copy.slugLabel || 'Slug'}
+            prefix={slugPrefix}
             placeholder={copy.slugPlaceholder || 'blackwood-stone-holdings'}
             value={form.slug || ''}
             onChange={handleSlugChange}
@@ -255,10 +283,10 @@ function VeripassTenancyCreateOrganizationComponent({
             helperText={slugHelperText}
             infoText={
               isSlugChecking
-                ? 'Checking availability...'
+                ? copy.slugCheckingText || 'Checking availability...'
                 : ui.compact && !form.isSlugEdited
                   ? copy.slugAutoText || 'Suggested from the name. You can edit it.'
-                  : copy.slugInfoText || 'This will be your unique URL identifier.'
+                  : copy.orgSlugInfoText || copy.slugInfoText || 'This will be your unique URL identifier.'
             }
           />
         </Field>
@@ -295,9 +323,14 @@ function VeripassTenancyCreateOrganizationComponent({
             style={ui.compact ? COMPACT_BUTTON_STYLE : undefined}
           >
             {isLoading && <CircularProgress size={18} className="veripass-me-2" sx={{ color: ui?.theme?.brandPrimary }} />}
-            {copy.submitLabel || 'Continue'}
+            {submitLabel}
           </VeripassActionButton>
         </ActionsRow>
+
+        <VeripassProvisioningProgress
+          isActive={isFinalStep && isLoading}
+          steps={copy.createProvisioningSteps || HOST_PROVISIONING_STEPS}
+        />
       </form>
 
       {ui.showSecurityFooter !== false && (
@@ -306,7 +339,7 @@ function VeripassTenancyCreateOrganizationComponent({
           <footer className="veripass-d-flex veripass-justify-content-center">
             <SecurityBadge className="veripass-d-inline-flex veripass-align-items-center veripass-gap-2">
               <LockIcon sx={{ fontSize: '0.9rem' }} />
-              <SecurityLabel>Encrypted end-to-end</SecurityLabel>
+              <SecurityLabel>{copy.securityFooter || 'Encrypted end-to-end'}</SecurityLabel>
             </SecurityBadge>
           </footer>
         </React.Fragment>

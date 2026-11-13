@@ -17,6 +17,36 @@ Install the library in your project with the following command:
 
 For more details on each component, including usage and configuration options, please refer to the full documentation.
 
+## Tenancy onboarding
+
+`VeripassTenancyOnboardingManager` takes a new account into an organization: join the host, choose an organization or create one. Its `mode` says who is onboarding:
+
+- **`mode="host"`** (default): the person uses the host product of the `api-key`. Creating an organization is the last step: it is created right away, the person becomes its administrator and a member of the host, and receives the host's `creator` access profile in it. No application is created.
+- **`mode="developer"`**: the person builds a product on Veripass. After the organization comes the application step (`ui.defaultCreateApp`), which explains what an application is and generates its API keys.
+
+```jsx
+<VeripassTenancyOnboardingManager
+  mode="host"
+  organization={{ name: 'Virtual Capital of America', logoSrc, slogan }}
+  ui={{ title, theme, copy }}
+  user={user}
+  apiKey={apiKey}
+  environment={environment}
+  onEvent={handleOnboardingEvent}
+/>
+```
+
+Copy keys (`ui.copy`), all optional with English defaults:
+
+| Step | Keys |
+|---|---|
+| Any | `stepIndicator` (`'STEP {current} OF {total}'`), `backLabel`, `backToSetupLabel`, `securityFooter`, `slugAutoBadge` |
+| Create organization | `createTitle`, `createSubtitle`, `createHostNotice` (`'Your organization will use {host}.'`, host mode), `nameLabel`, `namePlaceholder`, `orgSlugLabel`, `orgSlugPrefix` (hidden in host mode unless given), `slugPlaceholder`, `orgSlugInfoText`, `slugAutoText`, `slugCheckingText`, `submitLabel` (developer mode), `createSubmitLabel` / `createSubmitLoadingLabel` (host mode), `createProvisioningSteps` |
+| All set | `allSetTitle`, `allSetSubtitle`, `allSetRedirectText`, `allSetActiveBadge`, `allSetCountdownLabel`, `allSetContinueLabel`, `allSetDashboardLabel`, `allSetSupportText`, `allSetSupportLinkLabel`, `allSetSupportHref` |
+| Create application (developer mode) | `createAppTitle`, `createAppSubtitle`, `createAppToggleTitle`, `createAppToggleSubtitle`, `createAppExplanation`, `appNameLabel`, `appNamePlaceholder`, `appSlugLabel`, `appSlugPrefix`, `appSlugPlaceholder`, `appSlugInfoText`, `createAppSubmitLabel`, `createAppSubmitLoadingLabel`, `createAppProvisioningSteps` |
+
+The previous shared keys (`slugLabel`, `slugInfoText`, `slugPrefix`, `provisioningSteps`, `ui.primaryActionLabel`) still work as fallbacks.
+
 ## Organization switcher and organization creation
 
 `VeripassOrganizationSwitcher` works with no props: it reads the session, remembers the connection (base URL, api-key, environment) used at sign-in, and opens its own "Create organization" dialog. A host that wants to replace the dialog passes `onCreateOrganizationClick`.
