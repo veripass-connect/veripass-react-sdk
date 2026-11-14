@@ -243,7 +243,7 @@ function VeripassTenancyChooseOrganizationComponent({
           <StyledTextField
             fullWidth
             variant="outlined"
-            placeholder="Filter organizations..."
+            placeholder={copy.chooseFilterPlaceholder || 'Filter organizations...'}
             value={search}
             onChange={handleSearchChange}
             disabled={loading}
@@ -260,12 +260,16 @@ function VeripassTenancyChooseOrganizationComponent({
         <OrganizationListContainer>
           {loading ? (
             <li className="veripass-p-4 veripass-text-center">
-              <StatusMessage className="veripass-text-secondary veripass-m-0">Loading organizations...</StatusMessage>
+              <StatusMessage className="veripass-text-secondary veripass-m-0">
+                {copy.chooseLoadingText || 'Loading organizations...'}
+              </StatusMessage>
             </li>
           ) : filteredOrganizations.length === 0 ? (
             <li className="veripass-p-4 veripass-text-center">
               <StatusMessage className="veripass-text-secondary veripass-m-0">
-                {search ? 'No organizations found matching your search.' : "You don't belong to any organizations yet."}
+                {search
+                  ? copy.chooseNoMatchText || 'No organizations found matching your search.'
+                  : copy.chooseEmptyText || "You don't belong to any organizations yet."}
               </StatusMessage>
             </li>
           ) : (
@@ -290,7 +294,7 @@ function VeripassTenancyChooseOrganizationComponent({
                     $isOwner={organization.role === 'Owner'}
                     className="veripass-rounded-pill veripass-px-2 veripass-py-1"
                   >
-                    {organization.role || 'Member'}
+                    {organization.role || copy.chooseMemberLabel || 'Member'}
                   </OrganizationBadge>
                   <ArrowForwardIosIcon sx={{ fontSize: '0.75rem', color: '#d1d5db' }} />
                 </aside>
@@ -300,7 +304,7 @@ function VeripassTenancyChooseOrganizationComponent({
         </OrganizationListContainer>
 
         <OrganizationListFooter className="veripass-d-flex veripass-justify-content-between veripass-align-items-center">
-          <FooterHelpText>Can't find your organization?</FooterHelpText>
+          <FooterHelpText>{copy.chooseHelpText || "Can't find your organization?"}</FooterHelpText>
           <FooterCreateLink href="#" onClick={handleCreateNew} $customTheme={ui.theme}>
             {copy.createNewLabel || 'Create new workspace'} <ArrowForwardIcon sx={{ fontSize: '0.9rem', ml: 0.5 }} />
           </FooterCreateLink>

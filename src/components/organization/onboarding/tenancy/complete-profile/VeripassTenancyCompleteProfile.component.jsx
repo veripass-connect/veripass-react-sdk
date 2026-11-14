@@ -101,10 +101,10 @@ export const VeripassTenancyCompleteProfile = ({ ui = {}, itemOnAction, isLoadin
           <FieldRow>
             <StyledTextField
               fullWidth
-              label="First name"
+              label={ui.copy?.firstNameLabel || 'First name'}
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              placeholder="e.g. Jane"
+              placeholder={ui.copy?.firstNamePlaceholder || 'e.g. Jane'}
               required
               disabled={isLoading}
               variant="outlined"
@@ -112,10 +112,10 @@ export const VeripassTenancyCompleteProfile = ({ ui = {}, itemOnAction, isLoadin
             />
             <StyledTextField
               fullWidth
-              label="Last name"
+              label={ui.copy?.lastNameLabel || 'Last name'}
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="e.g. Doe"
+              placeholder={ui.copy?.lastNamePlaceholder || 'e.g. Doe'}
               required
               disabled={isLoading}
               variant="outlined"
@@ -125,12 +125,12 @@ export const VeripassTenancyCompleteProfile = ({ ui = {}, itemOnAction, isLoadin
 
           <StyledTextField
             fullWidth
-            label="Display name"
+            label={ui.copy?.displayNameLabel || 'Display name'}
             value={displayName}
             onFocus={handleNameFocus}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="e.g. Jane Doe"
-            helperText="This is how you will appear to others."
+            placeholder={ui.copy?.displayNamePlaceholder || 'e.g. Jane Doe'}
+            helperText={ui.copy?.displayNameHelperText || 'This is how you will appear to others.'}
             required
             disabled={isLoading}
             variant="outlined"
@@ -152,7 +152,7 @@ export const VeripassTenancyCompleteProfile = ({ ui = {}, itemOnAction, isLoadin
                   sx={{ color: ui?.theme?.brandPrimaryForeground || '#fff' }}
                 />
               )}
-              {isLoading ? 'Saving...' : 'Continue'}
+              {isLoading ? ui.copy?.completeProfileSavingLabel || 'Saving...' : ui.copy?.completeProfileSubmitLabel || 'Continue'}
             </VeripassActionButton>
           </div>
         </ProfileFormContainer>

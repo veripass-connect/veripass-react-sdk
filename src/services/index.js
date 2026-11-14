@@ -2,6 +2,7 @@ export { default as AppManagementService } from './app/app-management/app-manage
 export { default as NotificationService } from './communication/notification/notification.service';
 export { default as DeviceManagementService } from './device/device-management/device-management.service';
 export { default as IdentityManagementService } from './identity/identity-management/identity-management.service';
+export { default as IdentityVerificationService } from './identity/identity-verification/identity-verification.service';
 export { default as IdentityContractService } from './identity/identity-contract/identity-contract.service';
 export { default as ContractManagementService } from './legal/contract-management/contract-management.service';
 export { default as ContractTypeService } from './legal/contract-type/contract-type.service';

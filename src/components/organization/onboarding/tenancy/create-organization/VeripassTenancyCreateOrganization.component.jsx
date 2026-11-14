@@ -269,7 +269,11 @@ function VeripassTenancyCreateOrganizationComponent({
         </Field>
 
         <Field style={{ marginBottom: '4px' }}>
-          {!ui.compact && <SlugBadgeRow>{!form.isSlugEdited && <SlugAutoBadge>{copy.slugAutoBadge || 'Auto-generated'}</SlugAutoBadge>}</SlugBadgeRow>}
+          {!ui.compact && (
+            <SlugBadgeRow>
+              {!form.isSlugEdited && <SlugAutoBadge>{copy.slugAutoBadge || 'Auto-generated'}</SlugAutoBadge>}
+            </SlugBadgeRow>
+          )}
           <VeripassSlugInput
             size={ui.compact ? 'small' : 'medium'}
             label={copy.orgSlugLabel || copy.slugLabel || 'Slug'}

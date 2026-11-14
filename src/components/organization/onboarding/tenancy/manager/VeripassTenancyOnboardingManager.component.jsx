@@ -11,6 +11,7 @@ import {
   AuthStandardService,
 } from '@services';
 
+import { useAuth } from '@hooks/useAuth.hook';
 import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
 import { PoweredBy } from '@components/shared/PoweredBy/PoweredBy.component';
 import { VeripassTenancyOnboardingHub } from '../hub/VeripassTenancyOnboardingHub.component';
@@ -111,11 +112,15 @@ const loadState = () => {
   return null;
 };
 
-const clearState = () => {
+// Without a working session the person signs in again after onboarding, so the partial one is dropped. A person who
+// was already signed in keeps theirs (refreshed into the new organization).
+const clearState = ({ keepSession = false } = {}) => {
   try {
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(STORAGE_KEY);
-      window.localStorage.removeItem('veripass::auth::user-data');
+      if (!keepSession) {
+        window.localStorage.removeItem('veripass::auth::user-data');
+      }
     }
   } catch (err) {
     console.warn(`Failed to clear state:`, err);
@@ -157,6 +162,8 @@ export const VeripassTenancyOnboardingManager = ({
 }) => {
   // --- Restore saved state ---
   const savedState = useMemo(() => loadState(), []);
+  const auth = useAuth();
+  const [session, setSession] = useState(null);
 
   const checkNeedsProfile = (userData) => {
     const p = userData?.payload?.profile;
@@ -260,8 +267,11 @@ export const VeripassTenancyOnboardingManager = ({
 
   const handleError = (err, defaultMessage = 'An unexpected error occurred.') => {
     if (err?.isTimeout || (err?.message && err.message.toLowerCase().includes('timeout'))) {
-      setError('The process took longer than expected. Please check your console in a few minutes or start again.');
-      clearState();
+      setError(
+        ui?.copy?.errorTimeoutMessage ||
+          'The process took longer than expected. Please check your console in a few minutes or start again.',
+      );
+      clearState({ keepSession: Boolean(user?.token) });
       setView(VIEWS.ERROR);
     } else {
       setError(err?.message || defaultMessage);
@@ -303,6 +313,30 @@ export const VeripassTenancyOnboardingManager = ({
     }
   };
 
+  /**
+   * A person who was already signed in (they came from the host, not from sign-up) stays signed in: the session is
+   * switched into the organization they just created, with a new token. Without a session, or if the switch fails, they
+   * sign in again as before. Answers the new session, or null.
+   */
+  const enterCreatedOrganization = async (organizationId) => {
+    if (!organizationId || !user?.token || !activeServices.authService || !auth?.login) {
+      return null;
+    }
+
+    try {
+      const switchResponse = await activeServices.authService.switchContext({ target_organization_id: organizationId });
+      if (!switchResponse?.success || !switchResponse.result) {
+        return null;
+      }
+
+      await auth.login({ user: switchResponse.result });
+      return switchResponse.result;
+    } catch (switchError) {
+      console.warn('[veripass-tenancy-onboarding] The organization was created, but switching to it failed:', switchError);
+      return null;
+    }
+  };
+
   const handleCreateAppSubmit = async (payload) => {
     try {
       if (!activeServices.provisioningService) {
@@ -337,6 +371,7 @@ export const VeripassTenancyOnboardingManager = ({
         application: provisioningResponse.result?.application || (payload.createApp ? payload.application : null),
       };
       setResult(allSetResult);
+      setSession(await enterCreatedOrganization(allSetResult.organization?.id));
       saveState({ view: VIEWS.ALL_SET, result: allSetResult, organizationForm, appForm });
       setView(VIEWS.ALL_SET);
     } catch (err) {
@@ -374,7 +409,7 @@ export const VeripassTenancyOnboardingManager = ({
 
       case ACTIONS.ORGANIZATION_CONTINUE:
         if (!payload?.organization?.name || !payload?.organization?.slug) {
-          setError('Name and slug are required.');
+          setError(ui?.copy?.nameAndSlugRequiredText || 'Name and slug are required.');
           break;
         }
 
@@ -499,14 +534,18 @@ export const VeripassTenancyOnboardingManager = ({
         break;
 
       case ACTIONS.ALL_SET_CONTINUE:
-        clearState();
+        clearState({ keepSession: Boolean(session) });
         if (onEvent)
-          onEvent({ action: ACTIONS.ALL_SET_CONTINUE, namespace: NAMESPACE, payload: { result: payload?.result || result } });
+          onEvent({
+            action: ACTIONS.ALL_SET_CONTINUE,
+            namespace: NAMESPACE,
+            payload: { result: payload?.result || result, session },
+          });
         break;
 
       case ACTIONS.ALL_SET_GO_DASHBOARD:
-        clearState();
-        if (onEvent) onEvent({ action: ACTIONS.ALL_SET_GO_DASHBOARD, namespace: NAMESPACE });
+        clearState({ keepSession: Boolean(session) });
+        if (onEvent) onEvent({ action: ACTIONS.ALL_SET_GO_DASHBOARD, namespace: NAMESPACE, payload: { session } });
         break;
 
       default:
@@ -628,7 +667,7 @@ export const VeripassTenancyOnboardingManager = ({
         return (
           <VeripassTenancyError
             ui={ui}
-            errorTitle="Setup Timeout"
+            errorTitle={ui?.copy?.errorTimeoutTitle || 'Setup Timeout'}
             errorBody={error || 'An unexpected error occurred.'}
             onRetry={() => {
               setError(null);

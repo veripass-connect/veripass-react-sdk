@@ -67,7 +67,7 @@ export { VeripassSelectableCard as VeripassSelectableCard } from './components/o
 
 /* Organization Corporate Identity */
 export { VeripassOrganizationIdentityHero } from './components/organization/corporate-identity/hero/VeripassOrganizationIdentityHero.component.jsx';
-export { VeripassOrganizationVerificationStatus } from './components/organization/corporate-identity/verification-status/VeripassOrganizationVerificationStatus.component.jsx';
+export { VeripassOrganizationVerificationStatus, verificationLevelOf as veripassVerificationLevelOf } from './components/organization/corporate-identity/verification-status/VeripassOrganizationVerificationStatus.component.jsx';
 export { VeripassOrganizationOfficialIdentity } from './components/organization/corporate-identity/official-identity/VeripassOrganizationOfficialIdentity.component.jsx';
 export { VeripassOrganizationPublicPresence } from './components/organization/corporate-identity/public-presence/VeripassOrganizationPublicPresence.component.jsx';
 export { VeripassOrganizationBranding } from './components/organization/corporate-identity/branding/VeripassOrganizationBranding.component.jsx';
@@ -79,6 +79,16 @@ export { VeripassOrganizationSectionHeader } from './components/organization/cor
 export { VeripassOrganizationEmptyState } from './components/organization/corporate-identity/primitives/VeripassOrganizationEmptyState.component.jsx';
 export { VeripassOrganizationSecurityAudit } from './components/organization/corporate-identity/security-audit/VeripassOrganizationSecurityAudit.component.jsx';
 export { NAMESPACE as CORPORATE_IDENTITY_NAMESPACE, ACTIONS as CORPORATE_IDENTITY_ACTIONS } from './components/organization/corporate-identity/VeripassOrganizationCorporateIdentity.styles.js';
+
+/* Organization Verification (KYB) */
+export {
+  VeripassKybWizard,
+  KYB_WIZARD_NAMESPACE,
+  KYB_WIZARD_ACTIONS,
+  VERIFICATION_EVENTS as VERIPASS_VERIFICATION_EVENTS,
+} from './components/organization/verification/kyb-wizard/VeripassKybWizard.component.jsx';
+export { KYB_WIZARD_DEFAULT_COPY } from './components/organization/verification/kyb-wizard/kyb-wizard.copy.js';
+export { ISIC_SECTIONS, ISIC_DIVISIONS, searchIsicDivisions } from './components/organization/verification/kyb-wizard/isic-catalog.js';
 
 /* Service Utilities */
 export { fetchEntityCollection, fetchMultipleEntities, updateEntityRecord, createEntityRecord, deleteEntityRecord } from './services/utils/entityServiceAdapter';

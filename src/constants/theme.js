@@ -6,6 +6,7 @@
 export const THEME_COLORS = {
   brandPrimary: '#3A2E4F', // SDK brand (kept; override to Veripass blue #193796 if desired)
   brandPrimaryDark: '#2D243E',
+  veripassBrand: '#101C42', // Veripass's own identity color (its panels inside a host keep it)
   success: '#30BBB7',
   successDark: '#299E9C',
   error: '#FB7185',

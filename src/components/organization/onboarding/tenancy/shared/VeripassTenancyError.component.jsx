@@ -62,14 +62,20 @@ const BackButton = styled('button')({
 });
 
 export const VeripassTenancyError = ({
-  title = 'Something went wrong',
-  subtitle = "We couldn't complete the setup at this time.",
-  errorTitle = 'Network connection interrupted',
-  errorBody = 'Please check your internet connection and try again.',
+  title: titleProp,
+  subtitle: subtitleProp,
+  errorTitle: errorTitleProp,
+  errorBody: errorBodyProp,
   onRetry,
   onBack,
   ui = {},
 }) => {
+  const copy = ui?.copy || {};
+  const title = titleProp || copy.errorViewTitle || 'Something went wrong';
+  const subtitle = subtitleProp || copy.errorViewSubtitle || "We couldn't complete the setup at this time.";
+  const errorTitle = errorTitleProp || copy.errorViewErrorTitle || 'Network connection interrupted';
+  const errorBody = errorBodyProp || copy.errorViewErrorBody || 'Please check your internet connection and try again.';
+
   return (
     <section className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-text-center veripass-p-3 veripass-w-100">
       <IconCircle className="veripass-d-flex veripass-justify-content-center veripass-align-items-center veripass-mb-4">
@@ -97,12 +103,12 @@ export const VeripassTenancyError = ({
         className="veripass-py-3 veripass-fw-bold veripass-fs-6 veripass-mb-3"
         onClick={onRetry}
       >
-        Retry
+        {ui?.copy?.errorRetryLabel || 'Retry'}
       </VeripassActionButton>
 
       {onBack && (
         <BackButton className="veripass-text-secondary veripass-fw-medium veripass-mt-4" onClick={onBack}>
-          Back to setup
+          {ui?.copy?.backToSetupLabel || 'Back to setup'}
         </BackButton>
       )}
     </section>

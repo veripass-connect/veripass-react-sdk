@@ -126,7 +126,7 @@ function VeripassTenancyOnboardingHubComponent({
           onClick={handleContinue}
           disabled={!selectedAction}
         >
-          Continue
+          {copy.hubContinueLabel || 'Continue'}
         </VeripassActionButton>
       </footer>
     </section>

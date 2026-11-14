@@ -202,11 +202,11 @@ function VeripassTenancyJoinHostComponent({
       <header className="veripass-mb-4 veripass-text-center">
         {ui.showTitle !== false && (
           <ViewTitle className="veripass-fs-3 veripass-fw-bold veripass-text-dark veripass-mb-2">
-            Joining {organization?.name || 'the platform'}...
+            {(copy.joinTitle || 'Joining {host}...').replace('{host}', organization?.name || 'the platform')}
           </ViewTitle>
         )}
         <ViewSubtitle className="veripass-m-0 veripass-text-secondary">
-          We’re preparing your account for exploration. You can create or join an organization later.
+          {copy.joinSubtitle || 'We’re preparing your account for exploration. You can create or join an organization later.'}
         </ViewSubtitle>
       </header>
 
@@ -217,15 +217,19 @@ function VeripassTenancyJoinHostComponent({
         <AppFeatureIcon className="veripass-border veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-rounded veripass-bg-white veripass-mb-3">
           <RocketLaunchIcon sx={{ fontSize: '1.5rem', color: '#1e293b' }} />
         </AppFeatureIcon>
-        <AppFeatureTitle className="veripass-fw-bold veripass-m-0 veripass-text-dark">Explore mode</AppFeatureTitle>
+        <AppFeatureTitle className="veripass-fw-bold veripass-m-0 veripass-text-dark">
+          {copy.joinModeTitle || 'Explore mode'}
+        </AppFeatureTitle>
         <AppFeatureSubtitle className="veripass-m-0 veripass-mt-1 veripass-text-secondary">
-          Entering without workspace
+          {copy.joinModeSubtitle || 'Entering without workspace'}
         </AppFeatureSubtitle>
 
         {(status === 'loading' || status === 'success') && (
           <ProgressStepContainer className="veripass-mt-4 veripass-w-100">
             <ProgressText key={currentStep} $isLast={currentStep === PROVISIONING_STEPS.length - 1} $duration={stepDuration}>
-              {copy.provisioningSteps?.[currentStep] || PROVISIONING_STEPS[currentStep]}
+              {copy.joinProvisioningSteps?.[currentStep] ||
+                copy.provisioningSteps?.[currentStep] ||
+                PROVISIONING_STEPS[currentStep]}
             </ProgressText>
           </ProgressStepContainer>
         )}
@@ -240,14 +244,14 @@ function VeripassTenancyJoinHostComponent({
         className="veripass-py-3 veripass-fw-bold veripass-fs-6 veripass-position-relative veripass-mb-2"
       >
         {status === 'loading' && <CircularProgress size={20} className="veripass-me-2" sx={{ color: ui?.theme?.brandPrimary }} />}
-        {status === 'loading' ? 'Joining platform...' : 'Success'}
+        {status === 'loading' ? copy.joinLoadingLabel || 'Joining platform...' : copy.joinSuccessLabel || 'Success'}
       </VeripassActionButton>
 
       <FooterDivider className="veripass-my-4" />
       <footer className="veripass-d-flex veripass-justify-content-center">
         <SecurityBadge className="veripass-d-inline-flex veripass-align-items-center veripass-gap-2">
           <LockIcon sx={{ fontSize: '0.9rem' }} />
-          <SecurityLabel className="veripass-fw-medium">Encrypted end-to-end</SecurityLabel>
+          <SecurityLabel className="veripass-fw-medium">{copy.securityFooter || 'Encrypted end-to-end'}</SecurityLabel>
         </SecurityBadge>
       </footer>
     </section>

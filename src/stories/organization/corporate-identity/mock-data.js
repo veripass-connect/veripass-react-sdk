@@ -89,3 +89,13 @@ export const MOCK_ORGANIZATION_EMPTY = {
   },
   status: { title: 'Active' },
 };
+
+export const MOCK_ORGANIZATION_BASIC = {
+  ...MOCK_ORGANIZATION_UNVERIFIED,
+  id: 'org-003',
+  organization_profile: {
+    ...MOCK_ORGANIZATION_UNVERIFIED.organization_profile,
+    display_name: 'Arepas Doña Rosa',
+    verification_level: 'basic',
+  },
+};
