@@ -106,6 +106,7 @@ export { VeripassTeamManagementList as VeripassTeamManagementList } from './comp
 export { VeripassMyPrincipalTeamList as VeripassMyPrincipalTeamList } from './components/team/team-management/preview/VeripassMyPrincipalTeamList.jsx';
 
 export { AuthContext, AuthProvider, useAuth, useAdminContext } from './hooks/useAuth.hook.jsx';
+export { useOrganizationSwitch } from './hooks/useOrganizationSwitch.hook.jsx';
 export { useFederatedAuth } from './hooks/useFederatedAuth.hook.jsx';
 export { useLocalStorage as useLocalStorage } from './hooks/useLocalStorage.hook.js';
 export {

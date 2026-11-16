@@ -3,7 +3,7 @@ import { styled } from '@mui/material/styles';
 import { Tooltip, CircularProgress, Snackbar, Alert, Divider, TextField, Radio, Popover } from '@mui/material';
 import { SwapHoriz as SwapIcon, SettingsOutlined, Add as AddIcon, Check as CheckIcon } from '@mui/icons-material';
 import { useAuth, useAdminContext } from '@hooks/useAuth.hook';
-import AuthStandardService from '@services/security/auth-standard/auth-standard.service';
+import { useOrganizationSwitch } from '@hooks/useOrganizationSwitch.hook';
 import OrganizationApplicationService from '@services/organization/relationships/organization-application/organization-application.service';
 import { PoweredBy } from '@components/shared/PoweredBy/PoweredBy.component';
 import { VeripassOrganizationCreateDialog } from '@components/organization/OrganizationCreate/VeripassOrganizationCreateDialog.component';
@@ -19,6 +19,7 @@ const Root = styled('section')({
 });
 
 const OrganizationAvatar = styled('figure')(({ ui }) => ({
+  position: 'relative',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -49,6 +50,35 @@ const ProfileToggleButton = styled('button')(({ condensed }) => ({
   transition: 'background-color 0.2s',
   '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
   '&:disabled': { cursor: 'default', opacity: 0.7 },
+}));
+
+// What is pending wears the host's color (`ui.theme.pendingBackground`), else a neutral strong one that reads on white.
+const PENDING_BACKGROUND = '#1e293b';
+
+const PendingDot = styled('span')(({ ui }) => ({
+  position: 'absolute',
+  top: '-3px',
+  right: '-3px',
+  width: '10px',
+  height: '10px',
+  borderRadius: '50%',
+  backgroundColor: ui?.theme?.pendingBackground || PENDING_BACKGROUND,
+  border: '2px solid #ffffff',
+}));
+
+const PendingCount = styled('span')(({ ui }) => ({
+  minWidth: '20px',
+  height: '20px',
+  padding: '0 6px',
+  borderRadius: '999px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  fontSize: '11px',
+  fontWeight: 600,
+  color: ui?.theme?.pendingForeground || '#ffffff',
+  backgroundColor: ui?.theme?.pendingBackground || PENDING_BACKGROUND,
 }));
 
 const TextStack = styled('span')({
@@ -167,7 +197,11 @@ const DEFAULT_COPY = {
   fixedContextLabel: 'Fixed context',
   switchFailed: 'Failed to switch context',
   loadFailed: 'Could not load the organizations',
+  pendingIn: '{count} pending',
 };
+
+const MAX_PENDING = 99;
+const pendingLabelOf = (count) => (count > MAX_PENDING ? `${MAX_PENDING}+` : String(count));
 
 const ADMIN_MODES = { global: 'global', fixed: 'fixed' };
 
@@ -182,6 +216,8 @@ const getInitial = (name) => {
  * Organization switcher. Works with no props: it reads the session, remembers the connection used at sign-in and
  * opens its own "Create organization" dialog. A host administrator chooses between Global and a fixed context.
  * Host apps can listen to `veripass::organization-switched` and `veripass::organization-created` on `window`.
+ * `badges` (`{ [organizationId]: count }`) marks what is pending in each organization: a count on its row, and a dot on
+ * the switcher while another organization has something.
  */
 export const VeripassOrganizationSwitcher = ({
   isCondensed = false,
@@ -190,12 +226,12 @@ export const VeripassOrganizationSwitcher = ({
   onManageClick,
   apiKey = '',
   environment,
+  badges = {},
 }) => {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { isAdmin, adminContext, setAdminContext, clearAdminContext } = useAdminContext();
   const copy = { ...DEFAULT_COPY, ...ui.copy };
 
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -203,7 +239,7 @@ export const VeripassOrganizationSwitcher = ({
   const [adminOrganizations, setAdminOrganizations] = useState(null);
   const [search, setSearch] = useState('');
 
-  const authService = useMemo(() => new AuthStandardService({ apiKey, settings: { environment } }), [apiKey, environment]);
+  const { switchOrganization, isSwitching: isLoading } = useOrganizationSwitch({ apiKey, environment });
   const organizationApplicationService = useMemo(
     () => new OrganizationApplicationService({ apiKey, settings: { environment } }),
     [apiKey, environment],
@@ -300,34 +336,19 @@ export const VeripassOrganizationSwitcher = ({
   const handleSwitchContext = async (targetOrganizationId) => {
     if (targetOrganizationId === activeOrganizationId || isLoading) return;
 
-    setIsLoading(true);
     setError(null);
+    const target = memberships.find((membership) => membership.id === targetOrganizationId);
+    const outcome = await switchOrganization({ id: targetOrganizationId, displayName: target?.displayName });
 
-    try {
-      const response = await authService.switchContext({ target_organization_id: targetOrganizationId });
-
-      if (!response?.success || !response.result) {
-        setError(response?.message || copy.switchFailed);
-        return;
-      }
-
-      await login({ user: response.result });
-
-      const target = memberships.find((membership) => membership.id === targetOrganizationId);
-      const shouldReload = dispatchOrganizationEvent(ORGANIZATION_EVENTS.switched, {
-        organization: { id: targetOrganizationId, display_name: target?.displayName },
-        session: response.result,
-      });
-
-      if (shouldReload) {
-        window.location.reload();
-      }
-    } catch (exception) {
-      setError(copy.switchFailed);
-    } finally {
-      setIsLoading(false);
+    if (!outcome.ok) {
+      setError(outcome.message || copy.switchFailed);
     }
   };
+
+  const pendingOf = (organizationId) => Math.max(Number(badges?.[organizationId]) || 0, 0);
+  const hasPendingElsewhere = memberships.some(
+    (membership) => membership.id !== activeOrganizationId && pendingOf(membership.id) > 0,
+  );
 
   const handleSelectGlobal = () => {
     setAdminMode(ADMIN_MODES.global);
@@ -391,6 +412,12 @@ export const VeripassOrganizationSwitcher = ({
           <OrganizationName>{displayName}</OrganizationName>
           {roleName && <OrganizationRole>{roleName}</OrganizationRole>}
         </TextStack>
+
+        {pendingOf(id) > 0 && (
+          <PendingCount ui={ui} aria-label={copy.pendingIn.replace('{count}', pendingOf(id))}>
+            {pendingLabelOf(pendingOf(id))}
+          </PendingCount>
+        )}
 
         {!isActive && !isLoading && <SwapIcon sx={{ fontSize: 16, color: '#94a3b8' }} />}
         {!isActive && isLoading && <CircularProgress size={16} />}
@@ -513,7 +540,10 @@ export const VeripassOrganizationSwitcher = ({
           disabled={isLoading}
           onClick={(event) => setMenuAnchor(event.currentTarget)}
         >
-          <OrganizationAvatar ui={ui}>{getInitial(activeDetails.displayName)}</OrganizationAvatar>
+          <OrganizationAvatar ui={ui}>
+            {getInitial(activeDetails.displayName)}
+            {hasPendingElsewhere && <PendingDot ui={ui} aria-hidden="true" />}
+          </OrganizationAvatar>
 
           {!isCondensed && (
             <TextStack>
@@ -550,7 +580,9 @@ export const VeripassOrganizationSwitcher = ({
             <DashedCircle>
               <AddIcon sx={{ fontSize: 18 }} />
             </DashedCircle>
-            <OrganizationName style={{ color: 'var(--ll-text-secondary, #475569)', fontWeight: 500 }}>{copy.createOrganization}</OrganizationName>
+            <OrganizationName style={{ color: 'var(--ll-text-secondary, #475569)', fontWeight: 500 }}>
+              {copy.createOrganization}
+            </OrganizationName>
           </CreateOrganizationItem>
 
           <FooterSection>
