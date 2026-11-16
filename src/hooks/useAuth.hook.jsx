@@ -3,6 +3,10 @@ import { useLocalStorage } from './useLocalStorage.hook';
 import EventLoggerService from '../services/logger/event-logger/event-logger.service';
 import { clearVeripassConnection } from '../config/veripass-connection';
 import { isPublicPath, resolveLoginUrl, resolvePublicPaths, withBasename } from './auth-paths';
+import { delayUntilExpiry, isTokenExpired } from './session-expiry';
+
+// Hosts listen to it to drop whatever must not outlive the session (App Engine's offline cache, for one).
+const LOGOUT_EVENT = 'veripass::logout';
 
 const ADMIN_CONTEXT_HEADER = 'x-veripass-admin-context-organization';
 const ADMIN_CONTEXT_AUDIT_NAMESPACE = 'veripass-admin-context';
@@ -131,7 +135,48 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
     setAdminContextState(null);
     clearVeripassConnection();
     setUser(null);
+    window.dispatchEvent(new Event(LOGOUT_EVENT));
   };
+
+  // An expired token ends the session, so the guard below sends the person to sign in instead of leaving every
+  // request refused. It is checked on load, when the token expires, and when the tab returns (timers stall while a
+  // computer sleeps).
+  useEffect(() => {
+    const token = user?.token;
+    if (!token) {
+      return undefined;
+    }
+
+    let timer = null;
+
+    const check = () => {
+      clearTimeout(timer);
+
+      if (isTokenExpired(token)) {
+        logout();
+        return;
+      }
+
+      const delay = delayUntilExpiry(token);
+      if (delay !== null) {
+        timer = setTimeout(check, delay);
+      }
+    };
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        check();
+      }
+    };
+
+    check();
+    document.addEventListener('visibilitychange', checkWhenVisible);
+
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkWhenVisible);
+    };
+  }, [user?.token]);
 
   /**
    * Retrieves the stored user data (token) from local storage.
