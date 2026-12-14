@@ -5,32 +5,12 @@ import { Alert, Spinner } from '@link-loom/react-sdk';
 
 import UserBiometricsPreview from '../preview/UserBiometricsPreview.component';
 import UserManagementEdit from '../edit/UserManagementEdit.component';
-
-const defaultAlertConfigs = {
-  success: {
-    title: 'Success',
-    description: 'Operation completed successfully, do you want to continue editing?',
-    typeIcon: 'success',
-    confirmButtonText: 'Yes, continue editing',
-    cancelButtonText: 'No',
-    cancelButtonClass: 'btn btn-white',
-    showCancelButton: true,
-    currentAction: 'updated',
-  },
-  error: {
-    title: 'Error',
-    description: 'Something was wrong while executing action.',
-    typeIcon: 'error',
-    confirmButtonText: 'Exit',
-    cancelButtonText: 'Try again',
-    cancelButtonClass: 'btn btn-white',
-    showCancelButton: true,
-    currentAction: 'updated',
-  },
-};
+import { userManagerAlertConfigsOf, userManagerCopyOf } from './user-manager.copy';
 
 const UserBiometricsManager = (props) => {
-  const { entityState, entityRef, relatedEntities, loadingState, apiKey, environment } = props;
+  const { entityState, entityRef, relatedEntities, loadingState, apiKey, environment, locale = 'en' } = props;
+  const copy = userManagerCopyOf(locale);
+  const defaultAlertConfigs = userManagerAlertConfigsOf(copy);
   const [isEditMode, setIsEditMode] = useState(false);
   const [showDialog, setShowDialog] = useState(null);
   const [dialogConfigs, setDialogConfigs] = useState(null);
@@ -91,7 +71,7 @@ const UserBiometricsManager = (props) => {
               <FormGroup>
                 <FormControlLabel
                   control={<Switch checked={isEditMode} onChange={handleEditChange} name="editmode" />}
-                  label="Edit mode"
+                  label={copy.common.editMode}
                 />
               </FormGroup>
             </section>
@@ -106,7 +86,12 @@ const UserBiometricsManager = (props) => {
                 onUpdatedEntity={onUpdatedEntity}
               />
             ) : (
-              <UserBiometricsPreview entity={entityState?.entity[entityRef]} apiKey={apiKey} environment={environment} />
+              <UserBiometricsPreview
+                entity={entityState?.entity[entityRef]}
+                apiKey={apiKey}
+                environment={environment}
+                locale={locale}
+              />
             )}
           </section>
         </>

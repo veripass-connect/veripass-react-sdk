@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Spinner } from '@link-loom/react-sdk';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 
-const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext }) => {
+import { userManagerCopyOf } from '../manager/user-manager.copy';
+
+const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext, locale = 'en' }) => {
+  const copy = userManagerCopyOf(locale);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [rows, setRows] = useState([]);
@@ -38,13 +41,19 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext }) => {
     console.log(entity);
 
     setRows([
-      { title: 'Password', value: <button className="btn btn-dark">Reset password</button> },
-      { title: 'Security questions', value: entity?.security_questions || '-' },
-      { title: 'Failed login attempts', value: entity?.failed_login_attempts || '0' },
-      { title: 'Account locked', value: entity?.is_account_locked || 'False' },
-      { title: '2FA enabled', value: entity?.two_factor_enabled || 'Not configured' },
+      {
+        title: copy.security.password,
+        value: <button className="btn btn-dark">{copy.security.resetPassword}</button>,
+      },
+      { title: copy.security.securityQuestions, value: entity?.security_questions || '-' },
+      { title: copy.security.failedLoginAttempts, value: entity?.failed_login_attempts || '0' },
+      { title: copy.security.accountLocked, value: entity?.is_account_locked ? copy.security.yes : copy.security.no },
+      {
+        title: copy.security.twoFactorEnabled,
+        value: entity?.two_factor_enabled ? copy.security.yes : copy.security.notConfigured,
+      },
     ]);
-  }, [entity]);
+  }, [entity, locale]);
 
   useEffect(() => {
     console.log('rows', rows);
@@ -88,7 +97,7 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext }) => {
             className="btn btn btn-white btn-action mx-2"
             onClick={closeOnClick}
           >
-            <i className="bi bi-check"></i> Close
+            <i className="bi bi-check"></i> {copy.common.close}
           </button>
           <button
             title="Edit user"
@@ -96,7 +105,7 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext }) => {
             className="btn btn-soft-success btn-action mx-2"
             onClick={confirmOnClick}
           >
-            <i className="bi bi-check"></i> Edit user
+            <i className="bi bi-check"></i> {copy.common.editUser}
           </button>
         </section>
       )}

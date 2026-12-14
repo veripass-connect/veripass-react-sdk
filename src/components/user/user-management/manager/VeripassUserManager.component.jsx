@@ -47,38 +47,39 @@ import UserBiometricsManager from './UserBiometricsManager.component';
 import UserContractsManager from './UserContractsManager.component';
 import VeripassUserQuickStandardManager from '../quick-actions/manager/VeripassUserQuickStandardManager.component';
 import { UserManagementService } from '@services';
+import { userManagerCopyOf } from './user-manager.copy';
 
 const SECTION_GROUPS = [
   {
-    label: 'General',
+    key: 'general',
     items: [
-      { key: 'overview', label: 'Overview', Icon: DashboardIcon },
-      { key: 'profile', label: 'Profile', Icon: PersonIcon },
-      { key: 'identity', label: 'Identity', Icon: BadgeIcon },
-      { key: 'information', label: 'Information', Icon: InfoIcon },
+      { key: 'overview', Icon: DashboardIcon },
+      { key: 'profile', Icon: PersonIcon },
+      { key: 'identity', Icon: BadgeIcon },
+      { key: 'information', Icon: InfoIcon },
     ],
   },
   {
-    label: 'Access',
+    key: 'access',
     items: [
-      { key: 'access-map', label: 'Access map', Icon: VerifiedUserIcon },
-      { key: 'security', label: 'Security', Icon: SecurityIcon },
+      { key: 'access-map', Icon: VerifiedUserIcon },
+      { key: 'security', Icon: SecurityIcon },
     ],
   },
   {
-    label: 'Trust',
+    key: 'trust',
     items: [
-      { key: 'biometrics', label: 'Biometrics', Icon: FingerprintIcon },
-      { key: 'contracts', label: 'Contracts', Icon: DescriptionIcon },
-      { key: 'sensitive-information', label: 'Sensitive information', Icon: LockIcon },
+      { key: 'biometrics', Icon: FingerprintIcon },
+      { key: 'contracts', Icon: DescriptionIcon },
+      { key: 'sensitive-information', Icon: LockIcon },
     ],
   },
   {
-    label: 'System',
+    key: 'system',
     items: [
-      { key: 'logs', label: 'Logs', Icon: HistoryIcon },
-      { key: 'metadata', label: 'Metadata', Icon: StorageIcon },
-      { key: 'settings', label: 'Settings', Icon: SettingsIcon },
+      { key: 'logs', Icon: HistoryIcon },
+      { key: 'metadata', Icon: StorageIcon },
+      { key: 'settings', Icon: SettingsIcon },
     ],
   },
 ];
@@ -87,79 +88,19 @@ const SECTION_KEYS = SECTION_GROUPS.flatMap((group) => group.items.map((item) =>
 const SECTION_ITEMS = SECTION_GROUPS.flatMap((group) => group.items);
 
 const OVERVIEW_CARDS = [
-  {
-    key: 'access-map',
-    title: 'Access map',
-    description: 'Visual tree that explains what this user can do and why: organization, project, app, role and each permission.',
-    Icon: VerifiedUserIcon,
-    color: CARD_COLORS.green,
-  },
-  {
-    key: 'organizations',
-    title: 'Organizations',
-    description: 'Organizations this user belongs to.',
-    Icon: BusinessIcon,
-    color: CARD_COLORS.blue,
-  },
-  {
-    key: 'devices',
-    title: 'Devices',
-    description: 'Physical devices linked to this user.',
-    Icon: DevicesIcon,
-    color: CARD_COLORS.teal,
-  },
-  {
-    key: 'profile',
-    title: 'Profile',
-    description: 'Name, contact details and how this user appears across the platform.',
-    Icon: PersonIcon,
-    color: CARD_COLORS.indigo,
-  },
-  {
-    key: 'identity',
-    title: 'Identity',
-    description: 'Official identity documents and verification data.',
-    Icon: BadgeIcon,
-    color: CARD_COLORS.cyan,
-  },
-  {
-    key: 'security',
-    title: 'Security',
-    description: 'Password, sessions and account protection.',
-    Icon: SecurityIcon,
-    color: CARD_COLORS.red,
-  },
-  {
-    key: 'biometrics',
-    title: 'Biometrics',
-    description: 'Fingerprints and biometric records enrolled for this user.',
-    Icon: FingerprintIcon,
-    color: CARD_COLORS.tealDark,
-  },
-  {
-    key: 'contracts',
-    title: 'Contracts',
-    description: 'Agreements signed by or bound to this user.',
-    Icon: DescriptionIcon,
-    color: CARD_COLORS.amber,
-  },
-  {
-    key: 'sensitive-information',
-    title: 'Sensitive information',
-    description: 'Protected personal data with restricted access.',
-    Icon: LockIcon,
-    color: CARD_COLORS.violet,
-  },
-  {
-    key: 'logs',
-    title: 'Logs',
-    description: 'Recent activity and audit trail for this account.',
-    Icon: HistoryIcon,
-    color: CARD_COLORS.indigoAlt,
-  },
+  { key: 'access-map', Icon: VerifiedUserIcon, color: CARD_COLORS.green },
+  { key: 'organizations', Icon: BusinessIcon, color: CARD_COLORS.blue },
+  { key: 'devices', Icon: DevicesIcon, color: CARD_COLORS.teal },
+  { key: 'profile', Icon: PersonIcon, color: CARD_COLORS.indigo },
+  { key: 'identity', Icon: BadgeIcon, color: CARD_COLORS.cyan },
+  { key: 'security', Icon: SecurityIcon, color: CARD_COLORS.red },
+  { key: 'biometrics', Icon: FingerprintIcon, color: CARD_COLORS.tealDark },
+  { key: 'contracts', Icon: DescriptionIcon, color: CARD_COLORS.amber },
+  { key: 'sensitive-information', Icon: LockIcon, color: CARD_COLORS.violet },
+  { key: 'logs', Icon: HistoryIcon, color: CARD_COLORS.indigoAlt },
 ];
 
-const OverviewTile = ({ card, onClick }) => (
+const OverviewTile = ({ card, title, description, onClick }) => (
   <button
     type="button"
     onClick={onClick}
@@ -185,17 +126,25 @@ const OverviewTile = ({ card, onClick }) => (
       <card.Icon sx={{ fontSize: 20, color: card.color }} />
     </span>
     <Typography variant="subtitle2" sx={{ fontWeight: 600, color: THEME_COLORS.textStrong }}>
-      {card.title}
+      {title}
     </Typography>
     <Typography variant="body2" sx={{ color: THEME_COLORS.textSecondary, fontSize: 13, mt: 0.5 }}>
-      {card.description}
+      {description}
     </Typography>
   </button>
 );
 
-const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', onNavigate, contractSignPath }) => {
+const VeripassUserManager = ({
+  userId,
+  apiKey = '',
+  environment = 'production',
+  onNavigate,
+  contractSignPath,
+  locale = 'en',
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const copy = userManagerCopyOf(locale);
 
   const [isUserNotFound, setIsUserNotFound] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -349,11 +298,11 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
         <div className="overflow-hidden" style={{ minWidth: 0, flex: 1 }}>
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <h4 className="fw-bold mb-0 text-truncate" style={{ color: THEME_COLORS.textPrimary }}>
-              {displayName || 'Unnamed User'}
+              {displayName || copy.hero.unnamedUser}
             </h4>
             {user?.status && <StatusChip status={user.status} />}
           </div>
-          <small className="text-muted">Official user profile</small>
+          <small className="text-muted">{copy.hero.officialProfile}</small>
         </div>
         {universalId && (
           <div className="flex-shrink-0">
@@ -361,7 +310,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
               className="text-uppercase text-muted fw-semibold d-block mb-1"
               style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
             >
-              User ID
+              {copy.hero.userId}
             </small>
             <span
               className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2"
@@ -374,7 +323,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
               }}
             >
               {universalId}
-              <Tooltip title={copiedField === 'identity' ? 'Copied!' : 'Copy'} arrow>
+              <Tooltip title={copiedField === 'identity' ? copy.hero.copied : copy.hero.copy} arrow>
                 <IconButton
                   size="small"
                   onClick={() => handleCopy('identity', universalId)}
@@ -394,7 +343,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             className="text-uppercase text-muted fw-semibold d-block mb-1"
             style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
           >
-            Access URL
+            {copy.hero.accessUrl}
           </small>
           {publicUrl ? (
             <a
@@ -408,7 +357,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             </a>
           ) : (
             <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              Not published yet
+              {copy.hero.notPublished}
             </span>
           )}
         </div>
@@ -417,7 +366,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             className="text-uppercase text-muted fw-semibold d-block mb-1"
             style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
           >
-            Public Slug
+            {copy.hero.publicSlug}
           </small>
           {publicSlug ? (
             <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
@@ -425,7 +374,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             </span>
           ) : (
             <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              Not published yet
+              {copy.hero.notPublished}
             </span>
           )}
         </div>
@@ -434,7 +383,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             className="text-uppercase text-muted fw-semibold d-block mb-1"
             style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
           >
-            Primary Email
+            {copy.hero.primaryEmail}
           </small>
           {primaryEmail ? (
             <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
@@ -442,7 +391,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             </span>
           ) : (
             <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              Not provided
+              {copy.hero.notProvided}
             </span>
           )}
         </div>
@@ -451,7 +400,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             className="text-uppercase text-muted fw-semibold d-block mb-1"
             style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
           >
-            Primary Phone
+            {copy.hero.primaryPhone}
           </small>
           {primaryPhone ? (
             <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
@@ -459,7 +408,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
             </span>
           ) : (
             <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              Not provided
+              {copy.hero.notProvided}
             </span>
           )}
         </div>
@@ -471,17 +420,22 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
     <section>
       <header className="mb-3">
         <Typography variant="subtitle1" sx={{ fontWeight: 600, color: THEME_COLORS.textStrong }}>
-          What this user can access
+          {copy.overview.title}
         </Typography>
         <Typography variant="body2" sx={{ color: THEME_COLORS.textSecondary }}>
-          Permissions, devices and organizations linked to this user. Each card opens its view.
+          {copy.overview.description}
         </Typography>
       </header>
 
       <section className="row g-3 align-items-stretch">
         {OVERVIEW_CARDS.map((card) => (
           <div key={card.key} className="col-12 col-sm-6 col-xl-4 d-flex">
-            <OverviewTile card={card} onClick={() => overviewCardOnClick(card.key)} />
+            <OverviewTile
+              card={card}
+              title={copy.cards[card.key].title}
+              description={copy.cards[card.key].description}
+              onClick={() => overviewCardOnClick(card.key)}
+            />
           </div>
         ))}
       </section>
@@ -516,6 +470,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
         showCloseButton={false}
         onUpdatedEntity={handleUpdatedEntity}
         signPath={contractSignPath}
+        locale={locale}
       />
     );
   };
@@ -543,7 +498,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
           <Chip
             key={item.key}
             icon={<item.Icon sx={{ fontSize: 15 }} />}
-            label={item.label}
+            label={copy.sections[item.key]}
             size="small"
             onClick={() => sectionOnClick(item.key)}
             sx={{
@@ -567,7 +522,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
           <nav className="h-100 py-2" style={GLASS.panel}>
             <List dense component="div" disablePadding>
               {SECTION_GROUPS.map((group) => (
-                <React.Fragment key={group.label}>
+                <React.Fragment key={group.key}>
                   <ListSubheader
                     component="div"
                     disableSticky
@@ -580,7 +535,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
                       background: 'transparent',
                     }}
                   >
-                    {group.label}
+                    {copy.groups[group.key]}
                   </ListSubheader>
                   {group.items.map((item) => (
                     <ListItemButton
@@ -604,7 +559,7 @@ const VeripassUserManager = ({ userId, apiKey = '', environment = 'production', 
                         <item.Icon sx={{ fontSize: 18 }} />
                       </ListItemIcon>
                       <ListItemText
-                        primary={item.label}
+                        primary={copy.sections[item.key]}
                         primaryTypographyProps={{ fontSize: 13, fontWeight: activeSection === item.key ? 600 : 500 }}
                       />
                     </ListItemButton>
