@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from '@storybook/test';
 import { VeripassTenancyCreateOrganization } from '@components/organization/onboarding/tenancy/create-organization/VeripassTenancyCreateOrganization.component';
 import { VeripassOrganizationCreate } from '@components/organization/OrganizationCreate/VeripassOrganizationCreate.component';
-import { VeripassOrganizationCreateDialog } from '@components/organization/OrganizationCreate/VeripassOrganizationCreateDialog.component';
 import { ORGANIZATION_EVENTS } from '@components/organization/shared/organization-context.events';
 import { MockApiDecorator, MockAuthProvider, captureOrganizationEvent } from './_mocks/mock-veripass-api.jsx';
 
@@ -133,25 +132,40 @@ export const FormWithError = {
   },
 };
 
+const available = ({ url }) => {
+  const slug = new URL(url, 'http://story.local').searchParams.get('search');
+
+  return { body: { success: true, result: { slug, is_valid: true, is_available: true, suggestion: null } } };
+};
+const managerRoutes = [
+  { method: 'get', match: '/organization/management/slug-available', reply: available },
+  ...successRoutes.slice(1),
+];
+const getManagerName = (canvas) => canvas.getByLabelText('Name of the organization');
+const getSubmit = (canvas) => canvas.getByRole('button', { name: 'Create organization' });
+
+const Manager = (args) => (
+  <MockAuthProvider user={{ identity: 'usr-1' }} isAdmin={args.isAdmin} setAdminContext={args.setAdminContext}>
+    <div style={{ width: 392, padding: 24, background: '#fff' }}>
+      <VeripassOrganizationCreate {...args} />
+    </div>
+  </MockAuthProvider>
+);
+
 const createdCalls = [];
 
 export const ManagerCreatesAndSwitches = {
-  parameters: { mockApi: { routes: successRoutes, calls: createdCalls } },
+  parameters: { mockApi: { routes: managerRoutes, calls: createdCalls } },
   args: { onCreated: fn(), onError: fn() },
-  render: (args) => (
-    <MockAuthProvider user={{ identity: 'usr-1' }}>
-      <div style={{ width: 420 }}>
-        <VeripassOrganizationCreate {...args} />
-      </div>
-    </MockAuthProvider>
-  ),
+  render: Manager,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const events = captureOrganizationEvent(ORGANIZATION_EVENTS.created);
 
-    await userEvent.type(getNameInput(canvas), 'Acme Corp', { delay: 15 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /continue/i })).toBeEnabled());
-    await userEvent.click(canvas.getByRole('button', { name: /continue/i }));
+    await expect(getSubmit(canvas)).toBeDisabled();
+    await userEvent.type(getManagerName(canvas), 'Acme Corp', { delay: 15 });
+    await expect(await canvas.findByText('acme-corp is available')).toBeVisible();
+    await userEvent.click(getSubmit(canvas));
 
     await waitFor(() => expect(args.onCreated).toHaveBeenCalled());
     await expect(args.onCreated.mock.calls[0][0].organization.id).toBe('org-new');
@@ -178,26 +192,25 @@ export const ManagerReportsTakenSlug = {
       routes: [
         {
           method: 'get',
-          match: '/organization/management/slug',
-          reply: { body: { success: true, result: { items: [{ id: 'org-existing' }] } } },
+          match: '/organization/management/slug-available',
+          reply: {
+            body: {
+              success: true,
+              result: { slug: 'acme-corp', is_valid: true, is_available: false, suggestion: 'acme-corp-2' },
+            },
+          },
         },
       ],
     },
   },
-  render: (args) => (
-    <MockAuthProvider user={{ identity: 'usr-1' }}>
-      <div style={{ width: 420 }}>
-        <VeripassOrganizationCreate {...args} />
-      </div>
-    </MockAuthProvider>
-  ),
+  render: Manager,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(getNameInput(canvas), 'Acme Corp', { delay: 15 });
+    await userEvent.type(getManagerName(canvas), 'Acme Corp', { delay: 15 });
 
-    await waitFor(() => expect(canvas.getByText('This slug is already taken.')).toBeInTheDocument());
-    await expect(canvas.getByRole('button', { name: /continue/i })).toBeDisabled();
+    await expect(await canvas.findByText('That identifier is already in use. Try acme-corp-2.')).toBeVisible();
+    await expect(getSubmit(canvas)).toBeDisabled();
   },
 };
 
@@ -208,31 +221,30 @@ export const ManagerShowsServerError = {
     mockApi: {
       calls: failedCalls,
       routes: [
-        { method: 'get', match: '/organization/management/slug', reply: { body: { success: true, result: { items: [] } } } },
+        { method: 'get', match: '/organization/management/slug-available', reply: available },
         {
           method: 'post',
           match: '/organization/management',
-          reply: { status: 403, body: { success: false, message: 'Organization creation is not enabled for this application.' } },
+          reply: {
+            status: 403,
+            body: { success: false, status: 403, message: 'Organization creation is not enabled for this application.' },
+          },
         },
       ],
     },
   },
   args: { onError: fn(), onCreated: fn() },
-  render: (args) => (
-    <MockAuthProvider user={{ identity: 'usr-1' }}>
-      <div style={{ width: 420 }}>
-        <VeripassOrganizationCreate {...args} />
-      </div>
-    </MockAuthProvider>
-  ),
+  render: Manager,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(getNameInput(canvas), 'Acme Corp', { delay: 15 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /continue/i })).toBeEnabled());
-    await userEvent.click(canvas.getByRole('button', { name: /continue/i }));
+    await userEvent.type(getManagerName(canvas), 'Acme Corp', { delay: 15 });
+    await waitFor(() => expect(getSubmit(canvas)).toBeEnabled());
+    await userEvent.click(getSubmit(canvas));
 
-    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Organization creation is not enabled'));
+    await waitFor(() =>
+      expect(canvas.getByRole('alert')).toHaveTextContent('This product does not admit creating organizations.'),
+    );
     await expect(args.onError).toHaveBeenCalled();
     await expect(args.onCreated).not.toHaveBeenCalled();
   },
@@ -242,22 +254,16 @@ const adminCalls = [];
 const setAdminContext = fn();
 
 export const ManagerForAdminFixesTheContext = {
-  parameters: { mockApi: { routes: successRoutes, calls: adminCalls } },
-  args: { onCreated: fn() },
-  render: (args) => (
-    <MockAuthProvider user={{ identity: 'usr-1' }} isAdmin setAdminContext={setAdminContext}>
-      <div style={{ width: 420 }}>
-        <VeripassOrganizationCreate {...args} />
-      </div>
-    </MockAuthProvider>
-  ),
+  parameters: { mockApi: { routes: managerRoutes, calls: adminCalls } },
+  args: { onCreated: fn(), isAdmin: true, setAdminContext },
+  render: Manager,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const events = captureOrganizationEvent(ORGANIZATION_EVENTS.created);
 
-    await userEvent.type(getNameInput(canvas), 'Acme Corp', { delay: 15 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /continue/i })).toBeEnabled());
-    await userEvent.click(canvas.getByRole('button', { name: /continue/i }));
+    await userEvent.type(getManagerName(canvas), 'Acme Corp', { delay: 15 });
+    await waitFor(() => expect(getSubmit(canvas)).toBeEnabled());
+    await userEvent.click(getSubmit(canvas));
 
     await waitFor(() => expect(args.onCreated).toHaveBeenCalled());
     await expect(setAdminContext).toHaveBeenCalledWith(
@@ -265,31 +271,6 @@ export const ManagerForAdminFixesTheContext = {
     );
     await expect(adminCalls.some((call) => call.url.includes('switch-context'))).toBe(false);
     await expect(events.received).toHaveLength(1);
-
-    events.stop();
-  },
-};
-
-const dialogCalls = [];
-
-export const DialogClosesAfterCreating = {
-  parameters: { mockApi: { routes: successRoutes, calls: dialogCalls } },
-  args: { onClose: fn(), onCreated: fn() },
-  render: (args) => (
-    <MockAuthProvider user={{ identity: 'usr-1' }}>
-      <VeripassOrganizationCreateDialog open {...args} />
-    </MockAuthProvider>
-  ),
-  play: async ({ args }) => {
-    const dialog = within(document.body);
-    const events = captureOrganizationEvent(ORGANIZATION_EVENTS.created);
-
-    await userEvent.type(await dialog.findByLabelText(/Organization Name/), 'Acme Corp');
-    await waitFor(() => expect(dialog.getByRole('button', { name: /^create organization$/i })).toBeEnabled());
-    await userEvent.click(dialog.getByRole('button', { name: /^create organization$/i }));
-
-    await waitFor(() => expect(args.onClose).toHaveBeenCalled());
-    await expect(args.onCreated).toHaveBeenCalled();
 
     events.stop();
   },

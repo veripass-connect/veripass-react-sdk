@@ -7,7 +7,7 @@ import { AuthContext } from '@hooks/useAuth.hook';
  * the default adapter intercepts every Veripass call without a mock server.
  *
  * `routes`: [{ method, match, reply }] where `match` is a substring of the request URL and `reply` is
- * `{ status, body }` or a function of the request config returning that.
+ * `{ status, body }` or a function of the request config returning that (or a promise of it, for an answer that takes time).
  */
 export function installMockApi({ routes, calls }) {
   const originalAdapter = axios.defaults.adapter;
@@ -23,7 +23,7 @@ export function installMockApi({ routes, calls }) {
 
     const { status = 200, body: replyBody } = route
       ? typeof route.reply === 'function'
-        ? route.reply({ url, body })
+        ? await route.reply({ url, body })
         : route.reply
       : { status: 404, body: { success: false, message: 'No mock route' } };
 

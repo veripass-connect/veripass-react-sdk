@@ -274,9 +274,26 @@ export const MOCK_CASE_US_ALMOST_VERIFIED = {
     { first_name: 'Avery', last_name: 'Chen', document_type: 'PA', document_number: 'P9876543', percentage: 40 },
   ],
   documents: [
-    { kind: 'incorporation', file_id: 'file-a', file_name: 'certificate-of-good-standing.pdf' },
-    { kind: 'representative_id', file_id: 'file-b', file_name: 'drivers-license.jpg' },
+    { kind: 'incorporation', file_id: 'file-a', file_name: 'certificate-of-good-standing.pdf', country_code: 'US' },
+    { kind: 'representative_id', file_id: 'file-b', file_name: 'drivers-license.jpg', country_code: 'US' },
   ],
   level: { name: 'basic' },
   case_status: { name: 'submitted' },
+};
+
+/** The same US company with shares that add up to more than the whole. */
+export const MOCK_CASE_US_OWNERS_OVER = {
+  ...MOCK_CASE_US_ALMOST_VERIFIED,
+  owners: [
+    { first_name: 'Jordan', last_name: 'Reyes', document_type: 'DL', document_number: 'D1234567', percentage: 60 },
+    { first_name: 'Avery', last_name: 'Chen', document_type: 'PA', document_number: 'P9876543', percentage: 50 },
+  ],
+};
+
+/** A Colombian business that lost its address: Veripass sends it back with what to fix. */
+export const MOCK_CASE_CO_WITHOUT_ADDRESS = {
+  ...MOCK_CASE_CO_INFORMAL_SKIPPED,
+  company: { ...MOCK_CASE_CO_INFORMAL_SKIPPED.company, address: { line1: '', city: '', region: '', postal_code: '' } },
+  level: { name: 'unverified' },
+  case_status: { name: 'draft' },
 };
