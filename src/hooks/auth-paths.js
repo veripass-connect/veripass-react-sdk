@@ -4,6 +4,9 @@ export const DEFAULT_PUBLIC_PATHS = Object.freeze([
   'https://portal.veripass.com.co/auth/login',
   '/auth/login',
   '/auth/signup',
+  // The goodbye screen: it is where a person lands after signing out, so it shows with no session
+  // and offers to sign in again instead of bouncing to the sign-in screen.
+  '/auth/logout',
   '/setup/workspace',
   // The federated (OIDC) callback lands here with user===null while PostLoginRedirect parses the
   // decision and routes (enter / join / register). Without whitelisting, the AuthProvider guard

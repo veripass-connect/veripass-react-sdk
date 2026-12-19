@@ -9,11 +9,15 @@ import { ORGANIZATION_EVENTS, dispatchOrganizationEvent } from '../components/or
  * uses it, and a host can call it too (to open something that belongs to another organization).
  *
  * `switchOrganization({ id, displayName })` answers `{ ok: true }` or `{ ok: false, message }`.
+ * `authService` is a stand-in for the service, for tests and stories.
  */
-export const useOrganizationSwitch = ({ apiKey = '', environment } = {}) => {
+export const useOrganizationSwitch = ({ apiKey = '', environment, authService: givenAuthService = null } = {}) => {
   const { login } = useAuth();
   const [isSwitching, setIsSwitching] = useState(false);
-  const authService = useMemo(() => new AuthStandardService({ apiKey, settings: { environment } }), [apiKey, environment]);
+  const authService = useMemo(
+    () => givenAuthService || new AuthStandardService({ apiKey, settings: { environment } }),
+    [givenAuthService, apiKey, environment],
+  );
 
   const switchOrganization = useCallback(
     async ({ id, displayName } = {}) => {

@@ -1,6 +1,22 @@
 import axios from 'axios';
 import { getVeripassConfig } from '../../config/veripass-config';
 import { readVeripassConnection, readVeripassSessionToken } from '../../config/veripass-connection';
+import {
+  readVeripassDeviceToken,
+  readVeripassTicket,
+  saveVeripassDeviceToken,
+  saveVeripassRefreshToken,
+  saveVeripassTicket,
+} from '../../config/veripass-transport-store';
+import { createVeripassKeyProof, isSessionProtected, rememberVeripassRefreshToken } from '../../config/veripass-session-vault';
+import {
+  buildContractHeaders,
+  carriesThePerson,
+  describeFailure,
+  readTransportState,
+  KEY_PROOF_HEADER,
+  TOKEN_CONTRACTS,
+} from './transport-headers';
 
 /**
  * Base-URL transport hygiene for the SDK's outbound requests.
@@ -101,6 +117,10 @@ export default class BaseApi {
    *
    * With `settings.session` the call acts on behalf of the signed-in person: it carries their Bearer token
    * and the host api-key (the service's own, else the app-wide one, else the one remembered at sign-in).
+   * A host that opted into the auth contract v2 gets that on every call, unless the call says
+   * `session: false`: the service then decides by route who may call, not the SDK by method.
+   * A person who has no session yet (joining an organization, registering in a product) is carried
+   * by their one-use ticket instead.
    *
    * @param {Object} settings Optional settings to override instance defaults during the request.
    * @returns {Object} Axios client instance.
@@ -111,13 +131,15 @@ export default class BaseApi {
     };
 
     const mergedSettings = { ...this.settings, ...settings };
+    const contracts = this.resolveContracts(mergedSettings);
+    const carriesPerson = carriesThePerson({ session: mergedSettings.session, config: contracts });
+    const sessionToken = carriesPerson ? readVeripassSessionToken() : null;
 
     if (this.api_key) {
       headers['api-key'] = this.api_key;
     }
 
-    if (mergedSettings.session) {
-      const sessionToken = readVeripassSessionToken();
+    if (carriesPerson) {
       const sessionApiKey = this.api_key || getVeripassConfig().apiKey || readVeripassConnection().apiKey;
 
       if (sessionToken) {
@@ -129,13 +151,88 @@ export default class BaseApi {
       }
     }
 
+    headers = {
+      ...headers,
+      ...buildContractHeaders({
+        config: contracts,
+        ticket: readVeripassTicket(),
+        deviceToken: readVeripassDeviceToken(),
+        isSession: Boolean(sessionToken),
+        wantsTicket: carriesPerson,
+      }),
+    };
+
     this.client = axios.create({
       baseURL: this.api_url,
       timeout: mergedSettings?.timeout || 31000,
       headers: headers,
     });
 
+    // A protected session is opened and renewed with a proof that this browser holds its key.
+    if (isSessionProtected()) {
+      this.client.interceptors.request.use(async (config) => {
+        const proof = await createVeripassKeyProof({
+          method: config.method,
+          url: config.url,
+          token: mergedSettings.proofFor || null,
+        });
+
+        if (proof) {
+          config.headers[KEY_PROOF_HEADER] = proof;
+        }
+
+        return config;
+      });
+    }
+
+    this.client.interceptors.response.use(
+      (response) => {
+        this.rememberTransportState(response);
+
+        return response;
+      },
+      (error) => {
+        this.rememberTransportState(error?.response);
+
+        return Promise.reject(error);
+      },
+    );
+
     return this.client;
+  }
+
+  /**
+   * The contracts a request speaks: what the host set app-wide with `configureVeripass`, unless the
+   * service or the call says otherwise. With nothing set the request is the one the SDK always sent.
+   */
+  resolveContracts(settings = {}) {
+    const config = getVeripassConfig();
+    const pick = (key) => (settings?.[key] !== undefined ? settings[key] : config[key]);
+
+    return {
+      authContract: pick('authContract'),
+      tokenContract: isSessionProtected() ? TOKEN_CONTRACTS.rotating : pick('tokenContract'),
+      rememberDevice: pick('rememberDevice'),
+    };
+  }
+
+  /** Keeps what an answer brings for the next request: the next ticket, this browser's token, the refresh token. */
+  rememberTransportState(response) {
+    if (!response) {
+      return;
+    }
+
+    const state = readTransportState({ headers: response.headers, data: response.data });
+
+    saveVeripassTicket(state.ticket);
+    saveVeripassDeviceToken(state.deviceToken);
+
+    if (isSessionProtected()) {
+      rememberVeripassRefreshToken(state.refreshToken);
+      return;
+    }
+
+    saveVeripassRefreshToken(state.refreshToken);
   }
 
   /**
@@ -267,8 +364,12 @@ export default class BaseApi {
 
       return result.data;
     } catch (error) {
-      console.error(error);
-      return error?.body;
+      // A status the caller expects (no provider for a domain answers 404) is an answer, not a fault.
+      if (!(settings?.expectedStatuses || []).includes(error?.response?.status)) {
+        console.error(error);
+      }
+
+      return describeFailure(error);
     }
   }
 
@@ -290,15 +391,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.response?.data || null;
+      return describeFailure(error);
     }
   }
 
@@ -320,15 +413,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.body;
+      return describeFailure(error);
     }
   }
 
@@ -352,15 +437,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.body;
+      return describeFailure(error);
     }
   }
 
@@ -382,15 +459,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.response?.data;
+      return describeFailure(error);
     }
   }
 
@@ -413,15 +482,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.response?.data;
+      return describeFailure(error);
     }
   }
 
@@ -443,15 +504,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.toLowerCase().includes('timeout'))) {
-        return {
-          success: false,
-          isTimeout: true,
-          message: 'The request took too long to complete (timeout).',
-          code: error.code || 'ECONNABORTED',
-        };
-      }
-      return error?.response?.data;
+      return describeFailure(error);
     }
   }
 
@@ -469,12 +522,12 @@ export default class BaseApi {
 
       const parameters = this.objectToQueryString(payload);
       const endpoint = this.urlBuilder({ endpoint: settings?.endpoint || this.serviceEndpoints.post });
-      const result = await this.request().get(`${endpoint}${parameters}`);
+      const result = await this.request(settings).get(`${endpoint}${parameters}`);
 
       return result.data;
     } catch (error) {
       console.error(error);
-      return error?.body;
+      return describeFailure(error);
     }
   }
 }

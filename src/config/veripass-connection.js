@@ -8,6 +8,8 @@
  * Only a few bytes are stored, in their own key and apart from the session. The api-key is not a secret:
  * it already ships in every host's bundle. Reading and writing never throws (storage can be blocked).
  */
+import { isSessionProtected, readVeripassAccessToken } from './veripass-session-vault';
+
 const CONNECTION_STORAGE_KEY = 'veripass::auth::connection';
 const SESSION_STORAGE_KEY = 'veripass::auth::user-data';
 
@@ -38,9 +40,14 @@ export function clearVeripassConnection() {
 }
 
 /**
- * Bearer token of the persisted session, for calls that act on behalf of the signed-in person.
+ * Bearer token of the session, for calls that act on behalf of the signed-in person: from memory
+ * when the host asked for a protected session, from the persisted session otherwise.
  */
 export function readVeripassSessionToken() {
+  if (isSessionProtected()) {
+    return readVeripassAccessToken();
+  }
+
   try {
     const stored = window.localStorage.getItem(SESSION_STORAGE_KEY);
 

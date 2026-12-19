@@ -1,0 +1,660 @@
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Box, Button, CircularProgress, Collapse, Dialog, IconButton } from '@mui/material';
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
+import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
+import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
+import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
+
+import { qrCodeOf } from '@/utils/qr-code';
+import { fill } from '@components/auth/access/shared/access.copy';
+
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
+
+export const SECURITY_FONT = 'Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const SECURITY_PAGE_BACKGROUND = '#f1f4f8';
+const NARROW = '@container veripass-security (max-width: 520px)';
+const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const COPIED_MILLISECONDS = 2000;
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  margin: '-1px',
+  padding: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+};
+
+const buttonLooks = (colors) => ({
+  plain: { border: `1px solid ${colors.line}`, backgroundColor: colors.surface, color: colors.ink },
+  main: { border: 0, backgroundColor: colors.accent, color: colors.accentForeground },
+  danger: { border: '1px solid #fecdd3', backgroundColor: colors.surface, color: colors.danger },
+  quiet: { border: 0, backgroundColor: 'transparent', color: colors.link },
+});
+
+/** The root of a security screen: its font, its colours and the measure its rows answer to. */
+export const SecurityRoot = React.forwardRef(({ children, colors, padded = false, sx = null, ...props }, ref) => (
+  <Box
+    ref={ref}
+    className="veripass"
+    sx={{
+      containerType: 'inline-size',
+      containerName: 'veripass-security',
+      width: '100%',
+      boxSizing: 'border-box',
+      '--veripass-font': SECURITY_FONT,
+      fontFamily: SECURITY_FONT,
+      color: colors.ink,
+      ...(padded ? { padding: '32px', backgroundColor: SECURITY_PAGE_BACKGROUND, [NARROW]: { padding: '20px' } } : {}),
+      '& *, & *::before, & *::after': { boxSizing: 'border-box' },
+      ...sx,
+    }}
+    {...props}
+  >
+    {children}
+  </Box>
+));
+SecurityRoot.displayName = 'SecurityRoot';
+
+/** A button of a row or of a dialog. A disabled one keeps its place and says why through `title`. */
+export const SecurityButton = ({
+  children,
+  kind = 'plain',
+  lead = null,
+  isBusy = false,
+  disabled = false,
+  colors,
+  sx = null,
+  ...props
+}) => {
+  const look = buttonLooks(colors)[kind] || buttonLooks(colors).plain;
+
+  return (
+    <Button
+      disabled={disabled || isBusy}
+      aria-busy={isBusy || undefined}
+      disableElevation
+      sx={{
+        height: 36,
+        minWidth: 0,
+        padding: '0 14px',
+        borderRadius: '8px',
+        textTransform: 'none',
+        fontFamily: 'inherit',
+        fontSize: 14,
+        fontWeight: 600,
+        gap: '8px',
+        flex: 'none',
+        whiteSpace: 'nowrap',
+        ...look,
+        '&:hover': {
+          ...look,
+          filter: kind === 'main' ? 'brightness(1.15)' : 'none',
+          backgroundColor: kind === 'main' ? colors.accent : colors.subtle,
+        },
+        '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
+        '&.Mui-disabled': isBusy
+          ? { ...look, opacity: 0.85 }
+          : { border: `1px solid ${colors.hair}`, backgroundColor: '#f4f6f9', color: '#8a93a2' },
+        ...sx,
+      }}
+      {...props}
+    >
+      {isBusy ? <CircularProgress size={16} thickness={5} sx={{ color: 'inherit' }} /> : lead}
+      {children}
+    </Button>
+  );
+};
+
+/** The button that opens a row in its place, and closes it. */
+export const SecurityToggle = ({ isOpen, onToggle, controls, copy, colors, label }) => (
+  <SecurityButton
+    colors={colors}
+    onClick={onToggle}
+    aria-expanded={isOpen}
+    aria-controls={controls}
+    aria-label={`${isOpen ? copy.common.collapse : copy.common.manage}: ${label}`}
+    lead={isOpen ? <ExpandLessOutlinedIcon sx={{ fontSize: 16 }} /> : <ExpandMoreOutlinedIcon sx={{ fontSize: 16 }} />}
+  >
+    {isOpen ? copy.common.collapse : copy.common.manage}
+  </SecurityButton>
+);
+
+const Tile = ({ icon: Icon, colors }) => (
+  <Box
+    component="span"
+    aria-hidden="true"
+    className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
+    sx={{ width: 36, height: 36, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+  >
+    <Icon sx={{ fontSize: 18 }} />
+  </Box>
+);
+
+const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId = undefined }) => (
+  <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
+    <Box component="span" id={titleId} sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+      {title}
+    </Box>
+    {summary && (
+      <Box
+        component="span"
+        sx={{
+          fontSize: 13,
+          lineHeight: '18px',
+          color: colors.soft,
+          overflowWrap: 'anywhere',
+          ...(summaryShort ? { [NARROW]: { display: 'none' } } : {}),
+        }}
+      >
+        {summary}
+      </Box>
+    )}
+    {summary && summaryShort && (
+      <Box
+        component="span"
+        sx={{ display: 'none', fontSize: 13, lineHeight: '18px', color: colors.soft, [NARROW]: { display: 'inline' } }}
+      >
+        {summaryShort}
+      </Box>
+    )}
+    {strong && (
+      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.accent }}>
+        {strong}
+      </Box>
+    )}
+  </Box>
+);
+
+/**
+ * One row of the security panel. What it manages opens in its place, under it: no drawer and no
+ * second page. Standing alone it is a block; inside a `SecurityGroup` it is an item of its list.
+ */
+export const SecurityRow = ({
+  icon,
+  title,
+  summary,
+  summaryShort = '',
+  strong = '',
+  action = null,
+  isOpen = false,
+  regionId = undefined,
+  children = null,
+  notice = null,
+  colors,
+  as = 'div',
+}) => {
+  const titleId = useId();
+
+  return (
+    <Box
+      component={as}
+      className="veripass-d-flex veripass-flex-column"
+      sx={{
+        gap: '10px',
+        padding: '12px 14px',
+        border: `1px solid ${colors.hair}`,
+        borderRadius: '10px',
+        backgroundColor: colors.surface,
+        listStyle: 'none',
+      }}
+    >
+      <Box
+        className="veripass-d-flex veripass-align-items-center"
+        sx={{ gap: '12px', [NARROW]: { flexWrap: 'wrap', '& > .veripass-security-action': { width: '100%', paddingLeft: 0 } } }}
+      >
+        <Tile icon={icon} colors={colors} />
+        <Texts title={title} summary={summary} summaryShort={summaryShort} strong={strong} colors={colors} titleId={titleId} />
+        {action && (
+          <Box className="veripass-security-action veripass-d-flex" sx={{ flex: 'none' }}>
+            {action}
+          </Box>
+        )}
+      </Box>
+      {notice}
+      {children !== null && (
+        <Collapse in={isOpen} unmountOnExit>
+          <Box
+            id={regionId}
+            role="region"
+            aria-labelledby={titleId}
+            className="veripass-d-flex veripass-flex-column"
+            sx={{ gap: '8px', padding: '4px 0 2px 48px', [NARROW]: { paddingLeft: 0 } }}
+          >
+            {children}
+          </Box>
+        </Collapse>
+      )}
+    </Box>
+  );
+};
+
+/** One thing inside an opened row: a passkey, a session, a key. */
+export const SecurityEntry = ({ title, summary, strong = '', action = null, lead = null, extra = null, colors }) => (
+  <Box
+    className="veripass-d-flex"
+    sx={{
+      alignItems: lead ? 'flex-start' : 'center',
+      gap: '12px',
+      padding: lead ? '10px 12px' : '8px 12px',
+      borderRadius: '8px',
+      backgroundColor: colors.subtle,
+      [NARROW]: { flexWrap: 'wrap' },
+    }}
+  >
+    {lead}
+    <Box
+      component="span"
+      className="veripass-d-flex veripass-flex-column"
+      sx={{ flex: 1, minWidth: 0, [NARROW]: { flexBasis: lead ? 'calc(100% - 52px)' : '100%' } }}
+    >
+      <Box
+        component="span"
+        sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink, overflowWrap: 'anywhere' }}
+      >
+        {title}
+      </Box>
+      {summary && (
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
+          {summary}
+        </Box>
+      )}
+      {extra}
+      {strong && (
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.accent }}>
+          {strong}
+        </Box>
+      )}
+    </Box>
+    {action}
+  </Box>
+);
+
+/** A line of an entry, in the soft colour. */
+export const SecurityLine = ({ children, colors }) => (
+  <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
+    {children}
+  </Box>
+);
+
+/** A group of rows under a small title. */
+export const SecurityGroup = ({ title, children, colors }) => {
+  const titleId = useId();
+
+  return (
+    <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
+      <Box
+        component="h2"
+        id={titleId}
+        sx={{
+          margin: 0,
+          fontSize: 12,
+          lineHeight: '16px',
+          fontWeight: 600,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: colors.soft,
+        }}
+      >
+        {title}
+      </Box>
+      <Box
+        component="ul"
+        className="veripass-d-flex veripass-flex-column"
+        sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '8px' }}
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+};
+
+/** The title of the panel and the sentence under it. A narrow panel says the short one. */
+export const SecurityHeading = ({ title, lead, leadShort = '', colors }) => (
+  <header>
+    <Box component="h1" sx={{ margin: 0, fontSize: 24, lineHeight: '30px', fontWeight: 700, color: colors.ink }}>
+      {title}
+    </Box>
+    <Box component="p" sx={{ margin: '6px 0 0', fontSize: 15, lineHeight: '22px', color: colors.soft }}>
+      <Box component="span" sx={leadShort ? { [NARROW]: { display: 'none' } } : null}>
+        {lead}
+      </Box>
+      {leadShort && (
+        <Box component="span" sx={{ display: 'none', [NARROW]: { display: 'inline' } }}>
+          {leadShort}
+        </Box>
+      )}
+    </Box>
+  </header>
+);
+
+/** Small print of an opened row or of a dialog. */
+export const SecurityHint = ({ children, colors, ...props }) => (
+  <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }} {...props}>
+    {children}
+  </Box>
+);
+
+/** The actions under the entries of an opened row. */
+export const SecurityActions = ({ children }) => (
+  <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px', paddingTop: '4px' }}>
+    {children}
+  </Box>
+);
+
+/** Rows that stand for a list while it loads. Readers hear one sentence. */
+export const SecurityLoading = ({ label, colors, rows = 2 }) => (
+  <Box role="status" className="veripass-d-flex veripass-flex-column" sx={{ gap: '8px' }}>
+    <Box component="span" sx={visuallyHidden}>
+      {label}
+    </Box>
+    {Array.from({ length: rows }, (unused, index) => (
+      <Box key={index} aria-hidden="true" sx={{ height: 54, borderRadius: '8px', backgroundColor: colors.subtle }} />
+    ))}
+  </Box>
+);
+
+/** A list that could not be loaded, with the way to ask again. */
+export const SecurityFailure = ({ message, retryLabel, onRetry, colors }) => (
+  <Box
+    role="alert"
+    className="veripass-d-flex veripass-align-items-center veripass-flex-wrap"
+    sx={{
+      gap: '12px',
+      padding: '10px 12px',
+      borderRadius: '8px',
+      backgroundColor: '#fff1f2',
+      color: colors.danger,
+      fontSize: 14,
+      lineHeight: '20px',
+    }}
+  >
+    <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
+      {message}
+    </Box>
+    {onRetry && (
+      <SecurityButton colors={colors} onClick={onRetry}>
+        {retryLabel}
+      </SecurityButton>
+    )}
+  </Box>
+);
+
+/**
+ * A dialog of the family: a title, a sentence, what it asks and its actions at the bottom right.
+ * It keeps the focus inside, closes with Escape and gives the focus back to what opened it.
+ * With `closesOnClickAway={false}` (a secret on screen, a code being typed) neither Escape nor a
+ * click outside closes it: only its own buttons do.
+ */
+export const SecurityDialog = ({
+  isOpen,
+  title,
+  lead = '',
+  children = null,
+  actions = null,
+  onClose,
+  canClose = true,
+  closesOnClickAway = true,
+  width = 440,
+  colors,
+  copy,
+  onSubmit = null,
+}) => {
+  const titleId = useId();
+  const content = (
+    <>
+      <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '12px' }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box
+            component="h1"
+            id={titleId}
+            sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}
+          >
+            {title}
+          </Box>
+          {lead && (
+            <Box component="p" sx={{ margin: '4px 0 0', fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+              {lead}
+            </Box>
+          )}
+        </Box>
+        {canClose && (
+          <IconButton
+            aria-label={copy.common.close}
+            onClick={onClose}
+            sx={{ width: 36, height: 36, borderRadius: '8px', color: colors.soft, flex: 'none' }}
+          >
+            <CloseOutlinedIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        )}
+      </Box>
+      {children}
+      {actions && (
+        <Box className="veripass-d-flex veripass-flex-wrap" sx={{ justifyContent: 'flex-end', gap: '10px' }}>
+          {actions}
+        </Box>
+      )}
+    </>
+  );
+  const bodyStyle = { display: 'flex', flexDirection: 'column', gap: '20px', padding: '24px' };
+
+  return (
+    <Dialog
+      open={isOpen}
+      onClose={canClose && closesOnClickAway ? onClose : undefined}
+      aria-labelledby={titleId}
+      maxWidth={false}
+      PaperProps={{
+        className: 'veripass',
+        sx: {
+          width,
+          maxWidth: 'calc(100% - 32px)',
+          margin: '16px',
+          borderRadius: '14px',
+          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+          '--veripass-font': SECURITY_FONT,
+          fontFamily: SECURITY_FONT,
+          color: colors.ink,
+          '& *, & *::before, & *::after': { boxSizing: 'border-box' },
+        },
+      }}
+    >
+      {onSubmit ? (
+        <Box
+          component="form"
+          noValidate
+          sx={bodyStyle}
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit(event);
+          }}
+        >
+          {content}
+        </Box>
+      ) : (
+        <Box sx={bodyStyle}>{content}</Box>
+      )}
+    </Dialog>
+  );
+};
+
+/** "Step 2 of 3" above the content of a dialog. */
+export const SecuritySteps = ({ current, total, copy, colors }) => (
+  <SecurityHint colors={colors}>{fill(copy.common.step, { current, total })}</SecurityHint>
+);
+
+/** The QR code a person scans with their authenticator app. Drawn here: the address never leaves the page. */
+export const SecurityQr = ({ value, label, colors, cell = 4 }) => {
+  const code = useMemo(() => qrCodeOf(value), [value]);
+
+  if (!code) {
+    return null;
+  }
+
+  const side = code.size * cell;
+  const path = code.modules
+    .flatMap((row, rowIndex) =>
+      row.map((isDark, columnIndex) => (isDark ? `M${columnIndex * cell} ${rowIndex * cell}h${cell}v${cell}h-${cell}z` : '')),
+    )
+    .join('');
+
+  return (
+    <Box
+      sx={{
+        padding: '10px',
+        border: `1px solid ${colors.hair}`,
+        borderRadius: '10px',
+        backgroundColor: '#ffffff',
+        flex: 'none',
+        lineHeight: 0,
+      }}
+    >
+      <svg role="img" aria-label={label} width={side} height={side} viewBox={`0 0 ${side} ${side}`} shapeRendering="crispEdges">
+        <path d={path} fill="#1e293b" />
+      </svg>
+    </Box>
+  );
+};
+
+/** Recovery codes, in two columns. */
+export const SecurityCodes = ({ codes, label, colors }) => (
+  <Box
+    component="ol"
+    aria-label={label}
+    sx={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}
+  >
+    {codes.map((code) => (
+      <Box
+        component="li"
+        key={code}
+        sx={{
+          padding: '8px 0',
+          textAlign: 'center',
+          borderRadius: '6px',
+          backgroundColor: colors.subtle,
+          '--veripass-font': MONOSPACE,
+          fontFamily: MONOSPACE,
+          fontSize: 14,
+          lineHeight: '20px',
+          letterSpacing: '0.04em',
+          color: colors.ink,
+        }}
+      >
+        {code}
+      </Box>
+    ))}
+  </Box>
+);
+
+/** Copies a text and says so for a moment. Answers `[isCopied, copy]`. */
+export function useCopied() {
+  const [isCopied, setIsCopied] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setIsCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setIsCopied(false), COPIED_MILLISECONDS);
+    } catch (failure) {
+      setIsCopied(false);
+    }
+  };
+
+  return [isCopied, copyText];
+}
+
+/** A button that copies a text and answers "Copied" for a moment, also to a reader. */
+export const SecurityCopyButton = ({ text, label, colors, copy, kind = 'plain' }) => {
+  const [isCopied, copyText] = useCopied();
+
+  return (
+    <SecurityButton
+      colors={colors}
+      kind={kind}
+      onClick={() => copyText(text)}
+      lead={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
+    >
+      <span aria-live="polite">{isCopied ? copy.common.copied : label || copy.common.copy}</span>
+    </SecurityButton>
+  );
+};
+
+/** Something shown once that the person must copy: a key. */
+export const SecuritySecret = ({ value, label, colors, copy }) => (
+  <Box
+    className="veripass-d-flex veripass-align-items-center"
+    sx={{
+      gap: '10px',
+      padding: '10px 12px',
+      border: `1px solid ${colors.hair}`,
+      borderRadius: '8px',
+      backgroundColor: colors.subtle,
+    }}
+  >
+    <Box
+      component="span"
+      aria-label={label}
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        '--veripass-font': MONOSPACE,
+        fontFamily: MONOSPACE,
+        fontSize: 13,
+        lineHeight: '20px',
+        color: colors.ink,
+        wordBreak: 'break-all',
+      }}
+    >
+      {value}
+    </Box>
+    <SecurityCopyButton text={value} colors={colors} copy={copy} />
+  </Box>
+);
+
+/** A text in the monospaced face: the seed of an authenticator. */
+export const SecurityMono = ({ children, label = undefined, colors }) => (
+  <Box
+    component="span"
+    aria-label={label}
+    sx={{
+      '--veripass-font': MONOSPACE,
+      fontFamily: MONOSPACE,
+      fontSize: 13,
+      lineHeight: '20px',
+      color: colors.ink,
+      wordSpacing: '2px',
+    }}
+  >
+    {children}
+  </Box>
+);
+
+/** An error under a field or a group of boxes. */
+export const SecurityFieldError = ({ children, colors, id = undefined }) =>
+  children ? (
+    <Box component="p" role="alert" id={id} sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.danger }}>
+      {children}
+    </Box>
+  ) : null;
+
+/** A wait inside a dialog, with its sentence. */
+export const SecurityWaiting = ({ children, colors }) => (
+  <Box
+    role="status"
+    className="veripass-d-flex veripass-align-items-center"
+    sx={{ gap: '12px', padding: '14px', borderRadius: '10px', backgroundColor: colors.subtle }}
+  >
+    <CircularProgress size={20} thickness={5} sx={{ color: colors.accent, flex: 'none' }} />
+    <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+      {children}
+    </Box>
+  </Box>
+);

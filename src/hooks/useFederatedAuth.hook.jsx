@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import AuthEntraService from '../services/security/auth-entra/auth-entra.service';
+import { markFederatedStart } from '../components/auth/access/shared/federated-start';
 
 export const useFederatedAuth = ({ apiKey, environment } = {}) => {
   const [authOptions, setAuthOptions] = useState(null);
@@ -33,13 +34,7 @@ export const useFederatedAuth = ({ apiKey, environment } = {}) => {
   );
 
   const initiateProviderLogin = useCallback(
-    async ({
-      organizationId,
-      organizationSlug,
-      providerType = 'entra_oidc',
-      loginHint,
-      redirectAfterLogin,
-    } = {}) => {
+    async ({ organizationId, organizationSlug, providerType = 'entra_oidc', loginHint, redirectAfterLogin } = {}) => {
       try {
         setIsLoading(true);
         setError(null);
@@ -55,6 +50,7 @@ export const useFederatedAuth = ({ apiKey, environment } = {}) => {
         });
 
         if (response?.success && response?.result?.redirect_url) {
+          markFederatedStart();
           window.location.href = response.result.redirect_url;
           return;
         }

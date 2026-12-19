@@ -1,5 +1,49 @@
 @charset "UTF-8";
-h1, .veripass-h1, h2, .veripass-h2, h3, .veripass-h3, h4, .veripass-h4, h5, .veripass-h5, h6, .veripass-h6, small, .veripass-small, mark, .veripass-mark {
+:where(.veripass, [class*=veripass-]) h1, :where(.veripass, [class*=veripass-]) .veripass-h1,
+h1:where([class*=veripass-]),
+.veripass-h1:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) h2, :where(.veripass, [class*=veripass-]) .veripass-h2,
+h2:where([class*=veripass-]),
+.veripass-h2:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) h3, :where(.veripass, [class*=veripass-]) .veripass-h3,
+h3:where([class*=veripass-]),
+.veripass-h3:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) h4, :where(.veripass, [class*=veripass-]) .veripass-h4,
+h4:where([class*=veripass-]),
+.veripass-h4:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) h5, :where(.veripass, [class*=veripass-]) .veripass-h5,
+h5:where([class*=veripass-]),
+.veripass-h5:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) h6, :where(.veripass, [class*=veripass-]) .veripass-h6,
+h6:where([class*=veripass-]),
+.veripass-h6:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) small, :where(.veripass, [class*=veripass-]) .veripass-small,
+small:where([class*=veripass-]),
+.veripass-small:where([class*=veripass-]) {
+  margin: 0;
+}
+
+:where(.veripass, [class*=veripass-]) mark, :where(.veripass, [class*=veripass-]) .veripass-mark,
+mark:where([class*=veripass-]),
+.veripass-mark:where([class*=veripass-]) {
   margin: 0;
 }
 
@@ -1440,6 +1484,11 @@ h1, .veripass-h1, h2, .veripass-h2, h3, .veripass-h3, h4, .veripass-h4, h5, .ver
     --veripass-gutter-y: 3rem;
   }
 }
+.veripass-row {
+  --bs-gutter-x: var(--veripass-gutter-x);
+  --bs-gutter-y: var(--veripass-gutter-y);
+}
+
 .veripass-clearfix::after {
   display: block;
   clear: both;
@@ -1775,6 +1824,30 @@ h1, .veripass-h1, h2, .veripass-h2, h3, .veripass-h3, h4, .veripass-h4, h5, .ver
   min-height: 1em;
   background-color: currentcolor;
   opacity: 0.25;
+}
+
+.veripass-form-label {
+  margin-bottom: 0.5rem;
+}
+
+.veripass-col-form-label {
+  padding-top: calc(0.375rem + var(--veripass-border-width));
+  padding-bottom: calc(0.375rem + var(--veripass-border-width));
+  margin-bottom: 0;
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+.veripass-col-form-label-lg {
+  padding-top: calc(0.5rem + var(--veripass-border-width));
+  padding-bottom: calc(0.5rem + var(--veripass-border-width));
+  font-size: 1.25rem;
+}
+
+.veripass-col-form-label-sm {
+  padding-top: calc(0.25rem + var(--veripass-border-width));
+  padding-bottom: calc(0.25rem + var(--veripass-border-width));
+  font-size: 0.875rem;
 }
 
 .veripass-btn {
@@ -2164,6 +2237,351 @@ h1, .veripass-h1, h2, .veripass-h2, h3, .veripass-h3, h4, .veripass-h4, h5, .ver
   --veripass-btn-border-radius: var(--veripass-border-radius-sm);
 }
 
+.veripass-card {
+  --veripass-card-spacer-y: 1rem;
+  --veripass-card-spacer-x: 1rem;
+  --veripass-card-title-spacer-y: 0.5rem;
+  --veripass-card-title-color: ;
+  --veripass-card-subtitle-color: ;
+  --veripass-card-border-width: var(--veripass-border-width);
+  --veripass-card-border-color: var(--veripass-border-color-translucent);
+  --veripass-card-border-radius: var(--veripass-border-radius);
+  --veripass-card-box-shadow: ;
+  --veripass-card-inner-border-radius: calc(var(--veripass-border-radius) - (var(--veripass-border-width)));
+  --veripass-card-cap-padding-y: 0.5rem;
+  --veripass-card-cap-padding-x: 1rem;
+  --veripass-card-cap-bg: rgba(var(--veripass-body-color-rgb), 0.03);
+  --veripass-card-cap-color: ;
+  --veripass-card-height: ;
+  --veripass-card-color: ;
+  --veripass-card-bg: var(--veripass-body-bg);
+  --veripass-card-img-overlay-padding: 1rem;
+  --veripass-card-group-margin: 0.75rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--veripass-card-height);
+  color: var(--veripass-body-color);
+  word-wrap: break-word;
+  background-color: var(--veripass-card-bg);
+  background-clip: border-box;
+  border: var(--veripass-card-border-width) solid var(--veripass-card-border-color);
+  border-radius: var(--veripass-card-border-radius);
+}
+.veripass-card > hr {
+  margin-right: 0;
+  margin-left: 0;
+}
+.veripass-card > .veripass-list-group {
+  border-top: inherit;
+  border-bottom: inherit;
+}
+.veripass-card > .veripass-list-group:first-child {
+  border-top-width: 0;
+  border-top-left-radius: var(--veripass-card-inner-border-radius);
+  border-top-right-radius: var(--veripass-card-inner-border-radius);
+}
+.veripass-card > .veripass-list-group:last-child {
+  border-bottom-width: 0;
+  border-bottom-right-radius: var(--veripass-card-inner-border-radius);
+  border-bottom-left-radius: var(--veripass-card-inner-border-radius);
+}
+.veripass-card > .veripass-card-header + .veripass-list-group,
+.veripass-card > .veripass-list-group + .veripass-card-footer {
+  border-top: 0;
+}
+
+.veripass-card-body {
+  flex: 1 1 auto;
+  padding: var(--veripass-card-spacer-y) var(--veripass-card-spacer-x);
+  color: var(--veripass-card-color);
+}
+
+.veripass-card-title {
+  margin-bottom: var(--veripass-card-title-spacer-y);
+  color: var(--veripass-card-title-color);
+}
+
+.veripass-card-subtitle {
+  margin-top: calc(-0.5 * var(--veripass-card-title-spacer-y));
+  margin-bottom: 0;
+  color: var(--veripass-card-subtitle-color);
+}
+
+.veripass-card-text:last-child {
+  margin-bottom: 0;
+}
+
+.veripass-card-link + .veripass-card-link {
+  margin-left: var(--veripass-card-spacer-x);
+}
+
+.veripass-card-header {
+  padding: var(--veripass-card-cap-padding-y) var(--veripass-card-cap-padding-x);
+  margin-bottom: 0;
+  color: var(--veripass-card-cap-color);
+  background-color: var(--veripass-card-cap-bg);
+  border-bottom: var(--veripass-card-border-width) solid var(--veripass-card-border-color);
+}
+.veripass-card-header:first-child {
+  border-radius: var(--veripass-card-inner-border-radius) var(--veripass-card-inner-border-radius) 0 0;
+}
+
+.veripass-card-footer {
+  padding: var(--veripass-card-cap-padding-y) var(--veripass-card-cap-padding-x);
+  color: var(--veripass-card-cap-color);
+  background-color: var(--veripass-card-cap-bg);
+  border-top: var(--veripass-card-border-width) solid var(--veripass-card-border-color);
+}
+.veripass-card-footer:last-child {
+  border-radius: 0 0 var(--veripass-card-inner-border-radius) var(--veripass-card-inner-border-radius);
+}
+
+.veripass-card-header-tabs {
+  margin-right: calc(-0.5 * var(--veripass-card-cap-padding-x));
+  margin-bottom: calc(-1 * var(--veripass-card-cap-padding-y));
+  margin-left: calc(-0.5 * var(--veripass-card-cap-padding-x));
+  border-bottom: 0;
+}
+.veripass-card-header-tabs .veripass-nav-link.veripass-active {
+  background-color: var(--veripass-card-bg);
+  border-bottom-color: var(--veripass-card-bg);
+}
+
+.veripass-card-header-pills {
+  margin-right: calc(-0.5 * var(--veripass-card-cap-padding-x));
+  margin-left: calc(-0.5 * var(--veripass-card-cap-padding-x));
+}
+
+.veripass-card-img-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--veripass-card-img-overlay-padding);
+  border-radius: var(--veripass-card-inner-border-radius);
+}
+
+.veripass-card-img,
+.veripass-card-img-top,
+.veripass-card-img-bottom {
+  width: 100%;
+}
+
+.veripass-card-img,
+.veripass-card-img-top {
+  border-top-left-radius: var(--veripass-card-inner-border-radius);
+  border-top-right-radius: var(--veripass-card-inner-border-radius);
+}
+
+.veripass-card-img,
+.veripass-card-img-bottom {
+  border-bottom-right-radius: var(--veripass-card-inner-border-radius);
+  border-bottom-left-radius: var(--veripass-card-inner-border-radius);
+}
+
+.veripass-card-group > .veripass-card {
+  margin-bottom: var(--veripass-card-group-margin);
+}
+@media (min-width: 576px) {
+  .veripass-card-group {
+    display: flex;
+    flex-flow: row wrap;
+  }
+  .veripass-card-group > .veripass-card {
+    flex: 1 0 0;
+    margin-bottom: 0;
+  }
+  .veripass-card-group > .veripass-card + .veripass-card {
+    margin-left: 0;
+    border-left: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:last-child) > .veripass-card-img-top,
+  .veripass-card-group > .veripass-card:not(:last-child) > .veripass-card-header {
+    border-top-right-radius: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:last-child) > .veripass-card-img-bottom,
+  .veripass-card-group > .veripass-card:not(:last-child) > .veripass-card-footer {
+    border-bottom-right-radius: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:first-child) > .veripass-card-img-top,
+  .veripass-card-group > .veripass-card:not(:first-child) > .veripass-card-header {
+    border-top-left-radius: 0;
+  }
+  .veripass-card-group > .veripass-card:not(:first-child) > .veripass-card-img-bottom,
+  .veripass-card-group > .veripass-card:not(:first-child) > .veripass-card-footer {
+    border-bottom-left-radius: 0;
+  }
+}
+
+.veripass-alert {
+  --veripass-alert-bg: transparent;
+  --veripass-alert-padding-x: 1rem;
+  --veripass-alert-padding-y: 1rem;
+  --veripass-alert-margin-bottom: 1rem;
+  --veripass-alert-color: inherit;
+  --veripass-alert-border-color: transparent;
+  --veripass-alert-border: var(--veripass-border-width) solid var(--veripass-alert-border-color);
+  --veripass-alert-border-radius: var(--veripass-border-radius);
+  --veripass-alert-link-color: inherit;
+  position: relative;
+  padding: var(--veripass-alert-padding-y) var(--veripass-alert-padding-x);
+  margin-bottom: var(--veripass-alert-margin-bottom);
+  color: var(--veripass-alert-color);
+  background-color: var(--veripass-alert-bg);
+  border: var(--veripass-alert-border);
+  border-radius: var(--veripass-alert-border-radius);
+}
+
+.veripass-alert-heading {
+  color: inherit;
+}
+
+.veripass-alert-link {
+  font-weight: 700;
+  color: var(--veripass-alert-link-color);
+}
+
+.veripass-alert-dismissible {
+  padding-right: 3rem;
+}
+.veripass-alert-dismissible .veripass-btn-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  padding: 1.25rem 1rem;
+}
+
+.veripass-alert-primary {
+  --veripass-alert-color: var(--veripass-primary-text-emphasis);
+  --veripass-alert-bg: var(--veripass-primary-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-primary-border-subtle);
+  --veripass-alert-link-color: var(--veripass-primary-text-emphasis);
+}
+
+.veripass-alert-secondary {
+  --veripass-alert-color: var(--veripass-secondary-text-emphasis);
+  --veripass-alert-bg: var(--veripass-secondary-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-secondary-border-subtle);
+  --veripass-alert-link-color: var(--veripass-secondary-text-emphasis);
+}
+
+.veripass-alert-success {
+  --veripass-alert-color: var(--veripass-success-text-emphasis);
+  --veripass-alert-bg: var(--veripass-success-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-success-border-subtle);
+  --veripass-alert-link-color: var(--veripass-success-text-emphasis);
+}
+
+.veripass-alert-info {
+  --veripass-alert-color: var(--veripass-info-text-emphasis);
+  --veripass-alert-bg: var(--veripass-info-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-info-border-subtle);
+  --veripass-alert-link-color: var(--veripass-info-text-emphasis);
+}
+
+.veripass-alert-warning {
+  --veripass-alert-color: var(--veripass-warning-text-emphasis);
+  --veripass-alert-bg: var(--veripass-warning-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-warning-border-subtle);
+  --veripass-alert-link-color: var(--veripass-warning-text-emphasis);
+}
+
+.veripass-alert-danger {
+  --veripass-alert-color: var(--veripass-danger-text-emphasis);
+  --veripass-alert-bg: var(--veripass-danger-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-danger-border-subtle);
+  --veripass-alert-link-color: var(--veripass-danger-text-emphasis);
+}
+
+.veripass-alert-light {
+  --veripass-alert-color: var(--veripass-light-text-emphasis);
+  --veripass-alert-bg: var(--veripass-light-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-light-border-subtle);
+  --veripass-alert-link-color: var(--veripass-light-text-emphasis);
+}
+
+.veripass-alert-dark {
+  --veripass-alert-color: var(--veripass-dark-text-emphasis);
+  --veripass-alert-bg: var(--veripass-dark-bg-subtle);
+  --veripass-alert-border-color: var(--veripass-dark-border-subtle);
+  --veripass-alert-link-color: var(--veripass-dark-text-emphasis);
+}
+
+.veripass-spinner-grow,
+.veripass-spinner-border {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--veripass-spinner-width);
+  height: var(--veripass-spinner-height);
+  vertical-align: var(--veripass-spinner-vertical-align);
+  border-radius: 50%;
+  animation: var(--veripass-spinner-animation-speed) linear infinite var(--veripass-spinner-animation-name);
+}
+
+@keyframes spinner-border {
+  to {
+    transform: rotate(360deg) /* rtl:ignore */;
+  }
+}
+.veripass-spinner-border {
+  --veripass-spinner-width: 2rem;
+  --veripass-spinner-height: 2rem;
+  --veripass-spinner-vertical-align: -0.125em;
+  --veripass-spinner-border-width: 0.25em;
+  --veripass-spinner-animation-speed: 0.75s;
+  --veripass-spinner-animation-name: spinner-border;
+  border: var(--veripass-spinner-border-width) solid currentcolor;
+  border-right-color: transparent;
+}
+
+.veripass-spinner-border-sm {
+  --veripass-spinner-width: 1rem;
+  --veripass-spinner-height: 1rem;
+  --veripass-spinner-border-width: 0.2em;
+}
+
+@keyframes spinner-grow {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.veripass-spinner-grow {
+  --veripass-spinner-width: 2rem;
+  --veripass-spinner-height: 2rem;
+  --veripass-spinner-vertical-align: -0.125em;
+  --veripass-spinner-animation-speed: 0.75s;
+  --veripass-spinner-animation-name: spinner-grow;
+  background-color: currentcolor;
+  opacity: 0;
+}
+
+.veripass-spinner-grow-sm {
+  --veripass-spinner-width: 1rem;
+  --veripass-spinner-height: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veripass-spinner-border,
+  .veripass-spinner-grow {
+    --veripass-spinner-animation-speed: 1.5s;
+  }
+}
 .veripass-align-baseline {
   vertical-align: baseline !important;
 }

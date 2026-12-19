@@ -1,9 +1,19 @@
 // Set prefix before importing Bootstrap
 $prefix: "veripass-";
 
-// Define placeholders for headings and small/mark to satisfy @extend in _type.scss
-// These will not be output as CSS classes, just used for extension
-h1, h2, h3, h4, h5, h6, small, mark { margin: 0; }
+// _type.scss extends h1..h6, small and mark, so a rule with those selectors must exist.
+// Written bare it reset the headings of the host product. It now reaches only the territory of
+// the SDK: inside `.veripass`, and an element with a class of the SDK and everything inside it.
+// :where() keeps the specificity of a bare element.
+$sdk-territory: ":where(.veripass, [class*='veripass-'])";
+$sdk-own: ":where([class*='veripass-'])";
+
+@each $tag in (h1, h2, h3, h4, h5, h6, small, mark) {
+  #{$sdk-territory} #{$tag},
+  #{$tag}#{$sdk-own} {
+    margin: 0;
+  }
+}
 
 // Import Bootstrap modules
 @import '../../node_modules/bootstrap/scss/functions';
@@ -18,6 +28,17 @@ h1, h2, h3, h4, h5, h6, small, mark { margin: 0; }
 @import '../../node_modules/bootstrap/scss/images';
 @import '../../node_modules/bootstrap/scss/containers';
 @import '../../node_modules/bootstrap/scss/grid';
+
+// A namespaced row may hold columns that a host library renders with the plain Bootstrap names
+// (the Link Loom selectors do): they read the gutter from the plain variables.
+.row {
+  --bs-gutter-x: var(--#{$prefix}gutter-x);
+  --bs-gutter-y: var(--#{$prefix}gutter-y);
+}
 @import '../../node_modules/bootstrap/scss/helpers';
+@import '../../node_modules/bootstrap/scss/forms/labels';
 @import '../../node_modules/bootstrap/scss/buttons';
+@import '../../node_modules/bootstrap/scss/card';
+@import '../../node_modules/bootstrap/scss/alert';
+@import '../../node_modules/bootstrap/scss/spinners';
 @import '../../node_modules/bootstrap/scss/utilities/api';

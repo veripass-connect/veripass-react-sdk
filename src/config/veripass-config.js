@@ -20,11 +20,17 @@
  * embedded credentials).
  */
 
-let globalConfig = {
+const EMPTY_CONFIG = Object.freeze({
   baseUrl: undefined,
   apiKey: undefined,
   environment: undefined,
-};
+  authContract: undefined,
+  tokenContract: undefined,
+  rememberDevice: undefined,
+  protectedSession: undefined,
+});
+
+let globalConfig = { ...EMPTY_CONFIG };
 
 let isConfigured = false;
 
@@ -39,6 +45,9 @@ let isConfigured = false;
  * @param {string} [config.apiKey] Default API key for services.
  * @param {string} [config.environment] Fallback environment ('production' |
  *   'development' | 'local') used only when no baseUrl is resolvable.
+ * @param {boolean} [config.protectedSession] Keeps the session out of `localStorage`: the access
+ *   token in memory, renewed with a refresh token bound to a key this browser cannot export.
+ *   Implies the token contract 2. See `docs/session.md`.
  * @returns {Object} The resulting global config (read-only copy).
  */
 export function configureVeripass(config = {}) {
@@ -52,6 +61,10 @@ export function configureVeripass(config = {}) {
   if (config.baseUrl !== undefined) next.baseUrl = config.baseUrl;
   if (config.apiKey !== undefined) next.apiKey = config.apiKey;
   if (config.environment !== undefined) next.environment = config.environment;
+  if (config.authContract !== undefined) next.authContract = config.authContract;
+  if (config.tokenContract !== undefined) next.tokenContract = config.tokenContract;
+  if (config.rememberDevice !== undefined) next.rememberDevice = config.rememberDevice;
+  if (config.protectedSession !== undefined) next.protectedSession = config.protectedSession;
 
   globalConfig = next;
   isConfigured = true;
@@ -74,6 +87,6 @@ export function getVeripassConfig() {
  * Not part of the public contract.
  */
 export function __resetVeripassConfigForTesting() {
-  globalConfig = { baseUrl: undefined, apiKey: undefined, environment: undefined };
+  globalConfig = { ...EMPTY_CONFIG };
   isConfigured = false;
 }
