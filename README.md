@@ -134,6 +134,36 @@ Events on `window` (`VERIPASS_VERIFICATION_EVENTS`), both with `detail: { organi
 
 `VeripassOrganizationVerificationStatus` shows the level (`profile.verification_level`, else `is_verified`) and, with an `onVerify` prop, offers "Verify" (unverified) or "Raise level" (basic). `veripassVerificationLevelOf(organization)` returns the level.
 
+## Person verification
+
+`VeripassPersonVerification` verifies the identity of the signed-in person in four steps (data, document, face, result), as a dialog (`isOpen`, `onClose`) or in the page. Where a document cannot be read or a face enrolled it ends in "identified", never in "verified".
+
+| Piece | What it is |
+|---|---|
+| `VeripassPersonVerificationCard`, `VeripassPersonVerificationBanner`, `VeripassPersonVerificationButton` | The level of the signed-in person and the way into the assistant |
+| `VeripassPersonVerificationSeal` | The level in a line of a list (`level` or `entity`); it asks nothing |
+| `VeripassFaceCapture`, `VeripassVoiceEnrolment` | Enrol the face or the voice on their own |
+| `VeripassPersonVerificationPhone` | The page a host mounts on the route it gives as `continueUrl`, for the step continued on a phone |
+| `VeripassBiometricChallenge` | Confirms a delicate action with the face or the voice: `onPassed({ challengeId, modality })` |
+| `VeripassSignaturePad` | A handwritten signature as strokes: `onUse({ strokes })` |
+| `VeripassSecurityBiometrics` | "Face and voice" of the account security (already inside `VeripassAccountSecurity`) |
+
+Common props: `locale` (`en`, `es`), `ui.theme.brandPrimary`, `ui.copy`, `apiKey`, `environment`, `onEvent({ action, namespace: 'veripass', payload })`. Details in `docs/person-verification.md`.
+
+## Teams and people
+
+| Piece | What it is |
+|---|---|
+| `VeripassTeamManagementList` | The teams of the organization: search, create, and the record of a team (members and data). `readOnly` keeps every action in place, off, with its reason |
+| `VeripassMyPrincipalTeamList` | The card "My team" of the signed-in person |
+| `VeripassUserManager` | The account of a person in twelve sections chosen by the hash (`#overview` … `#settings`). Pages of the host are asked through `onNavigate(target, userId, detail)`. On the own account, "Verification" is the verification card with the way into the assistant |
+| `VeripassUserQuickStandardCreate`, `VeripassUserQuickStandardCreateDialog` | Create a person by document; an existing account is found, not duplicated. Events `veripass-user-quick-standard::created` / `::error` |
+| `VeripassQuickUserPreview`, `VeripassQuickUserPreviewDialog` | The quick view of a person; `onNavigate('account', id)` opens the account |
+| `VeripassAssignAccessProfile` | Gives a person the roles of an access profile. Events `veripass-assign-access-profile::assigned` / `::error` |
+| `VeripassUserProfileView` | The person card; `onNavigate('profile-edit', id)` |
+
+Details in `docs/teams-and-users.md`.
+
 ## Development
 
 ### Requirements

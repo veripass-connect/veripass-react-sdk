@@ -1,0 +1,125 @@
+# The session in the browser
+
+**Written: 2026-12-18** (Phase 7). In the source, not published, no host uses it yet.
+
+## Why
+
+By default the SDK keeps the session in `localStorage` (`veripass::auth::user-data`), token
+included. Anything that can read the storage of the page has the session: a script injected into
+the page, a browser extension, a person at the computer, a copy of the profile folder. The token
+works from any machine until it expires. In development sessions were handed over by copying that
+value, which is the same thing an attacker does.
+
+## What `protectedSession` changes
+
+```javascript
+configureVeripass({
+  baseUrl: import.meta.env.VITE_APP_SERVICE_VERIPASS_URL,
+  apiKey: import.meta.env.VITE_APP_VERIPASS_API_KEY,
+  authContract: 'v2',
+  protectedSession: true,
+});
+```
+
+| What | Without it | With it |
+|---|---|---|
+| Access token | In `localStorage`, good for 24 hours | In memory only, good for 15 minutes, renewed by the SDK |
+| `veripass::auth::user-data` in `localStorage` | The person and the token | The person, their memberships and the decision. No token. `has_session: true` when a session is open |
+| Refresh token | None (or in `sessionStorage` with `tokenContract: 2`) | In IndexedDB (`veripass-session`), one per browser profile and origin |
+| Key of the browser | None | A P-256 key pair made by WebCrypto as not extractable, in IndexedDB. Scripts can ask it to sign; nothing can read it |
+| Sign-in and renewal | Plain | Carry a `DPoP` proof signed with that key. The service binds the session to the key and renews only with it |
+| A reload | The token is read from storage | One renewal brings a new access token before the children render |
+| A second tab | Reads the same token | Renews for itself with the same key; renewals are one at a time across tabs (Web Locks) |
+| Signing out | Clears the storage | Also forgets the refresh token and the key: the next session gets a new key |
+
+It implies the token contract 2. It does not change which requests carry the person: that is
+still `authContract`.
+
+What it stops: taking a session out of the browser. A refresh token copied anywhere else renews
+nothing, because the service asks for a signature of a key that never left the browser, made for
+that very token.
+
+What it does not stop:
+
+- A script running inside the page while it is open can still act as the person from there. That
+  is what a Content-Security-Policy and escaping are for.
+- The access token is still a bearer for its 15 minutes: copied out of a running page it works
+  elsewhere until it ends. Closing that needs a proof on every request, on Veripass and on every
+  product that receives the token (backend `05-known-issues.md`, KI-79).
+
+## What a host must change before turning it on
+
+1. **Check that nothing reads the token from `localStorage`.** With the setting on there is none
+   there. A host that reaches the session only through the SDK (`useAuth()`: `user`, `login`,
+   `logout`, `getToken`) changes nothing in this step: that is how the hosts are written, and the
+   facade answers the token from memory. An inventory of 2026-12-18 across the products found
+   these readers of their own, which are the only code to change:
+
+   | Product | File | What it does |
+   |---|---|---|
+   | veripass.me | `src/utils/session.util.js`, `PublicProfileManager`, `ContactRequest`, `OwnerMenu` | Reads the stored session, and removes it to sign out |
+   | Link Loom Cloud admin | `src/services/platform-infrastructure/credential.service.js` | Reads the stored session for its headers |
+   | Mi Campus client | `src/hooks/useSessionUser.hook.js` | Reads the stored person |
+   | ÊTRUNE ID admin | `src/services/base/backend-access-token.js` | Reads the stored token |
+   | Sommatic client | `KnowledgeResourceAppSurface.component.jsx` | Reads nothing: it listens to the `storage` event of the key to notice a sign-out in another tab. Still fires, since the person stays under that key |
+   | Tools (StoneOS QA harness, the video recorder) | | Put or read a session to drive a browser; they sign in with a seeded identity instead |
+
+   Where a host does need the token outside the facade:
+
+
+   | Where the host needs the token | Read it from |
+   |---|---|
+   | A React component | `useAuth().user.token` |
+   | A function called from one | `useAuth().getToken().token` |
+   | Code outside React (an axios instance of the host, a socket) | `readVeripassAccessToken()`, and `onVeripassAccessToken(listener)` to hear it change |
+
+2. **Renew when a request of the host is refused because the token ended.** The provider renews a
+   minute before the token ends and when the tab returns, so this is the rare case (a computer
+   that slept). `await renewVeripassSession()` answers `{ status, token }` with status `renewed`,
+   `none`, `refused` or `unreachable`; repeat the request once on `renewed`.
+3. **Give the provider something to show for one request after a reload**:
+   `<AuthProvider restoringFallback={<Splash />}>`. Without it nothing is rendered meanwhile. The
+   children never see a person without their token.
+4. **List the host's own address on the service** if it reaches Veripass through a same-origin
+   proxy: `security.tokens.proofHosts` of the backend. A proof is made for the address the browser
+   calls, and the service accepts its own and the ones listed. Without it the sign-in is refused.
+5. **Let the `DPoP` header through** if the service or a proxy restricts request headers (CORS).
+6. **Sign in to development with a seeded identity.** A session can no longer be handed over.
+
+The first load after turning it on signs people out once: the stored session has no refresh
+token to renew with, and its token is removed from `localStorage` at once.
+
+## When the browser cannot do it
+
+Without IndexedDB or WebCrypto (an old browser, some private modes), the tokens stay in memory:
+the session works and ends with the tab or a reload. If the browser cannot sign, no proof is sent
+and the service opens a session bound to no key.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `src/config/veripass-session-vault.js` | The access token in memory, the refresh token and the key in IndexedDB, the proof |
+| `src/services/security/token/session-renewal.js` | One renewal at a time, the 409 of another tab, what each failure means |
+| `src/services/security/token/renew-session.js` | `renewVeripassSession()`, the renewal against Veripass |
+| `src/hooks/session-persistence.js` | What is persisted of a protected session |
+| `src/hooks/useAuth.hook.jsx` | `AuthProvider`: restore after a reload, renew ahead of time, sign-out |
+| `src/services/base/api.service.js` | Adds the proof to every request of a protected host and keeps the refresh token in the vault |
+
+## Tests
+
+`tests/session-vault.test.js` (12): the proof verifies and names the method, the address and the
+token; the key cannot be exported; sign-out forgets it; renewal keeps the new pair; two renewals
+at once are one request; 401 ends the session; no answer keeps it; the 409 of another tab.
+
+The same proof was given to the reader of the backend (`_shared/key-proof.js`) and accepted, and
+the backend flow ran against a real service (`tests/integration/sessions/key-bound.scenario.js`).
+
+## Not verified
+
+- **No browser ran it.** The key in IndexedDB, a reload, two tabs renewing, the timer and the
+  return of a tab are untested outside Node. `AuthProvider` has no test: it needs a browser.
+- **No host has it on.** Hosts reach the session through the SDK, so most need only the setting
+  and a look at their own requests (step 2). The few readers of their own are listed above.
+- **A refused request is not retried by the SDK's own services.** They rely on the renewal ahead
+  of time.
