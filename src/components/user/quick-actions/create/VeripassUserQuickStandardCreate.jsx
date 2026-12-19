@@ -1,414 +1,162 @@
-import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
+import React from 'react';
+import { Box } from '@mui/material';
 
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
 
-import { TextField, FormHelperText, CircularProgress, Button } from '@mui/material';
-import { NationalIdentificationSelector, PhoneCountrySelector, useDebounce } from '@link-loom/react-sdk';
-import { UserProfileService, UserManagementService } from '@services';
-import { COVER_IMAGES } from '@constants/cover-images';
-import { PROFILE_PICTURES } from '@constants/profile-pictures';
+import { fill } from '@components/auth/access/shared/access.copy';
+import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { SecurityHeading, SecurityRoot } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { CREATE_ERRORS } from '@components/user/user-management/manager/user-manager-flow';
+import { userManagerCopyOf } from '@components/user/user-management/manager/user-manager.copy';
+import {
+  PeopleButton,
+  PeopleField,
+  PeopleFormActions,
+  PeopleFormGrid,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+import { SAVE_OUTCOMES } from '@components/user/user-management/shared/people-flow';
+import { usePeopleLook, usePeopleServices } from '@components/user/user-management/shared/usePeopleBase.hook';
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
-  }
-}
+import { CREATE_WARNINGS, useUserQuickCreate } from './useUserQuickCreate.hook';
+import { VeripassUserCreateGuidedDialog } from './VeripassUserCreateGuidedDialog.component';
 
-async function createEntity({ Service, payload, apiKey, environment = 'production' }) {
-  const entityService = new Service({ apiKey, settings: { environment } });
-  const entityResponse = await entityService.create(payload);
+const FORM_WIDTH = 560;
+// The root is a size container, so its content gives it no width: a host that sizes its popup by
+// what is inside would get a popup of no width. The form says how wide it is and yields to less room.
+const ROOT_SX = { width: FORM_WIDTH, maxWidth: '100%' };
 
-  if (!entityResponse || !entityResponse.result) {
-    console.error(entityResponse);
-    return null;
-  }
+const leadOf = (organization, copy) =>
+  organization?.name ? fill(copy.create.lead, { organization: organization.name }) : copy.create.leadNoOrganization;
 
-  return entityResponse;
-}
+const CreateForm = ({ create, organization, look, onCancel = null }) => {
+  const { copy, colors } = look;
+  const texts = copy.create;
+  const { draft, errors } = create;
+  const errorOf = (field) => (errors[field] ? texts[CREATE_ERRORS[field]] : '');
+  const fieldProps = (field) => ({
+    label: texts[field],
+    placeholder: texts[`${field}Placeholder`],
+    value: draft[field],
+    error: errorOf(field),
+    colors,
+    onChange: (event) => create.change({ [field]: event.target.value }),
+  });
+  const failure =
+    { [SAVE_OUTCOMES.refused]: texts.refused, [SAVE_OUTCOMES.failed]: copy.common.actionFailed }[create.failure] || '';
+  const warningTexts = {
+    [CREATE_WARNINGS.email]: texts.emailFailed,
+    [CREATE_WARNINGS.membership]: fill(texts.membershipFailed, { organization: organization?.name || '' }),
+  };
 
-async function getEntity({ Service, payload, apiKey, environment = 'production' }) {
-  try {
-    const entityService = new Service({ apiKey, settings: { environment } });
-
-    const entityResponse = entityService.getByParameters(payload);
-
-    return entityResponse;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
-async function getUserByNationalId({ nationalId, apiKey, environment }) {
-  try {
-    const userResponsePromiseResponse = getEntity({
-      payload: {
-        queryselector: 'primary-national-id',
-        search: nationalId ?? '',
-      },
-      Service: UserProfileService,
-      environment,
-      apiKey,
-    });
-
-    const [userResponse] = await Promise.all([userResponsePromiseResponse]);
-
-    return { userResponse };
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-const initialState = {
-  primary_national_id: {
-    type: '',
-    identification: '',
-    issuing_country: {
-      iso_code: '',
-      country_name: '',
-    },
-  },
-  primary_email_address: '',
-  display_name: '',
-  primary_phone_number: {
-    country: {
-      iso_code: '',
-      dial_code: '',
-      name: '',
-    },
-    international_phone_number: '',
-    phone_number: '',
-  },
-  first_name: '',
-  last_name: '',
-  profile_ui_settings: {},
-  password: '',
+  return (
+    <Box
+      component="form"
+      noValidate
+      className="veripass-d-flex veripass-flex-column"
+      sx={{ gap: '16px' }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        create.submit();
+      }}
+    >
+      {failure && <AccessNotice tone="error">{failure}</AccessNotice>}
+      {create.warnings.map((warning) => (
+        <AccessNotice key={warning} tone="warn">
+          {warningTexts[warning]}
+        </AccessNotice>
+      ))}
+      {create.isExisting && <AccessNotice tone="info">{fill(texts.found, { name: create.existingName })}</AccessNotice>}
+      <PeopleField
+        {...fieldProps('document')}
+        hint={texts.documentHint}
+        inputProps={{ inputMode: 'numeric' }}
+        onBlur={() => create.findExisting()}
+      />
+      <PeopleFormGrid>
+        <PeopleField {...fieldProps('firstName')} disabled={create.isExisting} />
+        <PeopleField {...fieldProps('lastName')} disabled={create.isExisting} />
+        <PeopleField {...fieldProps('email')} type="email" disabled={create.isExisting} />
+        <PeopleField {...fieldProps('phone')} type="tel" disabled={create.isExisting} />
+      </PeopleFormGrid>
+      <PeopleFormActions>
+        {onCancel && (
+          <PeopleButton colors={colors} onClick={onCancel} disabled={create.isSaving}>
+            {copy.common.cancel}
+          </PeopleButton>
+        )}
+        <PeopleButton colors={colors} kind="main" type="submit" isBusy={create.isSaving || create.isChecking}>
+          {texts.submit}
+        </PeopleButton>
+      </PeopleFormActions>
+    </Box>
+  );
 };
 
+const useCreate = ({ ui, locale, services, apiKey, environment, organization, sendsSignInEmail, onEvent, onCreated }) => {
+  const look = usePeopleLook({ ui, locale, copyOf: userManagerCopyOf });
+  const resolved = usePeopleServices({ services, apiKey, environment });
+  const create = useUserQuickCreate({ services: resolved, organization, sendsSignInEmail, onEvent, onCreated });
+
+  return { look, create };
+};
+
+/**
+ * "Create a person", as a form a host places where it wants: a step, a tab, a page. An account
+ * that already has the document is found and used; a new one gets the email to create its password.
+ *
+ * @component
+ * @param {Object} props
+ * @param {{ showHeader: boolean, theme: Object, copy: Object }} [props.ui] `showHeader` draws the title and its sentence.
+ * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {{ id: string, name: string }} [props.organization] The organization the person is left a member of. Without
+ *   it the form only creates the account and the host adds it where it belongs.
+ * @param {boolean} [props.sendsSignInEmail=true] Sends a new account the link to create its password.
+ * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload, error }`:
+ *   `veripass-user-quick-standard::created` (`payload` is the answer of the service, the account in `payload.result`;
+ *   `warnings` what could not be done after it) and `veripass-user-quick-standard::error`.
+ * @param {Function} [props.setIsOpen] Called with `false` once the person was created and everything after it was done.
+ *   With warnings the form stays open and shows them.
+ * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {string} [props.apiKey]
+ * @param {string} [props.environment]
+ */
 export const VeripassUserQuickStandardCreate = ({
   ui = { showHeader: false },
-  entity,
-  onEvent,
-  setIsOpen,
-  isPopupContext = false,
+  locale = 'en',
+  organization = null,
+  sendsSignInEmail = true,
+  onEvent = null,
+  setIsOpen = null,
+  services = null,
   environment = 'production',
   apiKey = '',
 }) => {
-  // Models
-  const [userProfileData, setUserProfileData] = useState(initialState);
-
-  // UI States
-  const [isLoading, setIsLoading] = useState(false);
-  const [isExistingUser, setIsExistingUser] = useState(true);
-  const [showHeader, setShowHeader] = useState(true);
-  const [userNationalIdValidationInProgress, setUserNationalIdValidationInProgress] = useState(false);
-  const debouncedNationalId = useDebounce(userProfileData?.primary_national_id?.identification, 1000);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (debouncedNationalId) {
-        setUserNationalIdValidationInProgress(true);
-
-        const { userResponse } = await getUserByNationalId({
-          nationalId: userProfileData?.primary_national_id?.identification,
-          apiKey,
-          environment,
-        });
-
-        if (!userResponse || !userResponse.success) {
-          return;
-        }
-
-        if (userResponse?.result?.items?.length === 0) {
-          setIsExistingUser(false);
-          setUserProfileData({
-            ...initialState,
-            primary_national_id: {
-              ...userProfileData?.primary_national_id,
-              identification: userProfileData?.primary_national_id?.identification,
-            },
-          });
-        } else {
-          setIsExistingUser(true);
-          setUserProfileData(
-            userResponse.result?.items[0] ?? {
-              ...initialState,
-              primary_national_id: {
-                ...userProfileData?.primary_national_id,
-                identification: userProfileData?.primary_national_id?.identification,
-              },
-            },
-          );
-        }
-      }
-
-      setUserNationalIdValidationInProgress(false);
-    };
-
-    fetchUser();
-  }, [debouncedNationalId]);
-
-  const resetForm = () => {
-    setUserProfileData(initialState);
-  };
-
-  const handleDataChange = (fieldName, data) => {
-    setUserProfileData((prevUserData) => ({
-      ...prevUserData,
-      [fieldName]: data,
-    }));
-  };
-
-  const handleNameFocus = () => {
-    if (!userProfileData.display_name && (userProfileData.first_name || userProfileData.last_name)) {
-      setUserProfileData((prevUserData) => ({
-        ...prevUserData,
-        display_name: `${userProfileData.first_name} ${userProfileData.last_name}`.trim(),
-      }));
-    }
-  };
-
-  const handleSubmit = async (event) => {
-    try {
-      if (event) {
-        event.preventDefault();
-      }
-      setIsLoading(true);
-
-      // Setup random ui settings
-      userProfileData.profile_ui_settings = {
-        profile_picture_url: PROFILE_PICTURES[Math.floor(Math.random() * 25) + 1].uri,
-        cover_picture_url: COVER_IMAGES[Math.floor(Math.random() * 23) + 1].uri,
-      };
-      const user = {
-        profile: userProfileData,
-        security: { password: userProfileData.password, require_password_reset: true },
-      };
-      const response = await createEntity({ payload: user, Service: UserManagementService, environment, apiKey });
-
-      // Update parent states
-      setIsLoading(false);
-
-      emitEvent({ action: 'veripass-user-quick-standard::created', payload: response, eventHandler: onEvent });
-
-      if (setIsOpen) {
-        setIsOpen(false);
-      }
-    } catch (error) {
-      console.error(error);
-
-      setIsLoading(false);
-      emitEvent({ action: 'veripass-user-quick-standard::error', error, eventHandler: onEvent });
-
-      if (setIsOpen) {
-        setIsOpen(false);
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (ui?.showHeader !== undefined || ui?.showHeader !== null) {
-      setShowHeader(ui?.showHeader);
-    }
-  }, [ui]);
+  const { look, create } = useCreate({
+    ui,
+    locale,
+    services,
+    apiKey,
+    environment,
+    organization,
+    sendsSignInEmail,
+    onEvent,
+    onCreated: (account, { warnings }) => !warnings.length && setIsOpen?.(false),
+  });
+  const { copy, colors } = look;
 
   return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="mb-0">
-        {showHeader && (
-          <header className="row mb-4">
-            <article className="col-12">
-              <h4 className="header-title">{ui?.title || 'Create User'}</h4>
-              <p className="sub-header">
-                {ui?.subtitle || "To get started, fill out some basic information about who you're adding as a user."}
-              </p>
-            </article>
-          </header>
-        )}
-
-        <section>
-          <form
-            onSubmit={(event) => event.preventDefault()}
-            autoComplete="off"
-            // Random one-time name so password managers stop auto-filling unrelated profile data
-            name={`veripass-user-create-${Math.random().toString(36).slice(2, 10)}`}
-          >
-            <article className="row g-3">
-              <section className="col-12">
-                <NationalIdentificationSelector
-                  label="National identification number"
-                  defaultDocumentType="Passport"
-                  onChange={(event) => {
-                    handleDataChange('primary_national_id', event);
-                  }}
-                />
-                <FormHelperText>Please write the primary legal national id.</FormHelperText>
-                {userNationalIdValidationInProgress && (
-                  <FormHelperText className="d-flex text-primary">
-                    <CircularProgress size={20} className="me-2" /> Validating user existence...
-                  </FormHelperText>
-                )}
-                {isExistingUser && userProfileData?.primary_national_id?.identification && (
-                  <FormHelperText className="d-flex text-danger">
-                    User already exists. You only can view it and add it to this organization.
-                  </FormHelperText>
-                )}
-              </section>
-            </article>
-
-            <article className="row g-3 mt-1">
-              <section className="col-12 col-md-6">
-                <TextField
-                  className="w-100"
-                  type="text"
-                  id="first-name-input"
-                  name="vp-fname"
-                  label="First name"
-                  value={userProfileData.first_name}
-                  placeholder="Jhon"
-                  helperText="This is the legal first name"
-                  required
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                  onChange={(event) => {
-                    handleDataChange('first_name', event.target.value);
-                  }}
-                  autoComplete="off"
-                  inputProps={{ autoComplete: 'off' }}
-                />
-              </section>
-              <section className="col-12 col-md-6">
-                <TextField
-                  className="w-100"
-                  type="text"
-                  id="last-name-input"
-                  name="vp-lname"
-                  label="Last name"
-                  value={userProfileData.last_name}
-                  placeholder="Doe"
-                  helperText="This is the legal last name"
-                  required
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                  onChange={(event) => {
-                    handleDataChange('last_name', event.target.value);
-                  }}
-                  autoComplete="off"
-                  inputProps={{ autoComplete: 'off' }}
-                />
-              </section>
-
-              <section className="col-12 col-md-6">
-                <TextField
-                  className="w-100"
-                  id="fullname-input"
-                  name="vp-dname"
-                  label="Display name"
-                  value={userProfileData.display_name}
-                  placeholder="Jhon Doe"
-                  helperText="Enter a name that will be displayed on the user's profile."
-                  required
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                  onFocus={handleNameFocus}
-                  onChange={(event) => {
-                    handleDataChange('display_name', event.target.value);
-                  }}
-                  autoComplete="off"
-                  inputProps={{ autoComplete: 'off' }}
-                />
-              </section>
-
-              <section className="col-12 col-md-6">
-                <PhoneCountrySelector
-                  label="Phone number"
-                  onPhoneChange={(event) => {
-                    handleDataChange('primary_phone_number', event);
-                  }}
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                />
-                <FormHelperText>Principal phone number and or used with WhatsApp</FormHelperText>
-              </section>
-
-              <section className="col-12 col-md-6">
-                <TextField
-                  className="w-100"
-                  type="email"
-                  id="email-input"
-                  name="vp-email"
-                  label="Primary email address"
-                  value={userProfileData.primary_email_address}
-                  placeholder="jhondoe@domain.com"
-                  helperText="This is the email most used by user"
-                  required
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                  onChange={(event) => {
-                    handleDataChange('primary_email_address', event.target.value);
-                  }}
-                  autoComplete="off"
-                  inputProps={{ autoComplete: 'off' }}
-                />
-              </section>
-
-              <section className="col-12 col-md-6">
-                <TextField
-                  className="w-100"
-                  type="password"
-                  id="password-input"
-                  name="vp-temp-pwd"
-                  label="Password"
-                  value={userProfileData.password}
-                  placeholder=""
-                  helperText="This is temporal password assigned to user"
-                  required
-                  disabled={isExistingUser}
-                  variant={isExistingUser ? 'filled' : 'outlined'}
-                  onChange={(event) => {
-                    handleDataChange('password', event.target.value);
-                  }}
-                  autoComplete="new-password"
-                  inputProps={{ autoComplete: 'new-password' }}
-                />
-              </section>
-            </article>
-
-            <footer className="row mt-3">
-              <section className="col-12 d-flex justify-content-end align-items-center">
-                <Button
-                  type="button"
-                  variant="contained"
-                  size="large"
-                  onClick={handleSubmit}
-                  disabled={!userProfileData?.primary_national_id?.identification || isLoading}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    fontSize: '0.9375rem',
-                    py: 1.1,
-                    px: 3,
-                    borderRadius: '0.75rem',
-                    boxShadow: 'none',
-                    backgroundColor: !userProfileData?.primary_national_id?.identification ? '#cbd5e1' : '#344898',
-                    '&:hover': {
-                      backgroundColor: !userProfileData?.primary_national_id?.identification ? '#cbd5e1' : '#2a3a7d',
-                      boxShadow: '0 8px 24px rgba(52, 72, 152, 0.18)',
-                    },
-                    '&.Mui-disabled': {
-                      color: '#ffffff',
-                      backgroundColor: '#cbd5e1',
-                    },
-                  }}
-                >
-                  {isLoading ? 'Saving...' : 'Next'}
-                </Button>
-              </section>
-            </footer>
-          </form>
-        </section>
-      </section>
-    </VeripassLayout>
+    <SecurityRoot colors={colors} sx={ROOT_SX}>
+      <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '16px' }}>
+        {ui?.showHeader && <SecurityHeading title={copy.create.title} lead={leadOf(organization, copy)} colors={colors} />}
+        <CreateForm create={create} organization={organization} look={look} />
+      </Box>
+    </SecurityRoot>
   );
 };
+
+/**
+ * "Create a person" as a dialog: the guided one, with the brand banner and its steps
+ * (`VeripassUserCreateGuidedDialog`). It keeps this name for the hosts that already mount it.
+ */
+export const VeripassUserQuickStandardCreateDialog = VeripassUserCreateGuidedDialog;

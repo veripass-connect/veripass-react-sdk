@@ -109,17 +109,17 @@ export const VeripassOrganizationProfilePreview = ({
       <VeripassLayout isPopupContext={isPopupContext} ui={{ showLogo: true, vertical: 'bottom', alignment: 'end' }}>
         <Card style={{ padding: '2rem', position: 'relative', overflow: 'hidden' }}>
           <header
-            className="profile-header position-relative rounded-3"
+            className="profile-header veripass-position-relative veripass-rounded-3"
             style={{ background: `url(${coverUrl}) center/cover no-repeat` }}
           >
-            <section className="profile-info-container row justify-content-between">
-              <section className="col-10 d-flex">
-                <article className="avatar-wrapper mx-4">
+            <section className="profile-info-container veripass-row veripass-justify-content-between">
+              <section className="veripass-col-10 veripass-d-flex">
+                <article className="avatar-wrapper veripass-mx-4">
                   <Avatar src={avatarUrl} sx={{ width: 98, height: 98, bgcolor: '#fff' }} alt="User avatar" />
                 </article>
-                <article className="profile-info d-flex align-items-end flex-fill overflow-hidden">
-                  <div className="d-flex flex-column  w-100">
-                    <ProfileIdentityFullName as="h5" style={{ marginBottom: 0 }} className="text-truncate w-100">
+                <article className="profile-info veripass-d-flex veripass-align-items-end veripass-flex-fill veripass-overflow-hidden">
+                  <div className="veripass-d-flex veripass-flex-column  veripass-w-100">
+                    <ProfileIdentityFullName as="h5" style={{ marginBottom: 0 }} className="veripass-text-truncate veripass-w-100">
                       <strong>{identity?.organization_profile?.display_name}</strong>
                     </ProfileIdentityFullName>
                     {identity?.organization_profile?.bio && (
@@ -131,7 +131,7 @@ export const VeripassOrganizationProfilePreview = ({
                 </article>
               </section>
 
-              <section className="profile-actions col-2 justify-content-end">
+              <section className="profile-actions veripass-col-2 veripass-justify-content-end">
                 <IconButton
                   aria-label="more"
                   id="long-button"

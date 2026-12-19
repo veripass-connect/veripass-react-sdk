@@ -17,12 +17,21 @@ export default class OrganizationManagementService extends BaseApi {
     this.settings = args?.settings || {};
   }
 
-  async getByParameters(payload, { session = false } = {}) {
+  async getByParameters(payload, { session } = {}) {
     return super.getByParameters(payload, {
       endpoint: this.serviceEndpoints.get,
       ...this.settings,
-      session,
+      // Not said by the caller: the auth contract of the host decides (v2 carries the person on every call).
+      ...(session === undefined ? {} : { session }),
     });
+  }
+
+  /**
+   * Whether `slug` can be taken by a new organization: `{ slug, is_valid, is_available, suggestion }`.
+   * It answers nothing of the organization that holds it.
+   */
+  async getSlugAvailability(slug) {
+    return this.getByParameters({ queryselector: 'slug-available', search: slug }, { session: true });
   }
 
   async update(payload) {
@@ -33,11 +42,12 @@ export default class OrganizationManagementService extends BaseApi {
   }
 
   // With `session` the signed-in person creates the organization and becomes its administrator.
-  async create(payload, { session = false } = {}) {
+  async create(payload, { session } = {}) {
     return super.create(payload, {
       endpoint: this.serviceEndpoints.create,
       ...this.settings,
-      session,
+      // Not said by the caller: the auth contract of the host decides (v2 carries the person on every call).
+      ...(session === undefined ? {} : { session }),
     });
   }
 

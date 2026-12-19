@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Spinner } from '@link-loom/react-sdk';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
+import CheckIcon from '@mui/icons-material/Check';
 
 const UserInformationPreview = ({ entity, setIsOpen, isPopupContext }) => {
   const navigate = useNavigate();
@@ -35,7 +36,6 @@ const UserInformationPreview = ({ entity, setIsOpen, isPopupContext }) => {
 
   useEffect(() => {
     setIsLoading(false);
-    console.log(entity);
 
     setRows([
       { title: 'Age', value: entity?.age || '-' },
@@ -51,20 +51,8 @@ const UserInformationPreview = ({ entity, setIsOpen, isPopupContext }) => {
     ]);
   }, [entity]);
 
-  useEffect(() => {
-    console.log('rows', rows);
-  }, [rows]);
-
-  useEffect(() => {
-    console.log('UserInformationPreview component mounted');
-
-    return () => {
-      console.log('UserInformationPreview component unmounted');
-    };
-  }, []);
-
   return (
-    <section className="card-body p-0">
+    <section className="card-body veripass-p-0">
       {isLoading ? (
         <Spinner />
       ) : (
@@ -86,22 +74,22 @@ const UserInformationPreview = ({ entity, setIsOpen, isPopupContext }) => {
         </>
       )}
       {isPopupContext && (
-        <section className="d-flex justify-content-center mt-4 pb-3">
+        <section className="veripass-d-flex veripass-justify-content-center veripass-mt-4 veripass-pb-3">
           <button
             title="Submit"
             type="submit"
-            className="btn btn btn-white btn-action mx-2"
+            className="btn btn btn-white btn-action veripass-mx-2"
             onClick={closeOnClick}
           >
-            <i className="bi bi-check"></i> Close
+            <CheckIcon fontSize="small" /> Close
           </button>
           <button
             title="Edit user"
             type="submit"
-            className="btn btn-soft-success btn-action mx-2"
+            className="btn btn-soft-success btn-action veripass-mx-2"
             onClick={confirmOnClick}
           >
-            <i className="bi bi-check"></i> Edit user
+            <CheckIcon fontSize="small" /> Edit user
           </button>
         </section>
       )}

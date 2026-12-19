@@ -77,22 +77,22 @@ export const VeripassUserQuickStandardPreview = ({
   return (
     <section>
       {showHeader && (
-        <header className="mb-3">
+        <header className="veripass-mb-3">
           <h4 className="header-title">{ui?.title || 'User Preview'}</h4>
           <p className="sub-header">{ui?.subtitle || 'Information about the user.'}</p>
         </header>
       )}
 
-      <div className="row g-3">
+      <div className="veripass-row veripass-g-3">
         {fields.map((field) => (
-          <div key={field.label} className="col-12 col-md-6">
+          <div key={field.label} className="veripass-col-12 veripass-col-md-6">
             <KeyValueRow label={field.label} value={field.value} mono={field.mono} />
           </div>
         ))}
       </div>
 
       {isPopupContext && showCloseButton && (
-        <section className="d-flex justify-content-end mt-4 pb-1">
+        <section className="veripass-d-flex veripass-justify-content-end veripass-mt-4 veripass-pb-1">
           <Button
             type="button"
             variant="contained"

@@ -142,12 +142,12 @@ function UserManagementEdit(props) {
 
   return (
     <section>
-      <Container $isPopup={isPopupContext} className={!isPopupContext ? 'col-12 my-2' : ''}>
+      <Container $isPopup={isPopupContext} className={!isPopupContext ? 'veripass-col-12 veripass-my-2' : ''}>
         <form onSubmit={handleSubmit}>
-          <article className="row">
-            <section className="mb-3 col-12 col-md-6">
+          <article className="veripass-row">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <TextField
-                className="w-100"
+                className="veripass-w-100"
                 id="fullname-input"
                 label="Username"
                 value={internalEntity?.username}
@@ -161,9 +161,9 @@ function UserManagementEdit(props) {
                 autoComplete="off"
               />
             </section>
-            <section className="mb-3 col-12 col-md-6">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <TextField
-                className="w-100"
+                className="veripass-w-100"
                 id="fullname-input"
                 label="Display name"
                 value={internalEntity?.display_name}
@@ -179,8 +179,8 @@ function UserManagementEdit(props) {
             </section>
           </article>
 
-          <article className="row">
-            <section className="mb-3">
+          <article className="veripass-row">
+            <section className="veripass-mb-3">
               <NationalIdentificationSelector
                 label="National identification number"
                 defaultDocumentType="Passport"
@@ -190,22 +190,22 @@ function UserManagementEdit(props) {
               />
               <FormHelperText>Please write the primary legal national id.</FormHelperText>
               {userNationalIdValidationInProgress && (
-                <FormHelperText className="d-flex text-primary">
-                  <CircularProgress size={20} className="me-2" /> Validating user existence...
+                <FormHelperText className="veripass-d-flex text-primary">
+                  <CircularProgress size={20} className="veripass-me-2" /> Validating user existence...
                 </FormHelperText>
               )}
               {isExistingUser && (
-                <FormHelperText className="d-flex text-danger">
+                <FormHelperText className="veripass-d-flex text-danger">
                   National identification number already exists, please review.
                 </FormHelperText>
               )}
             </section>
           </article>
 
-          <article className="row">
-            <section className="mb-3 col-12 col-md-6">
+          <article className="veripass-row">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <TextField
-                className="w-100"
+                className="veripass-w-100"
                 type="text"
                 id="first-name-input"
                 label="First name"
@@ -219,9 +219,9 @@ function UserManagementEdit(props) {
                 autoComplete="off"
               />
             </section>
-            <section className="mb-3 col-12 col-md-6">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <TextField
-                className="w-100"
+                className="veripass-w-100"
                 type="text"
                 id="last-name-input"
                 label="Last name"
@@ -237,10 +237,10 @@ function UserManagementEdit(props) {
             </section>
           </article>
 
-          <article className="row">
-            <section className="mb-3 col-12 col-md-6">
+          <article className="veripass-row">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <TextField
-                className="w-100"
+                className="veripass-w-100"
                 type="email"
                 id="email-input"
                 label="Primary email address"
@@ -255,7 +255,7 @@ function UserManagementEdit(props) {
               />
             </section>
 
-            <section className="mb-3 col-12 col-md-6">
+            <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
               <PhoneCountrySelector
                 label="Phone number"
                 value={internalEntity?.primary_phone_number}
@@ -267,8 +267,8 @@ function UserManagementEdit(props) {
             </section>
           </article>
 
-          <article className="row">
-            <section className="mb-0 h-25 d-flex justify-content-end align-items-end">
+          <article className="veripass-row">
+            <section className="veripass-mb-0 veripass-h-25 veripass-d-flex veripass-justify-content-end veripass-align-items-end">
               {isLoading ? (
                 <button type="button" disabled className="btn btn-dark">
                   <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>

@@ -18,11 +18,12 @@ export default class OrganizationApplicationService extends BaseApi {
   }
 
   // With `session` and the `app-id` selector, a host administrator lists every organization linked to the host app.
-  async getByParameters(payload, { session = false } = {}) {
+  async getByParameters(payload, { session } = {}) {
     return super.getByParameters(payload, {
       endpoint: this.serviceEndpoints.get,
       ...this.settings,
-      session,
+      // Not said by the caller: the auth contract of the host decides (v2 carries the person on every call).
+      ...(session === undefined ? {} : { session }),
     });
   }
 

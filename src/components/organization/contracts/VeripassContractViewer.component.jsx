@@ -59,10 +59,10 @@ export const VeripassContractViewer = ({
       {...props}
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <div className="d-flex align-items-center gap-2 overflow-hidden">
+        <div className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-overflow-hidden">
           <ContractIcon sx={{ fontSize: 22, color: THEME_COLORS.textSecondary }} />
-          <div className="overflow-hidden">
-            <Typography variant="h6" className="fw-bold text-truncate" sx={{ color: THEME_COLORS.textPrimary, fontSize: '1rem' }}>
+          <div className="veripass-overflow-hidden">
+            <Typography variant="h6" className="veripass-fw-bold veripass-text-truncate" sx={{ color: THEME_COLORS.textPrimary, fontSize: '1rem' }}>
               {contract.name || 'Contract'}
             </Typography>
             <Typography variant="caption" sx={{ color: THEME_COLORS.textSecondary }}>
@@ -94,9 +94,9 @@ export const VeripassContractViewer = ({
         )}
 
         {!hasContent && !hasUrl && (
-          <div className="d-flex flex-column align-items-center justify-content-center text-center py-5">
+          <div className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-justify-content-center veripass-text-center veripass-py-5">
             <ContractIcon sx={{ fontSize: 48, color: THEME_COLORS.surfaceSecondary, mb: 1 }} />
-            <p className="text-muted mb-0" style={{ fontSize: '0.85rem' }}>No content available for this contract.</p>
+            <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.85rem' }}>No content available for this contract.</p>
           </div>
         )}
       </DialogContent>

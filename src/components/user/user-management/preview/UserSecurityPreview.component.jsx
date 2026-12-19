@@ -4,6 +4,7 @@ import { Spinner } from '@link-loom/react-sdk';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 
 import { userManagerCopyOf } from '../manager/user-manager.copy';
+import CheckIcon from '@mui/icons-material/Check';
 
 const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext, locale = 'en' }) => {
   const copy = userManagerCopyOf(locale);
@@ -38,7 +39,6 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext, locale = 'en' 
 
   useEffect(() => {
     setIsLoading(false);
-    console.log(entity);
 
     setRows([
       {
@@ -55,20 +55,8 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext, locale = 'en' 
     ]);
   }, [entity, locale]);
 
-  useEffect(() => {
-    console.log('rows', rows);
-  }, [rows]);
-
-  useEffect(() => {
-    console.log('UserSecurityPreview component mounted');
-
-    return () => {
-      console.log('UserSecurityPreview component unmounted');
-    };
-  }, []);
-
   return (
-    <section className="card-body p-0">
+    <section className="card-body veripass-p-0">
       {isLoading ? (
         <Spinner />
       ) : (
@@ -90,22 +78,22 @@ const UserSecurityPreview = ({ entity, setIsOpen, isPopupContext, locale = 'en' 
         </>
       )}
       {isPopupContext && (
-        <section className="d-flex justify-content-center mt-4 pb-3">
+        <section className="veripass-d-flex veripass-justify-content-center veripass-mt-4 veripass-pb-3">
           <button
             title="Submit"
             type="submit"
-            className="btn btn btn-white btn-action mx-2"
+            className="btn btn btn-white btn-action veripass-mx-2"
             onClick={closeOnClick}
           >
-            <i className="bi bi-check"></i> {copy.common.close}
+            <CheckIcon fontSize="small" /> {copy.common.close}
           </button>
           <button
             title="Edit user"
             type="submit"
-            className="btn btn-soft-success btn-action mx-2"
+            className="btn btn-soft-success btn-action veripass-mx-2"
             onClick={confirmOnClick}
           >
-            <i className="bi bi-check"></i> {copy.common.editUser}
+            <CheckIcon fontSize="small" /> {copy.common.editUser}
           </button>
         </section>
       )}

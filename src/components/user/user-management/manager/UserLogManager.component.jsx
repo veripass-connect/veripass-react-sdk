@@ -42,12 +42,12 @@ const UserLogManager = (props) => {
   }, [entityId]);
 
   return (
-    <section className="container-fluid">
+    <section className="veripass-container-fluid">
       {loadingState.isLoading ? (
         <Spinner />
       ) : (
         <>
-          <header className="d-flex flex-row justify-content-end"></header>
+          <header className="veripass-d-flex veripass-flex-row veripass-justify-content-end"></header>
 
           <section className="content">
             <UserLogsPreview entities={entities} />

@@ -1,222 +1,202 @@
-import React, { useState, useEffect } from 'react';
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
-import { Spinner, SnapData, useNavigate } from '@link-loom/react-sdk';
-import { VeripassUserVerificationStatus } from '@components/user/verify/VeripassUserVerificationStatus';
-import styled from 'styled-components';
+import React from 'react';
+import { Box } from '@mui/material';
+import { useNavigate } from '@link-loom/react-sdk';
 
-import defaultCover from '@assets/cover/cover-11.jpg';
-import defaultCharacter from '@assets/characters/character-unknown.svg';
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
 
-// Styled components for the specific elements
-const UserQuickViewContainer = styled.section`
-  min-width: 450px;
-`;
+import { SecurityRoot } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { NAVIGATION_TARGETS, personOf } from '@components/user/user-management/manager/user-manager-flow';
+import { userManagerCopyOf } from '@components/user/user-management/manager/user-manager.copy';
+import {
+  PeopleButton,
+  PeopleCard,
+  PeopleDialog,
+  PeopleFacts,
+  PeopleFormActions,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+import {
+  LOAD_STATES,
+  VERIFICATION_LEVELS,
+  longDayOf,
+  personNameOf,
+  phoneTextOf,
+  verificationOf,
+} from '@components/user/user-management/shared/people-flow';
+import { usePeopleLook, usePeopleServices, usePeopleSession } from '@components/user/user-management/shared/usePeopleBase.hook';
 
-const QuickViewNotch = styled.svg`
-  width: 260px;
-  height: 118px;
-  color: rgb(255, 255, 255);
-  left: 0px;
-  right: 0px;
-  z-index: 10;
-  margin-left: auto;
-  margin-right: auto;
-  bottom: -51px;
-  position: absolute;
-`;
+import { useUserQuickPreview } from './useUserQuickPreview.hook';
 
-const ProfileImage = styled.img`
-  z-index: 11;
-  bottom: -54px;
-  left: 50%;
-  transform: translateX(-50%);
-  position: absolute;
-`;
+const CARD_WIDTH = 520;
+// Where the account opens when the host gives no `onNavigate`: the page of the account in the portal.
+const ACCOUNT_PATH = '/client/users/management';
 
-const CoverContainer = styled.section`
-  width: 100%;
-  height: 100%;
-  vertical-align: bottom;
-  background-size: cover !important;
-  overflow: hidden;
-  position: relative;
+const LEVEL_TEXT = Object.freeze({
+  [VERIFICATION_LEVELS.verified]: 'verified',
+  [VERIFICATION_LEVELS.identified]: 'identified',
+  [VERIFICATION_LEVELS.none]: 'none',
+});
 
-  &::after {
-    content: '';
-    top: 0px;
-    left: 0px;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    background: rgba(22, 28, 36, 0.48);
-    position: absolute;
-  }
-`;
+/** What the quick view knows of a person: the texts of its two forms and the facts it lists. */
+const usePreview = ({ entity, ui, locale, organization, services, apiKey, environment }) => {
+  const look = usePeopleLook({ ui, locale, copyOf: userManagerCopyOf });
+  const { copy } = look;
+  const resolved = usePeopleServices({ services, apiKey, environment });
+  const session = usePeopleSession({ organization });
+  const person = personOf(entity);
+  const preview = useUserQuickPreview({
+    services: resolved,
+    userId: person.id,
+    organizationId: session.organization.id,
+    builtInNames: copy.access.builtInRoles,
+  });
+  const isLoading = preview.state === LOAD_STATES.loading;
+  const listOf = (names) => (isLoading ? copy.common.loading : names.join(', ') || copy.preview.none);
 
-const CoverImage = styled.img`
-  width: 100%;
-  height: 130px;
-  object-fit: cover;
-  vertical-align: bottom;
-  top: 0px;
-  left: 0px;
-`;
+  return {
+    look,
+    person,
+    name: personNameOf(person.profile) || copy.shell.nameless,
+    email: person.profile.primary_email_address || '',
+    facts: [
+      { key: 'user', label: copy.preview.user, value: person.profile.username },
+      { key: 'phone', label: copy.preview.phone, value: phoneTextOf(person.profile.primary_phone_number) },
+      {
+        key: 'verification',
+        label: copy.preview.verification,
+        value: copy.verification[LEVEL_TEXT[verificationOf(person.profile)]],
+      },
+      {
+        key: 'since',
+        label: copy.preview.memberSince,
+        value: isLoading ? copy.common.loading : longDayOf(preview.since, locale),
+      },
+      { key: 'roles', label: copy.preview.roles, value: listOf(preview.roles) },
+      { key: 'teams', label: copy.preview.teams, value: listOf(preview.teams) },
+    ],
+  };
+};
 
-export const VeripassQuickUserPreview = ({ entity, setIsOpen, isPopupContext = false }) => {
+const OpenAccountButton = ({ person, look, onNavigate, onOpened }) => {
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
 
-  const confirmOnClick = async () => {
-    setIsOpen(false);
-    navigate(`/admin/users/management/${entity?.id}`);
-  };
-
-  const closeOnClick = async () => {
-    setIsOpen(false);
-  };
-
-  const onEditUserProfile = (id) => {
-    if (isPopupContext) {
-      confirmOnClick();
+  const openAccount = () => {
+    if (onNavigate) {
+      onNavigate(NAVIGATION_TARGETS.account, person.id);
+    } else {
+      navigate(`${ACCOUNT_PATH}/${person.id}`);
     }
-  };
 
-  useEffect(() => {
-    setIsLoading(false);
-    console.log(entity);
-  }, [entity]);
+    onOpened?.();
+  };
 
   return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="card-body p-0">
-        {isLoading ? (
-          <Spinner />
-        ) : (
-          <UserQuickViewContainer className="user-quick-view border-1 mx-auto rounded shadow">
-            <article
-              className={
-                isPopupContext ? 'text-center card-body p-0' : 'text-center card-body p-0 border-bottom border-end border-start'
-              }
-            >
-              <header className="position-relative mb-5">
-                <CoverContainer className="user-quickview-cover-container rounded-top">
-                  <CoverImage
-                    src={entity?.profile_ui_settings?.cover_picture_url ?? defaultCover}
-                    alt="cover-image"
-                    className="user-quick-view-cover rounded-top"
-                  />
-                </CoverContainer>
-                <QuickViewNotch
-                  className="user-quick-view-notch"
-                  fill="none"
-                  viewBox="0 0 144 62"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="m111.34 23.88c-10.62-10.46-18.5-23.88-38.74-23.88h-1.2c-20.24 0-28.12 13.42-38.74 23.88-7.72 9.64-19.44 11.74-32.66 12.12v26h144v-26c-13.22-.38-24.94-2.48-32.66-12.12z"
-                    fill="currentColor"
-                    fillRule="evenodd"
-                  ></path>
-                </QuickViewNotch>
-                <ProfileImage
-                  src={entity?.profile_ui_settings?.profile_picture_url ?? defaultCharacter}
-                  className="rounded-circle avatar-xl img-thumbnail mb-2 user-quick-view-profile-img"
-                  alt="profile-image"
-                />
-              </header>
+    <PeopleButton colors={look.colors} kind="main" onClick={openAccount}>
+      {look.copy.preview.open}
+    </PeopleButton>
+  );
+};
 
-              <section className="m-2">
-                <p className="text-muted font-13 mb-3">{entity?.bio}</p>
+/**
+ * The quick view of a person, for a host that already has where to show it (a popup of its own, a
+ * side of a page): who they are, how far they were verified and what they have in the
+ * organization of who looks. "Open the account" asks the host for its page through `onNavigate`,
+ * and without it goes to the page of the account in the portal (`/client/users/management/{id}`).
+ *
+ * @component
+ * @param {Object} props
+ * @param {Object} props.entity The person: an account (`{ id, identity, profile }`) or its profile laid flat with the id on it.
+ * @param {Function} [props.onNavigate] Called with `('account', id)` to open the account. Without it the browser goes to the page of the account in the portal.
+ * @param {Function} [props.setIsOpen] Called with `false` to close the place it is shown in. Without it "Close" is not drawn.
+ * @param {{ theme: Object, copy: Object }} [props.ui]
+ * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {{ id: string, name: string }} [props.organization] The organization of who looks, when the host knows it.
+ * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {string} [props.apiKey]
+ * @param {string} [props.environment]
+ */
+export const VeripassQuickUserPreview = ({
+  entity,
+  onNavigate = null,
+  setIsOpen = null,
+  ui = null,
+  locale = 'en',
+  organization = null,
+  services = null,
+  environment = 'production',
+  apiKey = '',
+}) => {
+  const { look, person, name, email, facts } = usePreview({ entity, ui, locale, organization, services, apiKey, environment });
+  const { copy, colors } = look;
+  const close = setIsOpen ? () => setIsOpen(false) : null;
 
-                <article className="text-center">
-                  <h4 className="mb-0">{entity?.display_name}</h4>
+  return (
+    <SecurityRoot colors={colors}>
+      <PeopleCard colors={colors} aria-label={name} sx={{ maxWidth: CARD_WIDTH, gap: '20px', padding: '24px' }}>
+        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '4px' }}>
+          <Box component="h2" sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}>
+            {name}
+          </Box>
+          <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft, overflowWrap: 'anywhere' }}>
+            {email}
+          </Box>
+        </Box>
+        <PeopleFacts colors={colors} emptyText={copy.common.empty} facts={facts} />
+        <PeopleFormActions>
+          {close && (
+            <PeopleButton colors={colors} onClick={close}>
+              {copy.common.close}
+            </PeopleButton>
+          )}
+          <OpenAccountButton person={person} look={look} onNavigate={onNavigate} onOpened={close} />
+        </PeopleFormActions>
+      </PeopleCard>
+    </SecurityRoot>
+  );
+};
 
-                  <p className="text-muted mt-1">{entity?.identity ? <span className="">{entity?.identity}</span> : null}</p>
+/**
+ * The quick view of a person as a dialog. It takes what `VeripassQuickUserPreview` takes, and:
+ *
+ * @component
+ * @param {Object} props
+ * @param {boolean} props.isOpen
+ * @param {Function} props.onClose Called when the person closes it or opens the account.
+ */
+export const VeripassQuickUserPreviewDialog = ({
+  isOpen,
+  onClose,
+  entity,
+  onNavigate = null,
+  ui = null,
+  locale = 'en',
+  organization = null,
+  services = null,
+  environment = 'production',
+  apiKey = '',
+}) => {
+  const { look, person, name, email, facts } = usePreview({ entity, ui, locale, organization, services, apiKey, environment });
+  const { copy, colors } = look;
 
-                  <section className="d-flex flex-column">
-                    <article className="col-12 d-flex justify-content-between border-bottom px-2 my-2 py-1">
-                      <section>
-                        <strong>Email:</strong>
-                      </section>
-                      <section>
-                        <SnapData
-                          id="primary_email_address"
-                          data={entity?.primary_email_address}
-                          alignment="right"
-                          onEdit={onEditUserProfile}
-                        />
-                      </section>
-                    </article>
-                    <article className="col-12 d-flex justify-content-between border-bottom px-2 my-2 py-1">
-                      <section>
-                        <strong>Phone:</strong>
-                      </section>
-                      <section>
-                        <SnapData
-                          id="primary_phone_number"
-                          data={
-                            entity?.primary_phone_number
-                              ? `+${entity?.primary_phone_number?.country?.dial_code} ${entity?.primary_phone_number?.phone_number}`
-                              : ''
-                          }
-                          alignment="right"
-                          onEdit={onEditUserProfile}
-                        />
-                      </section>
-                    </article>
-                    <article className="col-12 d-flex justify-content-between border-bottom px-2 my-2 py-1">
-                      <section>
-                        <strong>National Id:</strong>
-                      </section>
-                      <section>
-                        <SnapData
-                          id="primary_national_id"
-                          data={entity?.primary_national_id?.identification}
-                          alignment="right"
-                          onEdit={onEditUserProfile}
-                        />
-                      </section>
-                    </article>
-                    <article className="col-12 d-flex justify-content-between border-bottom px-2 my-2 py-1">
-                      <section>
-                        <strong>Organization status:</strong>
-                      </section>
-                      <section>
-                        <SnapData
-                          id="primary_email_address"
-                          data={entity?.status?.title}
-                          alignment="right"
-                          onEdit={onEditUserProfile}
-                        />
-                      </section>
-                    </article>
-
-                    <section className={isPopupContext ? 'mt-2' : 'my-2'}>
-                      <VeripassUserVerificationStatus entity={entity} />
-                    </section>
-                  </section>
-                </article>
-              </section>
-
-              {isPopupContext && (
-                <section className="d-flex justify-content-center mt-4 pb-3">
-                  <button title="Submit" type="submit" className="btn btn btn-white btn-action mx-2" onClick={closeOnClick}>
-                    <i className="bi bi-check"></i> Close
-                  </button>
-                  <button
-                    title="Edit user"
-                    type="submit"
-                    className="btn btn-soft-success btn-action mx-2"
-                    onClick={confirmOnClick}
-                  >
-                    <i className="bi bi-check"></i> Edit user
-                  </button>
-                </section>
-              )}
-            </article>
-          </UserQuickViewContainer>
-        )}
-      </section>
-    </VeripassLayout>
+  return (
+    <PeopleDialog
+      isOpen={isOpen}
+      title={name}
+      lead={email}
+      width={CARD_WIDTH}
+      colors={colors}
+      copy={copy}
+      onClose={onClose}
+      actions={
+        <>
+          <PeopleButton colors={colors} onClick={onClose}>
+            {copy.common.close}
+          </PeopleButton>
+          <OpenAccountButton person={person} look={look} onNavigate={onNavigate} onOpened={onClose} />
+        </>
+      }
+    >
+      <PeopleFacts colors={colors} emptyText={copy.common.empty} facts={facts} />
+    </PeopleDialog>
   );
 };

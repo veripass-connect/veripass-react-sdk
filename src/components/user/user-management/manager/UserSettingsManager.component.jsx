@@ -81,13 +81,13 @@ const UserSettingsManager = (props) => {
   }, [entityState]);
 
   return (
-    <section className="container-fluid">
+    <section className="veripass-container-fluid">
       {loadingState.isLoading ? (
         <Spinner />
       ) : (
         <>
-          <header className="d-flex flex-row justify-content-end">
-            <section className="d-flex align-items-sm-baseline">
+          <header className="veripass-d-flex veripass-flex-row veripass-justify-content-end">
+            <section className="veripass-d-flex veripass-align-items-sm-baseline">
               <FormGroup>
                 <FormControlLabel
                   control={<Switch checked={isEditMode} onChange={handleEditChange} name="editmode" />}

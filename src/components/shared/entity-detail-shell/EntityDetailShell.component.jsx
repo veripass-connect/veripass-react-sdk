@@ -9,7 +9,7 @@ import { THEME_COLORS } from '@constants/theme';
  * Ported from Sommatic's PromptTemplatePreview.
  */
 export const KeyValueRow = ({ label, value, mono = false }) => (
-  <div className="mb-2 d-flex flex-column">
+  <div className="veripass-mb-2 veripass-d-flex veripass-flex-column">
     <Typography variant="caption" color="text.secondary">
       {label}
     </Typography>
@@ -100,7 +100,7 @@ const EntityDetailShell = ({
   const activeTabContent = tabs.find((tab) => tab.id === activeTab)?.content;
 
   return (
-    <section className="d-flex flex-column w-100">
+    <section className="veripass-d-flex veripass-flex-column veripass-w-100">
       {/* Top bar: breadcrumb + actions */}
       <Box
         sx={{
@@ -156,11 +156,11 @@ const EntityDetailShell = ({
       </Box>
 
       {/* Accent header: title + slug + tags (or editable header in edit mode) */}
-      <header className="px-4 pt-3 pb-2" style={{ borderLeft: `5px solid ${THEME_COLORS.brandPrimary}` }}>
+      <header className="veripass-px-4 veripass-pt-3 veripass-pb-2" style={{ borderLeft: `5px solid ${THEME_COLORS.brandPrimary}` }}>
         <div style={{ minWidth: 0 }}>
           {renderHeader || (
             <>
-              <Typography variant="h5" className="fw-bold text-dark mb-0">
+              <Typography variant="h5" className="veripass-fw-bold text-dark veripass-mb-0">
                 {title || breadcrumbSection}
               </Typography>
               <Typography variant="caption" className="text-muted" sx={{ fontFamily: 'monospace' }}>
@@ -170,7 +170,7 @@ const EntityDetailShell = ({
           )}
 
           {tags.length > 0 && (
-            <div className="d-flex flex-wrap gap-1 mt-2">
+            <div className="veripass-d-flex veripass-flex-wrap veripass-gap-1 veripass-mt-2">
               {tags.map((tag, index) => {
                 const isObject = tag && typeof tag === 'object';
                 return (
@@ -195,12 +195,12 @@ const EntityDetailShell = ({
 
       {/* Grey meta band: common data, max 2 rows × 3 columns */}
       {meta.length > 0 && (
-        <section className="pt-3 px-4" style={{ backgroundColor: THEME_COLORS.surfaceMuted }}>
-          <div className="row">
+        <section className="veripass-pt-3 veripass-px-4" style={{ backgroundColor: THEME_COLORS.surfaceMuted }}>
+          <div className="veripass-row">
             {meta.slice(0, 6).map((item) => (
-              <article key={item.label} className="col-12 col-md-4 mb-2">
+              <article key={item.label} className="veripass-col-12 veripass-col-md-4 veripass-mb-2">
                 {item.render ? (
-                  <div className="mb-2 d-flex flex-column">
+                  <div className="veripass-mb-2 veripass-d-flex veripass-flex-column">
                     <Typography variant="caption" color="text.secondary">
                       {item.label}
                     </Typography>
@@ -220,7 +220,7 @@ const EntityDetailShell = ({
       {tabs.length > 0 && (
         <>
           {tabs.length > 1 && (
-          <aside className="px-4 mt-2">
+          <aside className="veripass-px-4 veripass-mt-2">
             <Tabs
               value={activeTab}
               onChange={(_, next) => setActiveTab(next)}
@@ -258,8 +258,8 @@ const EntityDetailShell = ({
           </aside>
           )}
 
-          <div className="overflow-y-auto" style={{ height: '440px', overflowX: 'hidden' }}>
-            <div className="px-4 pt-3">{activeTabContent}</div>
+          <div className="veripass-overflow-y-auto" style={{ height: '440px', overflowX: 'hidden' }}>
+            <div className="veripass-px-4 veripass-pt-3">{activeTabContent}</div>
           </div>
         </>
       )}
@@ -268,7 +268,7 @@ const EntityDetailShell = ({
           organization never shifts between preview and edit. */}
       {footer && (
         <footer
-          className="d-flex justify-content-between align-items-center px-4 py-3"
+          className="veripass-d-flex veripass-justify-content-between veripass-align-items-center veripass-px-4 veripass-py-3"
           style={{ borderTop: `1px solid ${THEME_COLORS.borderMuted}` }}
         >
           {footer}

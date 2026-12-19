@@ -9,13 +9,13 @@ import { SectionCard } from '../VeripassOrganizationCorporateIdentity.styles';
 import '@styles/fonts.css';
 import '@styles/styles.css';
 
-const PreviewContainer = styled.div.attrs({ className: 'h-100 d-flex flex-column' })`
+const PreviewContainer = styled.div.attrs({ className: 'veripass-h-100 veripass-d-flex veripass-flex-column' })`
   padding: 1.5rem;
   background-color: #f8fafc;
   border-radius: inherit;
 `;
 
-const PreviewFooter = styled.div.attrs({ className: 'text-center d-flex align-items-center justify-content-center gap-1' })`
+const PreviewFooter = styled.div.attrs({ className: 'veripass-text-center veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-gap-1' })`
   background-color: rgba(0, 0, 0, 0.04);
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
@@ -51,26 +51,26 @@ export const VeripassOrganizationPublicProfilePreview = ({
 
   return (
     <>
-      <SectionCard $showShell={ui?.showShell} className="h-100" {...props}>
+      <SectionCard $showShell={ui?.showShell} className="veripass-h-100" {...props}>
         <PreviewContainer>
-          <h5 className="fw-bold mb-3" style={{ color: THEME_COLORS.textPrimary }}>Public Preview</h5>
+          <h5 className="veripass-fw-bold veripass-mb-3" style={{ color: THEME_COLORS.textPrimary }}>Public Preview</h5>
 
-          <header className="d-flex align-items-center gap-2 mb-3">
+          <header className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-mb-3">
             {logoUrl ? (
-              <img src={logoUrl} alt={displayName} className="flex-shrink-0" style={{ width: 42, height: 42, objectFit: 'cover', borderRadius: 8 }} />
+              <img src={logoUrl} alt={displayName} className="veripass-flex-shrink-0" style={{ width: 42, height: 42, objectFit: 'cover', borderRadius: 8 }} />
             ) : (
               <VeripassOrganizationMonogram name={displayName} size={42} fontSize="1rem" />
             )}
-            <div className="overflow-hidden">
-              <strong className="d-block text-truncate" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
+            <div className="veripass-overflow-hidden">
+              <strong className="veripass-d-block veripass-text-truncate" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
                 {displayName || 'Organization'}
               </strong>
-              {isVerified && <small className="fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.success }}>VERIFIED</small>}
-              {!isVerified && <small className="fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.warning }}>PENDING</small>}
+              {isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.success }}>VERIFIED</small>}
+              {!isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.warning }}>PENDING</small>}
             </div>
           </header>
 
-          <p className="mb-3" style={{ fontSize: '0.8rem', color: THEME_COLORS.textSecondary, lineHeight: 1.6 }}>
+          <p className="veripass-mb-3" style={{ fontSize: '0.8rem', color: THEME_COLORS.textSecondary, lineHeight: 1.6 }}>
             {isVerified
               ? 'This profile is publicly visible and trusted across the Veripass ecosystem.'
               : 'This profile has limited visibility until verification is completed.'}
@@ -78,7 +78,7 @@ export const VeripassOrganizationPublicProfilePreview = ({
 
           {publicUrl && (
             <PreviewFooter>
-              <a href={fullUrl} target="_blank" rel="noopener noreferrer" className="text-truncate text-decoration-none fw-semibold" style={{ fontSize: '0.75rem', color: THEME_COLORS.textMuted }}>
+              <a href={fullUrl} target="_blank" rel="noopener noreferrer" className="veripass-text-truncate veripass-text-decoration-none veripass-fw-semibold" style={{ fontSize: '0.75rem', color: THEME_COLORS.textMuted }}>
                 {publicUrl}
               </a>
               <Tooltip title={copied ? 'Copied!' : 'Copy'} arrow>

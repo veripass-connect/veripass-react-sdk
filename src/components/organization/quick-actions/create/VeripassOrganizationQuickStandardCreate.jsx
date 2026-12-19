@@ -71,6 +71,17 @@ export const VeripassOrganizationQuickStandardCreate = ({
   const slugInputProps = useMemo(() => ({ startAdornment: slugAdornment }), [slugAdornment]);
 
   // Callbacks
+  const handleDataChange = useCallback((fieldPath, value) => {
+    setOrganizationProfileData((previousData) => {
+      const keys = fieldPath.split('.');
+      keys.reduce((currentLevel, currentKey, index) => {
+        currentLevel[currentKey] = index === keys.length - 1 ? value : currentLevel[currentKey] || {};
+        return currentLevel[currentKey];
+      }, previousData);
+      return { ...previousData };
+    });
+  }, []);
+
   const handlePhoneChange = useCallback(
     (payload) => {
       handleDataChange('primary_phone_number', payload);
@@ -80,17 +91,6 @@ export const VeripassOrganizationQuickStandardCreate = ({
 
   const resetForm = () => {
     setOrganizationProfileData(initialState);
-  };
-
-  const handleDataChange = (fieldPath, value) => {
-    setOrganizationProfileData((previousData) => {
-      const keys = fieldPath.split('.');
-      keys.reduce((currentLevel, currentKey, index) => {
-        currentLevel[currentKey] = index === keys.length - 1 ? value : currentLevel[currentKey] || {};
-        return currentLevel[currentKey];
-      }, previousData);
-      return { ...previousData };
-    });
   };
 
   const handleSubmit = async (event) => {
@@ -127,10 +127,10 @@ export const VeripassOrganizationQuickStandardCreate = ({
 
   return (
     <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="mb-0">
+      <section className="veripass-mb-0">
         {ui?.showHeader === true && (
-          <header className="row mb-4">
-            <article className="col-12">
+          <header className="veripass-row veripass-mb-4">
+            <article className="veripass-col-12">
               <h4 className="header-title">{ui?.title || 'Create organization'}</h4>
               <p className="sub-header">
                 {ui?.subtitle || "To get started, fill out some basic information about new organization."}
@@ -142,10 +142,10 @@ export const VeripassOrganizationQuickStandardCreate = ({
         <section>
           <form onSubmit={(event) => event.preventDefault()}>
             {/* Display name, Slug */}
-            <article className="row">
-              <section className="mb-3 col-12 col-md-6">
+            <article className="veripass-row">
+              <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="text"
                   id="name-input"
                   label="Display name"
@@ -159,9 +159,9 @@ export const VeripassOrganizationQuickStandardCreate = ({
                   autoComplete="off"
                 />
               </section>
-              <section className="mb-3 col-12 col-md-6">
+              <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="text"
                   id="slug-input"
                   label="Slug"
@@ -179,8 +179,8 @@ export const VeripassOrganizationQuickStandardCreate = ({
             </article>
 
             {/* National identification */}
-            <article className="row">
-              <section className="mb-3 col-12 col-md-12">
+            <article className="veripass-row">
+              <section className="veripass-mb-3 veripass-col-12 veripass-col-md-12">
                 <NationalIdentificationSelector
                   label="National identification number"
                   defaultDocumentType="Passport"
@@ -193,10 +193,10 @@ export const VeripassOrganizationQuickStandardCreate = ({
             </article>
 
             {/* Email, Phone */}
-            <article className="row">
-              <section className="mb-3 col-12 col-md-6">
+            <article className="veripass-row">
+              <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="email"
                   id="email-input"
                   label="Primary email address"
@@ -210,7 +210,7 @@ export const VeripassOrganizationQuickStandardCreate = ({
                   autoComplete="veripass-email"
                 />
               </section>
-              <section className="mb-3 col-12 col-md-6">
+              <section className="veripass-mb-3 veripass-col-12 veripass-col-md-6">
                 <PhoneCountrySelector
                   label="Phone number"
                   onPhoneChange={handlePhoneChange}
@@ -221,12 +221,12 @@ export const VeripassOrganizationQuickStandardCreate = ({
               </section>
             </article>
 
-            <footer className="row">
-              <section className="mb-0 h-25 d-flex justify-content-end align-items-end">
+            <footer className="veripass-row">
+              <section className="veripass-mb-0 veripass-h-25 veripass-d-flex veripass-justify-content-end veripass-align-items-end">
                 <Button
                   type="button"
                   variant="contained"
-                  className="my-2"
+                  className="veripass-my-2"
                   onClick={handleSubmit}
                   disabled={!organizationProfileData?.primary_national_id?.identification}
                   sx={{

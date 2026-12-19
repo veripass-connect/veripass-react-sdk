@@ -21,7 +21,7 @@ export const VeripassOrganizationStatusBadge = ({ status = 'pending', size = 'sm
 
   return (
     <span
-      className="d-inline-flex align-items-center gap-1 rounded-pill fw-semibold text-nowrap"
+      className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-rounded-pill veripass-fw-semibold veripass-text-nowrap"
       style={{
         padding: isSmall ? '2px 10px' : '4px 14px',
         fontSize: isSmall ? '0.7rem' : '0.8rem',

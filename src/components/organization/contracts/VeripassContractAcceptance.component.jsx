@@ -57,29 +57,29 @@ export const VeripassContractAcceptance = ({
 
   if (!pendingContracts || pendingContracts.length === 0) {
     return (
-      <div className="d-flex flex-column align-items-center text-center py-4" {...props}>
+      <div className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-text-center veripass-py-4" {...props}>
         <AcceptedIcon sx={{ fontSize: 48, color: THEME_COLORS.success, mb: 1 }} />
-        <h6 className="fw-bold mb-1" style={{ color: THEME_COLORS.textPrimary }}>All contracts accepted</h6>
-        <p className="text-muted mb-0" style={{ fontSize: '0.8rem' }}>You have accepted all required contracts and agreements.</p>
+        <h6 className="veripass-fw-bold veripass-mb-1" style={{ color: THEME_COLORS.textPrimary }}>All contracts accepted</h6>
+        <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.8rem' }}>You have accepted all required contracts and agreements.</p>
       </div>
     );
   }
 
   return (
-    <div className="d-flex flex-column" {...props}>
-      <div className="d-flex align-items-center gap-2 mb-3">
+    <div className="veripass-d-flex veripass-flex-column" {...props}>
+      <div className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-mb-3">
         <GavelIcon sx={{ fontSize: 20, color: THEME_COLORS.warning }} />
         <div>
-          <h6 className="fw-bold mb-0" style={{ color: THEME_COLORS.textPrimary }}>
+          <h6 className="veripass-fw-bold veripass-mb-0" style={{ color: THEME_COLORS.textPrimary }}>
             {pendingContracts.length} contract{pendingContracts.length > 1 ? 's' : ''} pending acceptance
           </h6>
-          <small className="text-muted" style={{ fontSize: '0.75rem' }}>Review and accept the following agreements to continue.</small>
+          <small className="veripass-text-muted" style={{ fontSize: '0.75rem' }}>Review and accept the following agreements to continue.</small>
         </div>
       </div>
 
-      <div className="d-flex flex-column gap-2 mb-3">
+      <div className="veripass-d-flex veripass-flex-column veripass-gap-2 veripass-mb-3">
         {pendingContracts.map((contract) => (
-          <div key={contract.id} className="d-flex align-items-center justify-content-between p-2 rounded-3" style={{ backgroundColor: THEME_COLORS.surfaceLight }}>
+          <div key={contract.id} className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-p-2 veripass-rounded-3" style={{ backgroundColor: THEME_COLORS.surfaceLight }}>
             <FormControlLabel
               control={
                 <Checkbox
@@ -92,7 +92,7 @@ export const VeripassContractAcceptance = ({
               label={
                 <span style={{ fontSize: '0.8rem', color: THEME_COLORS.textPrimary }}>
                   {contract.name || 'Untitled Contract'}
-                  <small className="text-muted ms-2" style={{ fontSize: '0.7rem' }}>v{contract.version || '1.0'}</small>
+                  <small className="veripass-text-muted veripass-ms-2" style={{ fontSize: '0.7rem' }}>v{contract.version || '1.0'}</small>
                 </span>
               }
             />
@@ -114,7 +114,7 @@ export const VeripassContractAcceptance = ({
         fullWidth
         disabled={!allChecked || isAccepting}
         onClick={handleAcceptAll}
-        startIcon={isAccepting ? <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" /> : <GavelIcon />}
+        startIcon={isAccepting ? <span className="veripass-spinner-border veripass-spinner-border-sm" role="status" aria-hidden="true" /> : <GavelIcon />}
         sx={{
           backgroundColor: THEME_COLORS.brandPrimary,
           color: '#fff',

@@ -18,18 +18,18 @@ export const VeripassOrganizationSectionHeader = ({
   ...props
 }) => {
   return (
-    <header className="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom" {...props}>
-      <div className="d-flex align-items-center gap-2">
-        {icon && <span className="d-flex" style={{ color: THEME_COLORS.textSecondary }}>{icon}</span>}
-        <h5 className="fw-bold mb-0" style={{ color: THEME_COLORS.textPrimary }}>{title}</h5>
-        {subtitle && <small className="text-muted">{subtitle}</small>}
+    <header className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-pb-2 veripass-mb-3 veripass-border-bottom" {...props}>
+      <div className="veripass-d-flex veripass-align-items-center veripass-gap-2">
+        {icon && <span className="veripass-d-flex" style={{ color: THEME_COLORS.textSecondary }}>{icon}</span>}
+        <h5 className="veripass-fw-bold veripass-mb-0" style={{ color: THEME_COLORS.textPrimary }}>{title}</h5>
+        {subtitle && <small className="veripass-text-muted">{subtitle}</small>}
       </div>
 
-      <div className="d-flex align-items-center gap-2">
+      <div className="veripass-d-flex veripass-align-items-center veripass-gap-2">
         {isEditing && (
           <>
             <span
-              className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold"
+              className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-pill veripass-fw-semibold"
               style={{ fontSize: '0.65rem', backgroundColor: THEME_COLORS.verifiedBg, color: THEME_COLORS.successDark, border: `1px solid ${THEME_COLORS.success}40` }}
             >
               <EditOutlinedIcon sx={{ fontSize: 11 }} />

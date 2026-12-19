@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Spinner, DataGrid, SnapData } from '@link-loom/react-sdk';
+import CheckIcon from '@mui/icons-material/Check';
 
 const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
       minWidth: 100,
       renderCell: (params) => {
         return (
-          <section className="w-100">
+          <section className="veripass-w-100">
             <span>{params.row?.title}</span>
             <SnapData id="name" data={params.row?.id} alignment="between" variant="small" className="text-muted" />
           </section>
@@ -27,7 +28,7 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
       minWidth: 150,
       valueGetter: (params) => params.row?.date_creation,
       renderCell: (params) => {
-        return <section className="w-100">{new Date(+params.row?.date_creation).toLocaleString()}</section>;
+        return <section className="veripass-w-100">{new Date(+params.row?.date_creation).toLocaleString()}</section>;
       },
     },
     {
@@ -36,7 +37,7 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
       flex: 1,
       minWidth: 150,
       renderCell: (params) => {
-        return <section className="w-100">{params.row?.activity}</section>;
+        return <section className="veripass-w-100">{params.row?.activity}</section>;
       },
     },
     {
@@ -46,7 +47,7 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
       minWidth: 150,
       valueGetter: (params) => params.row?.level?.title,
       renderCell: (params) => {
-        return <section className="w-100">{params.row?.level?.title}</section>;
+        return <section className="veripass-w-100">{params.row?.level?.title}</section>;
       },
     },
   ];
@@ -57,19 +58,10 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
 
   useEffect(() => {
     setIsLoading(false);
-    console.log(entities);
   }, [entities]);
 
-  useEffect(() => {
-    console.log('UserLogsPreview component mounted');
-
-    return () => {
-      console.log('UserLogsPreview component unmounted');
-    };
-  }, []);
-
   return (
-    <section className="card-body p-0">
+    <section className="card-body veripass-p-0">
       {isLoading ? (
         <Spinner />
       ) : (
@@ -88,14 +80,14 @@ const UserLogsPreview = ({ entities, setIsOpen, isPopupContext }) => {
         </>
       )}
       {isPopupContext && (
-        <section className="d-flex justify-content-center mt-4 pb-3">
+        <section className="veripass-d-flex veripass-justify-content-center veripass-mt-4 veripass-pb-3">
           <button
             title="Submit"
             type="submit"
-            className="btn btn btn-white btn-action mx-2"
+            className="btn btn btn-white btn-action veripass-mx-2"
             onClick={closeOnClick}
           >
-            <i className="bi bi-check"></i> Close
+            <CheckIcon fontSize="small" /> Close
           </button>
         </section>
       )}

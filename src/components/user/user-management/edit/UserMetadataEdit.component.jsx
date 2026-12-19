@@ -148,8 +148,8 @@ const UserMetadataEdit = ({ entity, entityId, fullEntity, onUpdatedEntity, apiKe
           </Grid>
         </Section>
 
-        <section className="row mt-4">
-          <div className="col-12 d-flex justify-content-end">
+        <section className="veripass-row veripass-mt-4">
+          <div className="veripass-col-12 veripass-d-flex veripass-justify-content-end">
             <Button
               variant="contained"
               onClick={handleSubmit}

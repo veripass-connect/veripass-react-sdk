@@ -19,6 +19,7 @@ export default class TenancyProvisioningService extends BaseApi {
     return super.create(payload, {
       endpoint: this.serviceEndpoints.provisionWorkspace,
       ...this.settings,
+      session: true,
     });
   }
 
@@ -26,6 +27,7 @@ export default class TenancyProvisioningService extends BaseApi {
     return super.create(payload, {
       endpoint: this.serviceEndpoints.joinHost,
       ...this.settings,
+      session: true,
     });
   }
 }

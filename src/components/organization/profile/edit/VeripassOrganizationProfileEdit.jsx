@@ -345,8 +345,8 @@ export const VeripassOrganizationProfileEdit = ({
                 </article>
               </article>
 
-              <article className="row">
-                <section className="col-12">
+              <article className="veripass-row">
+                <section className="veripass-col-12">
                   <TextField
                     fullWidth
                     id="primary_address"

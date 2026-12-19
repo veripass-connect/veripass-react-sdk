@@ -222,10 +222,10 @@ export const VeripassUserQuickStandardEdit = ({
 
   return (
     <VeripassLayoutReplica isPopupContext={isPopupContext}>
-      <section className="mb-0">
+      <section className="veripass-mb-0">
         {showHeader && (
-          <header className="row mb-4">
-            <article className="col-12">
+          <header className="veripass-row veripass-mb-4">
+            <article className="veripass-col-12">
               <h4 className="header-title">{ui?.title || 'Edit User'}</h4>
               <p className="sub-header">{ui?.subtitle || 'Update information about the user.'}</p>
             </article>
@@ -234,8 +234,8 @@ export const VeripassUserQuickStandardEdit = ({
 
         <section>
           <form onSubmit={(event) => event.preventDefault()}>
-            <article className="row">
-              <section className="mb-2">
+            <article className="veripass-row">
+              <section className="veripass-mb-2">
                 <NationalIdentificationSelector
                   label="National identification number"
                   defaultDocumentType="Passport"
@@ -249,10 +249,10 @@ export const VeripassUserQuickStandardEdit = ({
               </section>
             </article>
 
-            <article className="row">
-              <section className="mb-2 col-12 col-md-6">
+            <article className="veripass-row">
+              <section className="veripass-mb-2 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="text"
                   id="first-name-input"
                   label="First name"
@@ -267,9 +267,9 @@ export const VeripassUserQuickStandardEdit = ({
                   autoComplete="off"
                 />
               </section>
-              <section className="mb-2 col-12 col-md-6">
+              <section className="veripass-mb-2 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="text"
                   id="last-name-input"
                   label="Last name"
@@ -286,10 +286,10 @@ export const VeripassUserQuickStandardEdit = ({
               </section>
             </article>
 
-            <article className="row">
-              <section className="mb-2 col-12 col-md-6">
+            <article className="veripass-row">
+              <section className="veripass-mb-2 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   id="fullname-input"
                   label="Display name"
                   value={userProfileData.display_name || ''}
@@ -305,7 +305,7 @@ export const VeripassUserQuickStandardEdit = ({
                 />
               </section>
 
-              <section className="mb-2 col-12 col-md-6">
+              <section className="veripass-mb-2 veripass-col-12 veripass-col-md-6">
                 <PhoneCountrySelector
                   label="Phone number"
                   value={userProfileData?.primary_phone_number} // Pass value
@@ -318,10 +318,10 @@ export const VeripassUserQuickStandardEdit = ({
               </section>
             </article>
 
-            <article className="row">
-              <section className="mb-2 col-12 col-md-6">
+            <article className="veripass-row">
+              <section className="veripass-mb-2 veripass-col-12 veripass-col-md-6">
                 <TextField
-                  className="w-100"
+                  className="veripass-w-100"
                   type="email"
                   id="email-input"
                   label="Primary email address"
@@ -339,12 +339,12 @@ export const VeripassUserQuickStandardEdit = ({
               {/* Password field removed for Edit */}
             </article>
 
-            <footer className="row">
-              <section className="mb-0 h-25 d-flex justify-content-end align-items-end">
+            <footer className="veripass-row">
+              <section className="veripass-mb-0 veripass-h-25 veripass-d-flex veripass-justify-content-end veripass-align-items-end">
                 <Button
                   type="button"
                   variant="contained"
-                  className="my-2"
+                  className="veripass-my-2"
                   onClick={handleSubmit}
                   sx={{
                     backgroundColor: '#323a46',
@@ -361,7 +361,7 @@ export const VeripassUserQuickStandardEdit = ({
                   <Button
                     type="button"
                     variant="outlined"
-                    className="my-2 ms-2"
+                    className="veripass-my-2 veripass-ms-2"
                     onClick={() => navigate(`/client/users/management/${entity.id}`)}
                     color="inherit"
                   >

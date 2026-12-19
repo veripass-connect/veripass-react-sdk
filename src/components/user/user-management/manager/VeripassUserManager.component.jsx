@@ -1,583 +1,177 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import {
-  Avatar,
-  Chip,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  Badge as BadgeIcon,
-  Business as BusinessIcon,
-  Check as CheckIcon,
-  ContentCopy as ContentCopyIcon,
-  Dashboard as DashboardIcon,
-  Description as DescriptionIcon,
-  Devices as DevicesIcon,
-  Fingerprint as FingerprintIcon,
-  History as HistoryIcon,
-  Info as InfoIcon,
-  Lock as LockIcon,
-  Person as PersonIcon,
-  Security as SecurityIcon,
-  Settings as SettingsIcon,
-  Storage as StorageIcon,
-  VerifiedUser as VerifiedUserIcon,
-} from '@mui/icons-material';
-import { RetryMessage, StatusChip } from '@link-loom/react-sdk';
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
 
-import { CARD_COLORS, GLASS, THEME_COLORS, tint } from '@constants/theme';
+import { VeripassPersonVerificationCard } from '@components/identity/person-verification/status/VeripassPersonVerificationStatus.component';
 
-import UserIdentityManager from './UserIdentityManager.component';
-import UserInformationManager from './UserInformationManager.component';
-import UserInformationSensitiveManager from './UserInformationSensitiveManager.component';
-import UserLogManager from './UserLogManager.component';
-import UserMetadataManager from './UserMetadataManager.component';
-import UserOrganizationRoleManager from './UserOrganizationRoleManager.component';
-import UserSecurityManager from './UserSecurityManager.component';
-import UserSettingsManager from './UserSettingsManager.component';
-import UserBiometricsManager from './UserBiometricsManager.component';
-import UserContractsManager from './UserContractsManager.component';
-import VeripassUserQuickStandardManager from '../quick-actions/manager/VeripassUserQuickStandardManager.component';
-import { UserManagementService } from '@services';
+import { SAVE_OUTCOMES } from '../shared/people-flow';
+import { usePeopleLook, usePeopleServices, usePeopleSession } from '../shared/usePeopleBase.hook';
+import { VeripassUserAccess } from './sections/access/VeripassUserAccess.component';
+import { VeripassUserActivity } from './sections/activity/VeripassUserActivity.component';
+import { VeripassUserContracts } from './sections/contracts/VeripassUserContracts.component';
+import { VeripassUserIdentity } from './sections/identity/VeripassUserIdentity.component';
+import { VeripassUserInformation } from './sections/information/VeripassUserInformation.component';
+import { VeripassUserMetadata } from './sections/metadata/VeripassUserMetadata.component';
+import { VeripassUserOverview } from './sections/overview/VeripassUserOverview.component';
+import { VeripassUserPreferences } from './sections/preferences/VeripassUserPreferences.component';
+import { VeripassUserProfile } from './sections/profile/VeripassUserProfile.component';
+import { VeripassUserSecurity } from './sections/security/VeripassUserSecurity.component';
+import { VeripassUserSensitive } from './sections/sensitive/VeripassUserSensitive.component';
+import { VeripassUserVerification } from './sections/verification/VeripassUserVerification.component';
+import { VeripassUserManagerShell } from './shell/VeripassUserManagerShell.component';
+import { NAVIGATION_TARGETS, USER_EVENTS, USER_SECTIONS, contractSignUrlOf, sectionOfHash } from './user-manager-flow';
 import { userManagerCopyOf } from './user-manager.copy';
+import { useUserAccount } from './useUserAccount.hook';
 
-const SECTION_GROUPS = [
-  {
-    key: 'general',
-    items: [
-      { key: 'overview', Icon: DashboardIcon },
-      { key: 'profile', Icon: PersonIcon },
-      { key: 'identity', Icon: BadgeIcon },
-      { key: 'information', Icon: InfoIcon },
-    ],
-  },
-  {
-    key: 'access',
-    items: [
-      { key: 'access-map', Icon: VerifiedUserIcon },
-      { key: 'security', Icon: SecurityIcon },
-    ],
-  },
-  {
-    key: 'trust',
-    items: [
-      { key: 'biometrics', Icon: FingerprintIcon },
-      { key: 'contracts', Icon: DescriptionIcon },
-      { key: 'sensitive-information', Icon: LockIcon },
-    ],
-  },
-  {
-    key: 'system',
-    items: [
-      { key: 'logs', Icon: HistoryIcon },
-      { key: 'metadata', Icon: StorageIcon },
-      { key: 'settings', Icon: SettingsIcon },
-    ],
-  },
-];
-
-const SECTION_KEYS = SECTION_GROUPS.flatMap((group) => group.items.map((item) => item.key));
-const SECTION_ITEMS = SECTION_GROUPS.flatMap((group) => group.items);
-
-const OVERVIEW_CARDS = [
-  { key: 'access-map', Icon: VerifiedUserIcon, color: CARD_COLORS.green },
-  { key: 'organizations', Icon: BusinessIcon, color: CARD_COLORS.blue },
-  { key: 'devices', Icon: DevicesIcon, color: CARD_COLORS.teal },
-  { key: 'profile', Icon: PersonIcon, color: CARD_COLORS.indigo },
-  { key: 'identity', Icon: BadgeIcon, color: CARD_COLORS.cyan },
-  { key: 'security', Icon: SecurityIcon, color: CARD_COLORS.red },
-  { key: 'biometrics', Icon: FingerprintIcon, color: CARD_COLORS.tealDark },
-  { key: 'contracts', Icon: DescriptionIcon, color: CARD_COLORS.amber },
-  { key: 'sensitive-information', Icon: LockIcon, color: CARD_COLORS.violet },
-  { key: 'logs', Icon: HistoryIcon, color: CARD_COLORS.indigoAlt },
-];
-
-const OverviewTile = ({ card, title, description, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="w-100 h-100 text-start d-flex flex-column p-3"
-    style={{
-      ...GLASS.tile,
-      cursor: 'pointer',
-      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-    }}
-    onMouseEnter={(event) => {
-      event.currentTarget.style.transform = 'translateY(-2px)';
-      event.currentTarget.style.boxShadow = '0 10px 24px rgba(15, 23, 42, 0.08)';
-    }}
-    onMouseLeave={(event) => {
-      event.currentTarget.style.transform = 'none';
-      event.currentTarget.style.boxShadow = 'none';
-    }}
-  >
-    <span
-      className="d-inline-flex align-items-center justify-content-center mb-2"
-      style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: tint(card.color, '26') }}
-    >
-      <card.Icon sx={{ fontSize: 20, color: card.color }} />
-    </span>
-    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: THEME_COLORS.textStrong }}>
-      {title}
-    </Typography>
-    <Typography variant="body2" sx={{ color: THEME_COLORS.textSecondary, fontSize: 13, mt: 0.5 }}>
-      {description}
-    </Typography>
-  </button>
-);
-
+/**
+ * The manager of an account: who it belongs to and its twelve sections, each edited in its place.
+ * The section shown is the hash of the address (`#security`, `#profile`, `#contracts`…), so a
+ * host links to one directly. It must be drawn inside a router.
+ *
+ * The manager never knows the addresses of a host: it asks for a page through `onNavigate`, and
+ * what leads to a page of the host is only drawn when the host gave that way.
+ *
+ * @component
+ * @param {Object} props
+ * @param {string} props.userId The account to show: its id or its identity.
+ * @param {string} [props.apiKey] Key of the product, when its services ask for one.
+ * @param {string} [props.environment] Environment of the services.
+ * @param {Function} [props.onNavigate] Called with `(target, userId, detail)` to open a page of the host:
+ *   `'devices'`, `'organizations'`, `'users'` (back to the list), `'teams'` (`detail.organizationId`, `detail.teamId`:
+ *   the team that gives a role) and `'contract-sign'` (`detail.contractId`).
+ * @param {string} [props.contractSignPath] The page of the host where a contract is signed or read. The manager goes to
+ *   `{contractSignPath}/{contractId}?return_path=…` through the router. Without it, `onNavigate('contract-sign')` is used.
+ * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {{ theme: Object, copy: Object }} [props.ui] The accent and any text to replace (`USER_MANAGER_COPY`).
+ * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload }` after every change (`USER_EVENTS`).
+ * @param {Function} [props.renderVerification] Draws the section "Verification" instead of what the manager shows:
+ *   on the own account, the verification card with the way into the assistant; on another person's, the summary
+ *   read from the profile. Called with `{ account, isOwn, level }`.
+ * @param {string} [props.verificationContinueUrl] The page of the host that mounts `VeripassPersonVerificationPhone`,
+ *   so the face step can be continued on a phone from the verification of the own account.
+ * @param {{ ids: Array<string>, isAdmin: boolean }} [props.viewer] Who looks, when the host knows it better than the session.
+ * @param {{ id: string, name: string }} [props.organization] The organization of who looks, when the host knows it.
+ * @param {boolean} [props.canEdit] Overrides who may change the account: by default its owner and a platform administrator.
+ * @param {boolean} [props.canManageAccess=true] False when the host knows the person may not manage members.
+ * @param {boolean} [props.isFramed=true] Draws the page behind. False when the host already gives one.
+ */
 const VeripassUserManager = ({
   userId,
   apiKey = '',
   environment = 'production',
-  onNavigate,
-  contractSignPath,
+  onNavigate = null,
+  contractSignPath = '',
   locale = 'en',
+  ui = null,
+  services = null,
+  onEvent = null,
+  renderVerification = null,
+  verificationContinueUrl = '',
+  viewer = null,
+  organization = null,
+  canEdit = undefined,
+  canManageAccess = true,
+  isFramed = true,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const copy = userManagerCopyOf(locale);
+  const look = usePeopleLook({ ui, locale, copyOf: userManagerCopyOf });
+  const resolved = usePeopleServices({ services, apiKey, environment });
+  const session = usePeopleSession({ organization, viewer });
+  const loaded = useUserAccount({ services: resolved, userId, session, canEdit });
+  const host = useMemo(() => ({ ui, locale, services, apiKey, environment }), [ui, locale, services, apiKey, environment]);
+  const section = sectionOfHash(location.hash);
 
-  const [isUserNotFound, setIsUserNotFound] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState({});
-  const [userStatuses, setUserStatuses] = useState({});
-  const [copiedField, setCopiedField] = useState(null);
+  const announce = useCallback((action, payload) => onEvent?.({ action, namespace: 'veripass', payload }), [onEvent]);
+  const account = useMemo(
+    () => ({
+      ...loaded,
+      save: async (changes) => {
+        const read = await loaded.save(changes);
 
-  const loadingState = { isLoading, setIsLoading };
-  const entityState = { entity: user, setEntity: setUser };
+        if (read.outcome === SAVE_OUTCOMES.done) {
+          announce(USER_EVENTS.updated, { userId: loaded.account.id, changed: Object.keys(changes) });
+        }
 
-  // Built inside the component so the credential context (apiKey/environment) is
-  // threaded into every service instance the initial fetch spins up.
-  const getEntity = async (payload, entity) => {
-    const entityService = new entity({ apiKey, settings: { environment } });
-    const entityResponse = await entityService.getByParameters(payload);
-
-    if (!entityResponse || !entityResponse.result) {
-      return null;
-    }
-    return entityResponse.result;
-  };
-
-  const getComponentEntities = async (entityId) => {
-    try {
-      const userResponsePromise = await getEntity(
-        {
-          queryselector: 'id',
-          search: entityId,
-        },
-        UserManagementService,
-      );
-      const entityStatusesPromise = await getEntity(
-        {
-          queryselector: 'status',
-          search: '',
-        },
-        UserManagementService,
-      );
-      const [userResponse, userStatusesResponse] = await Promise.all([userResponsePromise, entityStatusesPromise]);
-
-      return { userResponse, userStatusesResponse };
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const sectionComponents = {
-    profile: { Component: VeripassUserQuickStandardManager, entityRef: 'profile' },
-    identity: { Component: UserIdentityManager, entityRef: 'contact' },
-    information: { Component: UserInformationManager, entityRef: 'information' },
-    'access-map': { Component: UserOrganizationRoleManager, entityRef: 'user_organization' },
-    security: { Component: UserSecurityManager, entityRef: 'security' },
-    biometrics: { Component: UserBiometricsManager, entityRef: 'user_biometrics' },
-    contracts: { Component: UserContractsManager, entityRef: 'user_contracts' },
-    'sensitive-information': { Component: UserInformationSensitiveManager, entityRef: 'information_sensitive' },
-    logs: { Component: UserLogManager, entityRef: 'user_logs' },
-    metadata: { Component: UserMetadataManager, entityRef: 'user_metadata' },
-    settings: { Component: UserSettingsManager, entityRef: 'settings' },
-  };
-
-  const hashSection = (location.hash || '').replace('#', '');
-  const activeSection = SECTION_KEYS.includes(hashSection) ? hashSection : 'overview';
-
-  const profile = user?.profile || {};
-  const displayName = profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ');
-  const universalId = user?.identity || user?.id || '';
-  const primaryEmail = profile.primary_email_address || '';
-  const primaryPhone = profile.primary_phone_number?.international_phone_number || '';
-  const avatarUrl = profile.profile_ui_settings?.profile_picture_url || '';
-  const publicSlug = profile.username || '';
-  const publicUrl = publicSlug ? `https://me.veripass.com.co/${publicSlug}` : '';
-
-  const initializeComponent = async (entityId) => {
-    const { userResponse, userStatusesResponse } = await getComponentEntities(entityId);
-
-    if (!userResponse || !userResponse?.items?.length) {
-      setIsUserNotFound(true);
-      setIsLoading(false);
-      return;
-    }
-
-    setUser(userResponse?.items[0] ?? {});
-    setUserStatuses(userStatusesResponse);
-    setIsLoading(false);
-  };
-
-  const sectionOnClick = (sectionKey) => {
-    navigate({ hash: `#${sectionKey}`, search: '' });
-  };
-
-  const overviewCardOnClick = (cardKey) => {
-    if (cardKey === 'devices') {
-      onNavigate?.('devices', userId);
-      return;
-    }
-
-    if (cardKey === 'organizations') {
-      onNavigate?.('organizations', userId);
-      return;
-    }
-
-    sectionOnClick(cardKey);
-  };
-
-  const handleCopy = (field, value) => {
-    if (!value) {
-      return;
-    }
-
-    try {
-      navigator.clipboard.writeText(value);
-    } catch (error) {
-      /* silent */
-    }
-    setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 2000);
-  };
-
-  const handleUpdatedEntity = (action, payload) => {
-    if (action === 'veripass-user-quick-standard::updated' && payload?.result) {
-      setUser(payload.result);
-    }
-  };
-
-  const renderHero = () => (
-    <>
-      {/* Cover band + overlapping avatar — same visual skeleton as the organization identity hero */}
-      <div className="bg-light" style={{ height: 120 }} />
-      <div style={{ marginTop: -44, marginLeft: 24, position: 'relative', zIndex: 2 }}>
-        <Avatar
-          src={avatarUrl || undefined}
-          variant="rounded"
-          alt={displayName}
-          sx={{
-            width: 80,
-            height: 80,
-            bgcolor: THEME_COLORS.brandPrimary,
-            color: '#fff',
-            fontWeight: 700,
-            fontSize: '1.75rem',
-            border: '3px solid #fff',
-            borderRadius: '10px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-          }}
-        >
-          {(displayName || 'U').charAt(0).toUpperCase()}
-        </Avatar>
-      </div>
-
-      <div className="d-flex flex-wrap align-items-start justify-content-between px-3 pt-3 gap-2">
-        <div className="overflow-hidden" style={{ minWidth: 0, flex: 1 }}>
-          <div className="d-flex align-items-center gap-2 flex-wrap">
-            <h4 className="fw-bold mb-0 text-truncate" style={{ color: THEME_COLORS.textPrimary }}>
-              {displayName || copy.hero.unnamedUser}
-            </h4>
-            {user?.status && <StatusChip status={user.status} />}
-          </div>
-          <small className="text-muted">{copy.hero.officialProfile}</small>
-        </div>
-        {universalId && (
-          <div className="flex-shrink-0">
-            <small
-              className="text-uppercase text-muted fw-semibold d-block mb-1"
-              style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
-            >
-              {copy.hero.userId}
-            </small>
-            <span
-              className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2"
-              style={{
-                fontFamily: 'monospace',
-                fontSize: '0.75rem',
-                color: THEME_COLORS.textPrimary,
-                backgroundColor: THEME_COLORS.surfaceCard,
-                border: `1px solid ${THEME_COLORS.borderMuted}`,
-              }}
-            >
-              {universalId}
-              <Tooltip title={copiedField === 'identity' ? copy.hero.copied : copy.hero.copy} arrow>
-                <IconButton
-                  size="small"
-                  onClick={() => handleCopy('identity', universalId)}
-                  sx={{ padding: '2px', color: copiedField === 'identity' ? THEME_COLORS.success : THEME_COLORS.textMuted }}
-                >
-                  {copiedField === 'identity' ? <CheckIcon sx={{ fontSize: 12 }} /> : <ContentCopyIcon sx={{ fontSize: 12 }} />}
-                </IconButton>
-              </Tooltip>
-            </span>
-          </div>
-        )}
-      </div>
-      <hr className="mx-3 my-2" style={{ borderColor: THEME_COLORS.borderMuted }} />
-      <div className="row px-3 pb-3 g-2">
-        <div className="col-12 col-sm-6 col-md-3 overflow-hidden">
-          <small
-            className="text-uppercase text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
-          >
-            {copy.hero.accessUrl}
-          </small>
-          {publicUrl ? (
-            <a
-              href={publicUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="d-block text-truncate fw-medium text-decoration-none"
-              style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}
-            >
-              {publicUrl}
-            </a>
-          ) : (
-            <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              {copy.hero.notPublished}
-            </span>
-          )}
-        </div>
-        <div className="col-12 col-sm-6 col-md-3 overflow-hidden">
-          <small
-            className="text-uppercase text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
-          >
-            {copy.hero.publicSlug}
-          </small>
-          {publicSlug ? (
-            <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
-              {publicSlug}
-            </span>
-          ) : (
-            <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              {copy.hero.notPublished}
-            </span>
-          )}
-        </div>
-        <div className="col-12 col-sm-6 col-md-3 overflow-hidden">
-          <small
-            className="text-uppercase text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
-          >
-            {copy.hero.primaryEmail}
-          </small>
-          {primaryEmail ? (
-            <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
-              {primaryEmail}
-            </span>
-          ) : (
-            <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              {copy.hero.notProvided}
-            </span>
-          )}
-        </div>
-        <div className="col-12 col-sm-6 col-md-3 overflow-hidden">
-          <small
-            className="text-uppercase text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}
-          >
-            {copy.hero.primaryPhone}
-          </small>
-          {primaryPhone ? (
-            <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
-              {primaryPhone}
-            </span>
-          ) : (
-            <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>
-              {copy.hero.notProvided}
-            </span>
-          )}
-        </div>
-      </div>
-    </>
+        return read;
+      },
+    }),
+    [loaded, announce],
   );
 
-  const renderOverview = () => (
-    <section>
-      <header className="mb-3">
-        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: THEME_COLORS.textStrong }}>
-          {copy.overview.title}
-        </Typography>
-        <Typography variant="body2" sx={{ color: THEME_COLORS.textSecondary }}>
-          {copy.overview.description}
-        </Typography>
-      </header>
+  const goToSection = (key) => navigate({ hash: `#${key}`, search: '' });
+  const signPage = (contractId) =>
+    navigate(contractSignUrlOf({ signPath: contractSignPath, contractId, returnPath: `${location.pathname}${location.hash}` }));
+  const signThroughHost = (contractId) => onNavigate(NAVIGATION_TARGETS.contractSign, userId, { contractId });
+  const onOpenContract = (contractSignPath && signPage) || (onNavigate && signThroughHost) || null;
+  const shared = { account, services: resolved, look };
 
-      <section className="row g-3 align-items-stretch">
-        {OVERVIEW_CARDS.map((card) => (
-          <div key={card.key} className="col-12 col-sm-6 col-xl-4 d-flex">
-            <OverviewTile
-              card={card}
-              title={copy.cards[card.key].title}
-              description={copy.cards[card.key].description}
-              onClick={() => overviewCardOnClick(card.key)}
-            />
-          </div>
-        ))}
-      </section>
-    </section>
-  );
-
-  const renderSection = () => {
-    if (activeSection === 'overview') {
-      return renderOverview();
-    }
-
-    const sectionDefinition = sectionComponents[activeSection];
-    if (!sectionDefinition) {
-      return null;
-    }
-
-    const { Component, entityRef } = sectionDefinition;
-
-    return (
-      <Component
-        relatedEntities={{ statuses: userStatuses }}
-        loadingState={loadingState}
-        entityState={entityState}
-        entityRef={entityRef}
-        entityId={userId}
-        user={user}
-        entitySelected={user}
-        apiKey={apiKey}
-        environment={environment}
-        showFullDetailsLink={false}
-        autoSwitchToPreview={true}
-        showCloseButton={false}
-        onUpdatedEntity={handleUpdatedEntity}
-        signPath={contractSignPath}
-        locale={locale}
+  const sections = {
+    [USER_SECTIONS.overview]: () => (
+      <VeripassUserOverview
+        {...shared}
+        host={host}
+        session={session}
+        onSection={goToSection}
+        onNavigate={onNavigate}
+        userId={userId}
       />
-    );
+    ),
+    [USER_SECTIONS.profile]: () => <VeripassUserProfile {...shared} />,
+    [USER_SECTIONS.identity]: () => <VeripassUserIdentity {...shared} />,
+    [USER_SECTIONS.information]: () => <VeripassUserInformation {...shared} />,
+    [USER_SECTIONS.accessMap]: () => (
+      <VeripassUserAccess
+        {...shared}
+        session={session}
+        canManage={canManageAccess}
+        onOpenTeam={
+          onNavigate ? (organizationId, teamId) => onNavigate(NAVIGATION_TARGETS.teams, userId, { organizationId, teamId }) : null
+        }
+      />
+    ),
+    [USER_SECTIONS.security]: () => (
+      <VeripassUserSecurity
+        {...shared}
+        host={host}
+        session={session}
+        onSent={(email) => announce(USER_EVENTS.resetLinkSent, { userId: account.account.id, email })}
+      />
+    ),
+    [USER_SECTIONS.biometrics]: () => {
+      if (renderVerification) {
+        return renderVerification({ account: account.account, isOwn: account.isOwn, level: account.level });
+      }
+
+      // Only its owner verifies an identity: on the own account the real state and the way to continue.
+      if (account.isOwn) {
+        return <VeripassPersonVerificationCard {...host} continueUrl={verificationContinueUrl} onEvent={onEvent} />;
+      }
+
+      return <VeripassUserVerification {...shared} />;
+    },
+    [USER_SECTIONS.contracts]: () => <VeripassUserContracts {...shared} onOpen={onOpenContract} />,
+    [USER_SECTIONS.sensitive]: () => <VeripassUserSensitive {...shared} host={host} />,
+    [USER_SECTIONS.logs]: () => <VeripassUserActivity {...shared} />,
+    [USER_SECTIONS.metadata]: () => <VeripassUserMetadata {...shared} />,
+    [USER_SECTIONS.settings]: () => <VeripassUserPreferences {...shared} />,
   };
-
-  useEffect(() => {
-    if (userId) {
-      initializeComponent(userId);
-    }
-  }, [userId]);
-
-  if (isUserNotFound) {
-    return <RetryMessage />;
-  }
 
   return (
-    <section className="container-fluid py-3 px-0 px-md-2" style={{ maxWidth: 1440 }}>
-      {/* Hero header — same visual skeleton as the organization workspace */}
-      <article className="card shadow mb-3 overflow-hidden">
-        <section className="card-body p-0">{renderHero()}</section>
-      </article>
-
-      {/* Mobile nav: horizontal scrollable pills */}
-      <nav className="d-lg-none d-flex gap-2 overflow-auto pb-2 mb-3" style={{ scrollbarWidth: 'none' }}>
-        {SECTION_ITEMS.map((item) => (
-          <Chip
-            key={item.key}
-            icon={<item.Icon sx={{ fontSize: 15 }} />}
-            label={copy.sections[item.key]}
-            size="small"
-            onClick={() => sectionOnClick(item.key)}
-            sx={{
-              flexShrink: 0,
-              fontWeight: activeSection === item.key ? 600 : 500,
-              color: activeSection === item.key ? '#FFFFFF' : THEME_COLORS.textBody,
-              backgroundColor: activeSection === item.key ? THEME_COLORS.brandPrimary : 'rgba(255,255,255,0.65)',
-              border: '1px solid rgba(2, 6, 23, 0.06)',
-              '& .MuiChip-icon': { color: activeSection === item.key ? '#FFFFFF' : THEME_COLORS.textSecondary },
-              '&:hover': {
-                backgroundColor: activeSection === item.key ? THEME_COLORS.brandPrimaryDark : 'rgba(255,255,255,0.9)',
-              },
-            }}
-          />
-        ))}
-      </nav>
-
-      <section className="row g-3">
-        {/* Desktop nav panel */}
-        <aside className="col-lg-4 col-xl-3 col-xxl-2 d-none d-lg-block">
-          <nav className="h-100 py-2" style={GLASS.panel}>
-            <List dense component="div" disablePadding>
-              {SECTION_GROUPS.map((group) => (
-                <React.Fragment key={group.key}>
-                  <ListSubheader
-                    component="div"
-                    disableSticky
-                    sx={{
-                      lineHeight: '30px',
-                      textTransform: 'uppercase',
-                      fontSize: 10.5,
-                      letterSpacing: '0.08em',
-                      color: THEME_COLORS.textMuted,
-                      background: 'transparent',
-                    }}
-                  >
-                    {copy.groups[group.key]}
-                  </ListSubheader>
-                  {group.items.map((item) => (
-                    <ListItemButton
-                      key={item.key}
-                      selected={activeSection === item.key}
-                      onClick={() => sectionOnClick(item.key)}
-                      sx={{
-                        borderRadius: '10px',
-                        mx: 1,
-                        mb: 0.25,
-                        py: 0.6,
-                        '&.Mui-selected': {
-                          backgroundColor: tint(THEME_COLORS.brandPrimary, '14'),
-                          color: THEME_COLORS.brandPrimary,
-                          '& .MuiListItemIcon-root': { color: THEME_COLORS.brandPrimary },
-                          '&:hover': { backgroundColor: tint(THEME_COLORS.brandPrimary, '1F') },
-                        },
-                      }}
-                    >
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <item.Icon sx={{ fontSize: 18 }} />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={copy.sections[item.key]}
-                        primaryTypographyProps={{ fontSize: 13, fontWeight: activeSection === item.key ? 600 : 500 }}
-                      />
-                    </ListItemButton>
-                  ))}
-                </React.Fragment>
-              ))}
-            </List>
-          </nav>
-        </aside>
-
-        {/* Content panel */}
-        <section className="col-12 col-lg-8 col-xl-9 col-xxl-10">
-          <article className="p-3" style={GLASS.panel}>
-            {renderSection()}
-          </article>
-        </section>
-      </section>
-    </section>
+    <VeripassUserManagerShell
+      account={account}
+      section={section}
+      onSection={goToSection}
+      look={look}
+      isFramed={isFramed}
+      onNavigate={onNavigate}
+      userId={userId}
+    >
+      {account.account && sections[section]()}
+    </VeripassUserManagerShell>
   );
 };
 

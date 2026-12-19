@@ -36,16 +36,16 @@ export const VeripassOrganizationMetadataItem = ({
   const hasValue = value !== null && value !== undefined && value !== '';
 
   return (
-    <article className="d-flex flex-column mb-2 overflow-hidden" {...props}>
+    <article className="veripass-d-flex veripass-flex-column veripass-mb-2 veripass-overflow-hidden" {...props}>
       {label && (
-        <small className="text-uppercase text-muted fw-semibold mb-0" style={{ fontSize: '0.65rem', letterSpacing: '0.05em' }}>
+        <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-mb-0" style={{ fontSize: '0.65rem', letterSpacing: '0.05em' }}>
           {label}
         </small>
       )}
-      <div className="d-flex align-items-center gap-1 overflow-hidden">
-        {icon && <span className="d-flex text-muted flex-shrink-0">{icon}</span>}
+      <div className="veripass-d-flex veripass-align-items-center veripass-gap-1 veripass-overflow-hidden">
+        {icon && <span className="veripass-d-flex veripass-text-muted veripass-flex-shrink-0">{icon}</span>}
         {hasValue ? (
-          <p className="fw-semibold text-truncate mb-0" style={{ fontSize: '0.8rem', color: THEME_COLORS.textPrimary }}>
+          <p className="veripass-fw-semibold veripass-text-truncate veripass-mb-0" style={{ fontSize: '0.8rem', color: THEME_COLORS.textPrimary }}>
             {value}
           </p>
         ) : (
@@ -53,7 +53,7 @@ export const VeripassOrganizationMetadataItem = ({
         )}
         {copyable && hasValue && (
           <Tooltip title={copied ? 'Copied' : 'Copy'} arrow placement="top">
-            <IconButton size="small" onClick={handleCopy} className="flex-shrink-0" sx={{ padding: '2px', color: THEME_COLORS.textMuted }}>
+            <IconButton size="small" onClick={handleCopy} className="veripass-flex-shrink-0" sx={{ padding: '2px', color: THEME_COLORS.textMuted }}>
               {copied ? <CheckIcon sx={{ fontSize: 14, color: THEME_COLORS.success }} /> : <ContentCopyIcon sx={{ fontSize: 14 }} />}
             </IconButton>
           </Tooltip>

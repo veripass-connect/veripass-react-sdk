@@ -1,367 +1,289 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { styled } from '@mui/material/styles';
-import { Tooltip, CircularProgress, Snackbar, Alert, Divider, TextField, Radio, Popover } from '@mui/material';
-import { SwapHoriz as SwapIcon, SettingsOutlined, Add as AddIcon, Check as CheckIcon } from '@mui/icons-material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Popover, Tooltip } from '@mui/material';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import FormatListBulletedOutlinedIcon from '@mui/icons-material/FormatListBulletedOutlined';
+import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
+
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
 import { useAuth, useAdminContext } from '@hooks/useAuth.hook';
 import { useOrganizationSwitch } from '@hooks/useOrganizationSwitch.hook';
 import OrganizationApplicationService from '@services/organization/relationships/organization-application/organization-application.service';
-import { PoweredBy } from '@components/shared/PoweredBy/PoweredBy.component';
+import { fill } from '@components/auth/access/shared/access.copy';
+import { accessThemeOf } from '@components/auth/access/shared/access-theme';
+import { AccessNotice, leaveTo } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import {
+  OrganizationChoice,
+  OrganizationChoices,
+} from '@components/organization/start/shared/elements/VeripassOrganizationElements.component';
 import { VeripassOrganizationCreateDialog } from '@components/organization/OrganizationCreate/VeripassOrganizationCreateDialog.component';
 import { ORGANIZATION_EVENTS, dispatchOrganizationEvent } from '@components/organization/shared/organization-context.events';
+import { switcherCopyOf } from './switcher.copy';
+import {
+  SEARCH_INDEX,
+  SECTIONS,
+  activeOrganizationOf,
+  adminOrganizationsOf,
+  nextOptionOf,
+  organizationsOf,
+  pendingOf,
+  placementOf,
+  roleLabelOf,
+  sectionsOf,
+  sentenceOf,
+} from './switcher-flow';
+import { readRecentOrganizationIds, rememberRecentOrganization } from './switcher-recents';
+import {
+  SwitcherAction,
+  SwitcherAvatar,
+  SwitcherEmpty,
+  SwitcherFooter,
+  SwitcherLabel,
+  SwitcherList,
+  SwitcherLoading,
+  SwitcherManage,
+  SwitcherNote,
+  SwitcherPendingCount,
+  SwitcherPendingDot,
+  SwitcherRow,
+  SwitcherSearch,
+  SwitcherTrigger,
+} from './VeripassOrganizationSwitcherElements.component';
 
-const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const FONT_FAMILY = 'Karla, system-ui, sans-serif';
+const POPOVER_SHADOW = '0 12px 32px rgba(15, 23, 42, 0.16)';
+const ADMIN_MODES = Object.freeze({ global: 'global', fixed: 'fixed' });
+const ORGANIZATIONS_TARGET = 'organizations';
 
-const Root = styled('section')({
-  width: '100%',
-  fontFamily: FONT_FAMILY,
-  color: 'var(--ll-text-primary, #0f172a)',
-  '& *, & *::before, & *::after': { boxSizing: 'border-box' },
-});
+const rectOf = (node) => {
+  const { top, bottom, left, right } = node.getBoundingClientRect();
 
-const OrganizationAvatar = styled('figure')(({ ui }) => ({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-  height: '32px',
-  width: '32px',
-  margin: 0,
-  fontSize: '14px',
-  borderRadius: '6px',
-  backgroundColor: ui?.theme?.avatarBackground || '#1e293b',
-  color: ui?.theme?.avatarForeground || '#ffffff',
-  fontWeight: 600,
-}));
-
-const ProfileToggleButton = styled('button')(({ condensed }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: condensed ? 'center' : 'flex-start',
-  gap: condensed ? 0 : '8px',
-  width: '100%',
-  padding: '8px',
-  borderRadius: '8px',
-  backgroundColor: 'transparent',
-  border: 'none',
-  fontFamily: 'inherit',
-  textAlign: 'left',
-  cursor: 'pointer',
-  transition: 'background-color 0.2s',
-  '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
-  '&:disabled': { cursor: 'default', opacity: 0.7 },
-}));
-
-// What is pending wears the host's color (`ui.theme.pendingBackground`), else a neutral strong one that reads on white.
-const PENDING_BACKGROUND = '#1e293b';
-
-const PendingDot = styled('span')(({ ui }) => ({
-  position: 'absolute',
-  top: '-3px',
-  right: '-3px',
-  width: '10px',
-  height: '10px',
-  borderRadius: '50%',
-  backgroundColor: ui?.theme?.pendingBackground || PENDING_BACKGROUND,
-  border: '2px solid #ffffff',
-}));
-
-const PendingCount = styled('span')(({ ui }) => ({
-  minWidth: '20px',
-  height: '20px',
-  padding: '0 6px',
-  borderRadius: '999px',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-  fontSize: '11px',
-  fontWeight: 600,
-  color: ui?.theme?.pendingForeground || '#ffffff',
-  backgroundColor: ui?.theme?.pendingBackground || PENDING_BACKGROUND,
-}));
-
-const TextStack = styled('span')({
-  display: 'flex',
-  flexDirection: 'column',
-  flexGrow: 1,
-  minWidth: 0,
-  textAlign: 'left',
-});
-
-const OrganizationName = styled('strong')({
-  display: 'block',
-  fontSize: '14px',
-  fontWeight: 600,
-  lineHeight: 1.3,
-  color: 'var(--ll-text-primary, #0f172a)',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-const OrganizationRole = styled('small')({
-  display: 'block',
-  fontSize: '13px',
-  lineHeight: 1.3,
-  color: 'var(--ll-text-tertiary, #64748b)',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-const MenuList = styled('div')({
-  width: '320px',
-  maxWidth: '100%',
-  fontFamily: FONT_FAMILY,
-  paddingTop: '8px',
-});
-
-const Row = styled('div')(({ active, interactive }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  padding: '10px 16px',
-  cursor: interactive ? 'pointer' : 'default',
-  backgroundColor: active ? 'rgba(0,0,0,0.02)' : 'transparent',
-  outline: 'none',
-  transition: 'background-color 0.15s ease',
-  '&:hover, &:focus-visible': { backgroundColor: interactive ? 'rgba(0,0,0,0.04)' : 'rgba(0,0,0,0.02)' },
-  '& .manage-btn': { opacity: 0, transition: 'opacity 0.2s' },
-  '&:hover .manage-btn': { opacity: 1 },
-}));
-
-const ManageButton = styled('button')({
-  display: 'flex',
-  alignItems: 'center',
-  background: 'transparent',
-  border: '1px solid var(--ll-border, #e2e8f0)',
-  borderRadius: '6px',
-  padding: '4px 8px',
-  fontFamily: 'inherit',
-  fontSize: '12px',
-  fontWeight: 600,
-  color: 'var(--ll-text-secondary, #475569)',
-  cursor: 'pointer',
-  transition: 'all 0.15s ease',
-  '&:hover': { backgroundColor: 'var(--ll-bg-hover, #f8fafc)', borderColor: 'var(--ll-border-strong, #cbd5e1)' },
-});
-
-const FooterSection = styled('footer')({
-  display: 'flex',
-  justifyContent: 'center',
-  backgroundColor: 'var(--ll-bg-hover, #f8fafc)',
-  padding: '12px 16px',
-  borderTop: '1px solid #f1f5f9',
-});
-
-const CreateOrganizationItem = styled('button')({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '12px',
-  width: '100%',
-  padding: '12px 16px',
-  border: 'none',
-  background: 'transparent',
-  fontFamily: 'inherit',
-  textAlign: 'left',
-  cursor: 'pointer',
-  transition: 'background-color 0.15s ease',
-  '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
-});
-
-const DashedCircle = styled('span')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-  height: '32px',
-  width: '32px',
-  borderRadius: '50%',
-  border: '1px dashed #cbd5e1',
-  color: 'var(--ll-text-tertiary, #64748b)',
-});
-
-const DEFAULT_COPY = {
-  switchOrganization: 'Switch Organization',
-  createOrganization: 'Create organization',
-  defaultOrganization: 'Organization',
-  defaultRole: 'Member',
-  globalAdministratorRole: 'Global administrator',
-  globalMode: 'Global',
-  globalModeDescription: 'Work across every organization',
-  fixedMode: 'Fixed context',
-  fixedModeDescription: 'Work inside one organization',
-  searchOrganizations: 'Search organizations',
-  noOrganizations: 'No organizations found',
-  fixedContextLabel: 'Fixed context',
-  switchFailed: 'Failed to switch context',
-  loadFailed: 'Could not load the organizations',
-  pendingIn: '{count} pending',
+  return { top, bottom, left, right };
 };
-
-const MAX_PENDING = 99;
-const pendingLabelOf = (count) => (count > MAX_PENDING ? `${MAX_PENDING}+` : String(count));
-
-const ADMIN_MODES = { global: 'global', fixed: 'fixed' };
-
-const getProfileName = (link) => link?.context?.organization?.profile?.display_name || link?.context?.profile?.display_name;
-
-const getInitial = (name) => {
-  if (!name) return 'U';
-  return name.charAt(0).toUpperCase();
-};
+const viewportOf = () => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight });
 
 /**
- * Organization switcher. Works with no props: it reads the session, remembers the connection used at sign-in and
- * opens its own "Create organization" dialog. A host administrator chooses between Global and a fixed context.
- * Host apps can listen to `veripass::organization-switched` and `veripass::organization-created` on `window`.
- * `badges` (`{ [organizationId]: count }`) marks what is pending in each organization: a count on its row, and a dot on
- * the switcher while another organization has something.
+ * Organization switcher: a button that shows the organization the person is in and opens the list
+ * of the ones they can change to. Works with no props: it reads the session, changes it through
+ * `useOrganizationSwitch` and opens its own "Create an organization" dialog. A host administrator
+ * chooses between Global and a fixed context instead. Hosts can listen to
+ * `veripass::organization-switched` and `veripass::organization-created` on `window`.
+ *
+ * @component
+ * @param {Object} props
+ * @param {boolean} [props.isCondensed=false] The avatar alone, for a narrow sidebar. The list opens to the side.
+ * @param {boolean} [props.isLoading=false] The host is still loading the session: the list shows that it loads.
+ * @param {Object} [props.ui] `theme`, `copy`, `style`, `organizationsUrl`, `createOrganization` (the `ui` of the dialog).
+ * @param {string} [props.locale='en']
+ * @param {Object<string, number>} [props.badges] What is pending in each organization, by its id: a count on
+ *   its row, and a dot on the trigger while another organization has something.
+ * @param {function(): void} [props.onCreateOrganizationClick] Called instead of opening the dialog.
+ * @param {function({ id: string, displayName: string, roleName: string }): void} [props.onManageClick] Draws
+ *   "Manage" on the active row.
+ * @param {function(string, Event): void} [props.onNavigate] Called with `organizations` by "See all my
+ *   organizations". Without it, and without `ui.organizationsUrl`, that action is not drawn.
+ * @param {Object} [props.services] Stand-ins: `authService`, `organizationApplicationService`, and those of the dialog.
+ * @param {string} [props.apiKey]
+ * @param {string} [props.environment]
  */
 export const VeripassOrganizationSwitcher = ({
   isCondensed = false,
+  isLoading = false,
   ui = {},
+  locale = 'en',
   onCreateOrganizationClick,
   onManageClick,
+  onNavigate = null,
   apiKey = '',
   environment,
   badges = {},
+  services = null,
 }) => {
   const { user } = useAuth();
   const { isAdmin, adminContext, setAdminContext, clearAdminContext } = useAdminContext();
-  const copy = { ...DEFAULT_COPY, ...ui.copy };
+  const copy = useMemo(() => switcherCopyOf({ locale, copy: ui?.copy }), [locale, ui?.copy]);
+  const colors = useMemo(() => accessThemeOf(ui?.theme), [ui?.theme]);
+  const personId = user?.identity || user?.id || '';
 
-  const [error, setError] = useState(null);
-  const [menuAnchor, setMenuAnchor] = useState(null);
+  const triggerRef = useRef(null);
+  const searchRef = useRef(null);
+  const listRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [placement, setPlacement] = useState(null);
+  const [search, setSearch] = useState('');
+  const [changing, setChanging] = useState(null);
+  const [failedName, setFailedName] = useState('');
+  const [recentIds, setRecentIds] = useState(() => readRecentOrganizationIds(personId));
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [adminMode, setAdminMode] = useState(adminContext ? ADMIN_MODES.fixed : ADMIN_MODES.global);
   const [adminOrganizations, setAdminOrganizations] = useState(null);
-  const [search, setSearch] = useState('');
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
 
-  const { switchOrganization, isSwitching: isLoading } = useOrganizationSwitch({ apiKey, environment });
+  const { switchOrganization } = useOrganizationSwitch({ apiKey, environment, authService: services?.authService });
   const organizationApplicationService = useMemo(
-    () => new OrganizationApplicationService({ apiKey, settings: { environment } }),
-    [apiKey, environment],
+    () => services?.organizationApplicationService || new OrganizationApplicationService({ apiKey, settings: { environment } }),
+    [services, apiKey, environment],
   );
 
   const hostOrganization = user?.host_organization;
-  const hostDisplayName = hostOrganization?.profile?.display_name || copy.defaultOrganization;
-
-  const getRoleName = (link) => {
-    const sessionRole = (user?.payload?.roles || []).find((role) => role.organization_id === link.organization_id);
-
-    return link.context?.role?.name || link.context?.role_name || sessionRole?.context?.role?.name || copy.defaultRole;
-  };
-
-  const describeMembership = (link) => {
-    const isHost = link.organization_id === hostOrganization?.id;
-
-    return {
-      id: link.organization_id,
-      displayName: getProfileName(link) || (isHost ? hostDisplayName : copy.defaultOrganization),
-      roleName: getRoleName(link),
-    };
-  };
-
-  const memberships = (user?.memberships?.items || []).map(describeMembership);
   const activeOrganizationId = user?.memberships?.active?.organization_id;
+  const memberOrganizations = useMemo(
+    () => organizationsOf(user, { defaultName: copy.defaultOrganization, defaultRole: copy.defaultRole }),
+    [user, copy],
+  );
+  const active = useMemo(
+    () => activeOrganizationOf({ user, organizations: memberOrganizations, isAdmin, adminContext, copy }),
+    [user, memberOrganizations, isAdmin, adminContext, copy],
+  );
+  const isFixedMode = isAdmin && adminMode === ADMIN_MODES.fixed;
+  const showsList = !isAdmin || isFixedMode;
+  const isListLoading = isAdmin ? isFixedMode && adminOrganizations === null : isLoading;
 
-  const getActiveDetails = () => {
-    if (isAdmin && adminContext) {
-      return { displayName: adminContext.display_name || adminContext.slug, roleName: copy.fixedContextLabel };
-    }
-
+  const rows = useMemo(() => {
     if (isAdmin) {
-      return { displayName: hostDisplayName, roleName: copy.globalAdministratorRole };
+      return (adminOrganizations || []).map((organization) => ({
+        id: organization.organization_id,
+        name: organization.display_name,
+        slug: organization.slug,
+        caption: organization.slug || '',
+        logoSrc: '',
+        adminOrganization: organization,
+      }));
     }
 
-    const activeMembership = memberships.find((membership) => membership.id === activeOrganizationId);
-    if (activeMembership) {
-      return activeMembership;
-    }
+    const isActiveListed = memberOrganizations.some((organization) => organization.id === active.id);
 
-    const activeRole = (user?.payload?.roles || []).find((role) => role.organization_id === activeOrganizationId);
-    if (activeRole) {
-      return {
-        displayName: getProfileName(activeRole) || copy.defaultOrganization,
-        roleName: activeRole.context?.role?.name || activeRole.context?.role_name || copy.defaultRole,
-      };
-    }
+    return (isActiveListed ? memberOrganizations : [active, ...memberOrganizations]).map((organization) => ({
+      ...organization,
+      caption: roleLabelOf(organization.roleName, [copy.defaultRole]),
+    }));
+  }, [isAdmin, adminOrganizations, memberOrganizations, active, copy]);
 
-    return { displayName: user?.payload?.profile?.display_name || user?.identity || 'My Account', roleName: copy.defaultRole };
-  };
+  const list = sectionsOf({
+    organizations: rows,
+    activeId: isAdmin ? (adminContext?.organization_id ?? null) : active.id,
+    recentIds: isAdmin ? [] : recentIds,
+    search,
+    locale,
+  });
+  const firstRow = list.sections[0]?.items[0];
+  const hasPendingElsewhere = memberOrganizations.some(
+    (organization) => organization.id !== activeOrganizationId && pendingOf(badges, organization.id) > 0,
+  );
+  const avatarTint = { background: ui?.theme?.avatarBackground, foreground: ui?.theme?.avatarForeground };
+  const pendingBackground = ui?.theme?.pendingBackground || colors.ink;
+  const pendingForeground = ui?.theme?.pendingForeground || colors.surface;
 
-  const activeDetails = getActiveDetails();
-
-  const isFixedModeOpen = isAdmin && adminMode === ADMIN_MODES.fixed;
-
-  useEffect(() => {
-    if (!isFixedModeOpen || adminOrganizations !== null) {
+  const place = useCallback(() => {
+    if (!triggerRef.current) {
       return;
     }
 
-    const loadOrganizations = async () => {
-      const response = await organizationApplicationService.getByParameters(
-        { queryselector: 'app-id', search: user?.payload?.app_id },
-        { session: true },
-      );
+    setPlacement(placementOf({ trigger: rectOf(triggerRef.current), viewport: viewportOf(), isCondensed }));
+  }, [isCondensed]);
 
-      if (!response?.success) {
-        setError(response?.message || copy.loadFailed);
-        setAdminOrganizations([]);
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place);
+
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place);
+    };
+  }, [isOpen, place]);
+
+  // The session announces every change, also one a host started with `useOrganizationSwitch`. An
+  // administrator who fixes a context changes no session, and nothing of that is remembered.
+  useEffect(() => {
+    const remember = (event) => {
+      const organizationId = event.detail?.organization?.id;
+
+      if (!event.detail?.session || !organizationId) {
         return;
       }
 
-      setAdminOrganizations(
-        (response.result?.items || [])
-          .filter((link) => link.organization_id !== hostOrganization?.id)
-          .map((link) => ({
-            organization_id: link.organization_id,
-            identity: link.organization?.identity,
-            slug: link.organization?.slug,
-            display_name: link.organization?.display_name || link.organization?.slug || copy.defaultOrganization,
-          })),
-      );
+      setRecentIds(rememberRecentOrganization(personId, organizationId));
     };
 
-    loadOrganizations();
-  }, [isFixedModeOpen, adminOrganizations]);
+    window.addEventListener(ORGANIZATION_EVENTS.switched, remember);
 
-  const visibleAdminOrganizations = (adminOrganizations || []).filter((organization) => {
-    const term = search.trim().toLowerCase();
-    return !term || `${organization.display_name} ${organization.slug}`.toLowerCase().includes(term);
-  });
+    return () => window.removeEventListener(ORGANIZATION_EVENTS.switched, remember);
+  }, [personId]);
 
-  const handleSwitchContext = async (targetOrganizationId) => {
-    if (targetOrganizationId === activeOrganizationId || isLoading) return;
-
-    setError(null);
-    const target = memberships.find((membership) => membership.id === targetOrganizationId);
-    const outcome = await switchOrganization({ id: targetOrganizationId, displayName: target?.displayName });
-
-    if (!outcome.ok) {
-      setError(outcome.message || copy.switchFailed);
+  useEffect(() => {
+    if (!isOpen || !isFixedMode || adminOrganizations !== null) {
+      return undefined;
     }
+
+    let isCurrent = true;
+
+    organizationApplicationService
+      .getByParameters({ queryselector: 'app-id', search: user?.payload?.app_id }, { session: true })
+      .catch(() => null)
+      .then((answer) => {
+        if (!isCurrent) {
+          return;
+        }
+
+        const organizations = adminOrganizationsOf(answer, {
+          hostOrganizationId: hostOrganization?.id,
+          defaultName: copy.defaultOrganization,
+        });
+
+        setHasLoadFailed(!organizations);
+        setAdminOrganizations(organizations || []);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isOpen, isFixedMode, adminOrganizations]);
+
+  const openPopover = () => {
+    // The trigger takes the focus even where a click gives it none, so closing can return it there.
+    triggerRef.current?.focus();
+    place();
+    setRecentIds(readRecentOrganizationIds(personId));
+    setSearch('');
+
+    // A list that did not load is asked again the next time the person opens.
+    if (hasLoadFailed) {
+      setHasLoadFailed(false);
+      setAdminOrganizations(null);
+    }
+
+    setIsOpen(true);
   };
 
-  const pendingOf = (organizationId) => Math.max(Number(badges?.[organizationId]) || 0, 0);
-  const hasPendingElsewhere = memberships.some(
-    (membership) => membership.id !== activeOrganizationId && pendingOf(membership.id) > 0,
-  );
+  // A change that fails after the person closed is still told the next time they open.
+  const closePopover = () => {
+    setIsOpen(false);
+    setFailedName('');
+  };
 
   const handleSelectGlobal = () => {
+    closePopover();
     setAdminMode(ADMIN_MODES.global);
     clearAdminContext();
     dispatchOrganizationEvent(ORGANIZATION_EVENTS.switched, { organization: null, session: null });
   };
 
-  const handleOpenFixedMode = (event) => {
-    event.stopPropagation();
+  const handleMode = (mode) => {
+    if (mode === ADMIN_MODES.global) {
+      handleSelectGlobal();
+      return;
+    }
+
     setAdminMode(ADMIN_MODES.fixed);
   };
 
   const handleSelectFixedContext = (organization) => {
+    closePopover();
     setAdminContext(organization);
     dispatchOrganizationEvent(ORGANIZATION_EVENTS.switched, {
       organization: { id: organization.organization_id, display_name: organization.display_name },
@@ -369,7 +291,43 @@ export const VeripassOrganizationSwitcher = ({
     });
   };
 
+  const handleSwitch = async (row) => {
+    if (changing) {
+      return;
+    }
+
+    setFailedName('');
+    setChanging({ id: row.id, name: row.name });
+
+    const outcome = await switchOrganization({ id: row.id, displayName: row.name });
+
+    setChanging(null);
+
+    if (!outcome.ok) {
+      setFailedName(row.name);
+      return;
+    }
+
+    closePopover();
+  };
+
+  const handleChoose = (row) => {
+    if (row.adminOrganization) {
+      handleSelectFixedContext(row.adminOrganization);
+      return;
+    }
+
+    handleSwitch(row);
+  };
+
+  const handleManage = () => {
+    closePopover();
+    onManageClick({ id: activeOrganizationId, displayName: active.name, roleName: active.roleName });
+  };
+
   const handleCreateClick = () => {
+    closePopover();
+
     if (onCreateOrganizationClick) {
       onCreateOrganizationClick();
       return;
@@ -378,238 +336,218 @@ export const VeripassOrganizationSwitcher = ({
     setIsCreateOpen(true);
   };
 
-  const handleCreated = () => {
-    setAdminOrganizations(null);
+  const leaveToOrganizations = leaveTo({ target: ORGANIZATIONS_TARGET, onNavigate });
+  const handleSeeAll = leaveToOrganizations
+    ? (event) => {
+        closePopover();
+        leaveToOrganizations(event);
+      }
+    : null;
+  const hasSeeAll = Boolean(handleSeeAll || ui?.organizationsUrl);
+
+  // The arrows move between the search and the options; everything else keeps its own keys.
+  const handleKeyDown = (event) => {
+    const options = [...(listRef.current?.querySelectorAll('[role="option"]') || [])];
+    const index = options.indexOf(event.target);
+
+    if (index === SEARCH_INDEX && event.target !== searchRef.current) {
+      return;
+    }
+
+    const next = nextOptionOf({ key: event.key, index, count: options.length });
+
+    if (next === null) {
+      return;
+    }
+
+    event.preventDefault();
+    (next === SEARCH_INDEX ? searchRef.current : options[next])?.focus();
   };
 
-  const closeMenu = () => setMenuAnchor(null);
+  const labelOf = (section) => {
+    if (section.kind === SECTIONS.all) {
+      return section.count ? fill(copy.allCount, { count: section.count }) : copy.all;
+    }
 
-  const renderOrganizationItem = ({ id, displayName, roleName, isActive, onSelect, trailing = null }) => {
-    const select = () => {
-      if (isActive) return;
-      closeMenu();
-      onSelect();
-    };
+    return copy[section.kind];
+  };
+
+  const renderRow = (row) => {
+    const isActiveRow = !isAdmin ? row.id === active.id : row.id === adminContext?.organization_id;
+    const isChangingRow = Boolean(changing) && changing.id === row.id;
+    const pending = pendingOf(badges, row.id);
 
     return (
-      <Row
-        key={`organization-${id}`}
-        role="button"
-        active={isActive}
-        interactive={!isActive}
-        onClick={select}
-        tabIndex={isActive ? -1 : 0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            select();
-          }
-        }}
-      >
-        <OrganizationAvatar ui={ui}>{getInitial(displayName)}</OrganizationAvatar>
-
-        <TextStack>
-          <OrganizationName>{displayName}</OrganizationName>
-          {roleName && <OrganizationRole>{roleName}</OrganizationRole>}
-        </TextStack>
-
-        {pendingOf(id) > 0 && (
-          <PendingCount ui={ui} aria-label={copy.pendingIn.replace('{count}', pendingOf(id))}>
-            {pendingLabelOf(pendingOf(id))}
-          </PendingCount>
-        )}
-
-        {!isActive && !isLoading && <SwapIcon sx={{ fontSize: 16, color: '#94a3b8' }} />}
-        {!isActive && isLoading && <CircularProgress size={16} />}
-        {isActive && <CheckIcon sx={{ fontSize: 16, color: 'var(--ll-text-secondary, #475569)' }} />}
-        {trailing}
-      </Row>
+      <SwitcherRow
+        key={row.id ?? 'active'}
+        name={row.name}
+        caption={row.caption}
+        isActive={isActiveRow}
+        isTabStop={row === firstRow}
+        isDisabled={Boolean(changing)}
+        changingLabel={isChangingRow ? fill(copy.changing, { organization: row.name }) : ''}
+        onChoose={() => handleChoose(row)}
+        avatar={<SwitcherAvatar organization={row} colors={colors} tint={avatarTint} />}
+        trailing={
+          <>
+            {pending > 0 && (
+              <SwitcherPendingCount
+                count={pending}
+                label={fill(copy.pendingIn, { count: pending })}
+                background={pendingBackground}
+                foreground={pendingForeground}
+              />
+            )}
+            {isActiveRow && !isAdmin && !changing && onManageClick && (
+              <SwitcherManage onClick={handleManage} colors={colors}>
+                {copy.manage}
+              </SwitcherManage>
+            )}
+          </>
+        }
+        colors={colors}
+      />
     );
   };
 
-  const renderManageButton = () =>
-    onManageClick && (
-      <ManageButton
-        className="manage-btn"
-        onClick={(e) => {
-          e.stopPropagation();
-          closeMenu();
-          onManageClick({ id: activeOrganizationId, displayName: activeDetails.displayName, roleName: activeDetails.roleName });
-        }}
-      >
-        <SettingsOutlined sx={{ fontSize: 14, mr: 0.5 }} /> Manage
-      </ManageButton>
-    );
-
-  const renderModeRow = ({ checked, title, description, onClick }) => (
-    <Row role="button" interactive tabIndex={0} onClick={onClick}>
-      <Radio size="small" checked={checked} tabIndex={-1} sx={{ p: 0.5 }} />
-      <TextStack>
-        <OrganizationName>{title}</OrganizationName>
-        <OrganizationRole>{description}</OrganizationRole>
-      </TextStack>
-    </Row>
-  );
-
-  const renderAdminPanel = () => (
-    <React.Fragment>
-      {renderModeRow({
-        checked: !isFixedModeOpen,
-        title: copy.globalMode,
-        description: copy.globalModeDescription,
-        onClick: () => {
-          closeMenu();
-          handleSelectGlobal();
-        },
-      })}
-      {renderModeRow({
-        checked: isFixedModeOpen,
-        title: copy.fixedMode,
-        description: copy.fixedModeDescription,
-        onClick: handleOpenFixedMode,
-      })}
-
-      {isFixedModeOpen && (
-        <React.Fragment>
-          <div style={{ padding: '0 16px 8px' }}>
-            <TextField
-              fullWidth
-              size="small"
-              placeholder={copy.searchOrganizations}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              inputProps={{ 'aria-label': copy.searchOrganizations }}
-            />
-          </div>
-
-          <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-            {adminOrganizations === null && (
-              <div style={{ display: 'flex', justifyContent: 'center', padding: '16px' }}>
-                <CircularProgress size={20} />
-              </div>
-            )}
-            {adminOrganizations !== null && visibleAdminOrganizations.length === 0 && (
-              <OrganizationRole style={{ padding: '16px' }}>{copy.noOrganizations}</OrganizationRole>
-            )}
-            {visibleAdminOrganizations.map((organization) =>
-              renderOrganizationItem({
-                id: organization.organization_id,
-                displayName: organization.display_name,
-                roleName: organization.slug,
-                isActive: organization.organization_id === adminContext?.organization_id,
-                onSelect: () => handleSelectFixedContext(organization),
-              }),
-            )}
-          </div>
-        </React.Fragment>
-      )}
-    </React.Fragment>
-  );
-
-  const renderMembershipsPanel = () => {
-    const otherMemberships = memberships.filter((membership) => membership.id !== activeOrganizationId);
-
-    return (
-      <React.Fragment>
-        {renderOrganizationItem({
-          id: activeOrganizationId,
-          displayName: activeDetails.displayName,
-          roleName: activeDetails.roleName,
-          isActive: true,
-          trailing: renderManageButton(),
-        })}
-
-        {otherMemberships.length > 0 && <Divider sx={{ my: 0, borderColor: '#f1f5f9' }} />}
-
-        {otherMemberships.map((membership) =>
-          renderOrganizationItem({ ...membership, isActive: false, onSelect: () => handleSwitchContext(membership.id) }),
-        )}
-      </React.Fragment>
-    );
-  };
+  const notice = failedName ? sentenceOf(fill(copy.switchFailed, { organization: failedName, active: active.name })) : '';
+  const paperPlace = placement
+    ? { ...placement.position, width: `${placement.width}px`, maxHeight: `${placement.maxHeight}px` }
+    : {};
+  const hasNoRows = !isListLoading && list.sections.length === 0;
 
   return (
-    <Root style={ui?.style}>
-      <Tooltip title={isCondensed ? activeDetails.displayName : copy.switchOrganization} placement="right">
-        <ProfileToggleButton
-          type="button"
-          condensed={isCondensed ? 1 : 0}
-          aria-haspopup="true"
-          aria-expanded={Boolean(menuAnchor)}
-          aria-label={copy.switchOrganization}
-          disabled={isLoading}
-          onClick={(event) => setMenuAnchor(event.currentTarget)}
+    <Box
+      component="section"
+      className="veripass veripass-d-flex"
+      style={ui?.style}
+      sx={{
+        width: '100%',
+        justifyContent: isCondensed ? 'center' : 'stretch',
+        '--veripass-font': FONT_FAMILY,
+        fontFamily: FONT_FAMILY,
+        color: colors.ink,
+      }}
+    >
+      <Tooltip title={isCondensed && !isOpen ? active.name : ''} placement="right">
+        <SwitcherTrigger
+          ref={triggerRef}
+          name={active.name}
+          aria-label={isCondensed ? sentenceOf(fill(copy.triggerCondensed, { organization: active.name })) : undefined}
+          isOpen={isOpen}
+          isCondensed={isCondensed}
+          colors={colors}
+          onClick={openPopover}
         >
-          <OrganizationAvatar ui={ui}>
-            {getInitial(activeDetails.displayName)}
-            {hasPendingElsewhere && <PendingDot ui={ui} aria-hidden="true" />}
-          </OrganizationAvatar>
-
-          {!isCondensed && (
-            <TextStack>
-              <OrganizationName>{activeDetails.displayName}</OrganizationName>
-              <OrganizationRole>{activeDetails.roleName}</OrganizationRole>
-            </TextStack>
-          )}
-          {!isCondensed && <SwapIcon fontSize="small" sx={{ color: '#94a3b8' }} />}
-        </ProfileToggleButton>
+          <SwitcherAvatar organization={active} colors={colors} tint={avatarTint}>
+            {hasPendingElsewhere && <SwitcherPendingDot background={pendingBackground} colors={colors} />}
+          </SwitcherAvatar>
+        </SwitcherTrigger>
       </Tooltip>
 
       <Popover
-        open={Boolean(menuAnchor)}
+        open={isOpen && Boolean(placement)}
+        onClose={closePopover}
+        anchorReference="none"
         disableScrollLock
-        anchorEl={menuAnchor}
-        onClose={closeMenu}
-        anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: paperPlace.top === undefined ? 'bottom' : 'top', horizontal: 'left' }}
         slotProps={{
-          paper: { sx: { borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.12)', mb: 1, overflow: 'hidden' } },
+          transition: { onEnter: () => searchRef.current?.focus({ preventScroll: true }) },
+          paper: {
+            role: 'dialog',
+            'aria-label': copy.switchOrganization,
+            className: 'veripass veripass-d-flex veripass-flex-column',
+            onKeyDown: handleKeyDown,
+            sx: {
+              ...paperPlace,
+              boxSizing: 'border-box',
+              maxWidth: 'none',
+              padding: '10px',
+              gap: '8px',
+              border: `1px solid ${colors.hair}`,
+              borderRadius: '12px',
+              backgroundColor: colors.surface,
+              boxShadow: POPOVER_SHADOW,
+              color: colors.ink,
+              '--veripass-font': FONT_FAMILY,
+              fontFamily: FONT_FAMILY,
+            },
+          },
         }}
       >
-        <MenuList>
-          {isAdmin ? renderAdminPanel() : renderMembershipsPanel()}
+        {isAdmin && (
+          <OrganizationChoices label={copy.adminModes} value={adminMode} onChange={handleMode}>
+            <OrganizationChoice
+              value={ADMIN_MODES.global}
+              icon={PublicOutlinedIcon}
+              title={copy.globalMode}
+              hint={copy.globalModeDescription}
+              colors={colors}
+            />
+            <OrganizationChoice
+              value={ADMIN_MODES.fixed}
+              icon={PushPinOutlinedIcon}
+              title={copy.fixedMode}
+              hint={copy.fixedModeDescription}
+              colors={colors}
+            />
+          </OrganizationChoices>
+        )}
 
-          <Divider sx={{ my: 0, borderColor: '#f1f5f9' }} />
+        {showsList && (
+          <SwitcherSearch ref={searchRef} label={copy.searchOrganizations} value={search} onChange={setSearch} colors={colors} />
+        )}
 
-          <CreateOrganizationItem
-            onClick={() => {
-              closeMenu();
-              handleCreateClick();
-            }}
-          >
-            <DashedCircle>
-              <AddIcon sx={{ fontSize: 18 }} />
-            </DashedCircle>
-            <OrganizationName style={{ color: 'var(--ll-text-secondary, #475569)', fontWeight: 500 }}>
+        {showsList && (
+          <SwitcherList ref={listRef} label={copy.organizations}>
+            {(notice || hasLoadFailed) && (
+              <SwitcherNote>
+                <AccessNotice tone="error">{notice || copy.loadFailed}</AccessNotice>
+              </SwitcherNote>
+            )}
+            {isListLoading && <SwitcherLoading label={copy.loading} colors={colors} />}
+            {hasNoRows && !hasLoadFailed && (
+              <SwitcherEmpty colors={colors}>{list.isSearching ? copy.noOrganizations : copy.noneYet}</SwitcherEmpty>
+            )}
+            {!isListLoading &&
+              list.sections.map((section) => (
+                <React.Fragment key={section.kind}>
+                  {section.kind !== SECTIONS.results && <SwitcherLabel colors={colors}>{labelOf(section)}</SwitcherLabel>}
+                  {section.items.map(renderRow)}
+                </React.Fragment>
+              ))}
+          </SwitcherList>
+        )}
+
+        {!isListLoading && (
+          <SwitcherFooter colors={colors}>
+            <SwitcherAction icon={AddOutlinedIcon} onClick={handleCreateClick} colors={colors}>
               {copy.createOrganization}
-            </OrganizationName>
-          </CreateOrganizationItem>
-
-          <FooterSection>
-            <PoweredBy align="center" position="bottom" />
-          </FooterSection>
-        </MenuList>
+            </SwitcherAction>
+            {hasSeeAll && (
+              <SwitcherAction
+                icon={FormatListBulletedOutlinedIcon}
+                href={ui?.organizationsUrl || null}
+                onClick={handleSeeAll}
+                colors={colors}
+              >
+                {copy.seeAll}
+              </SwitcherAction>
+            )}
+          </SwitcherFooter>
+        )}
       </Popover>
 
       <VeripassOrganizationCreateDialog
         open={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        onCreated={handleCreated}
+        onCreated={() => setAdminOrganizations(null)}
         apiKey={apiKey}
         environment={environment}
-        ui={ui.createOrganization}
+        locale={locale}
+        services={services}
+        ui={ui?.createOrganization}
       />
-
-      <Snackbar
-        open={!!error}
-        autoHideDuration={6000}
-        onClose={() => setError(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert onClose={() => setError(null)} severity="error" sx={{ width: '100%' }}>
-          {error}
-        </Alert>
-      </Snackbar>
-    </Root>
+    </Box>
   );
 };

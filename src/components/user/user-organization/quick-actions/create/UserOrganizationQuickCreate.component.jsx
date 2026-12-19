@@ -439,7 +439,7 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
 
   const headerSection = (
     <>
-      <Typography variant="h5" className="fw-bold text-dark mb-0">
+      <Typography variant="h5" className="veripass-fw-bold text-dark veripass-mb-0">
         {userName || 'New user access'}
       </Typography>
       <Typography variant="caption" className="text-muted" sx={{ fontFamily: 'monospace' }}>
@@ -450,11 +450,11 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
 
   const overviewTab = (
     <>
-      <Typography variant="body2" className="text-muted mb-3">
+      <Typography variant="body2" className="text-muted veripass-mb-3">
         User access records link a user to an organization and ground what they can do in it.
       </Typography>
       {!user && (
-        <div className="mb-3">
+        <div className="veripass-mb-3">
           <NationalIdentificationSelector
             label="National identification number"
             defaultDocumentType="Passport"
@@ -465,23 +465,23 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
           />
           <FormHelperText>Please write the primary legal national id.</FormHelperText>
           {userNationalIdValidationInProgress && (
-            <FormHelperText className="d-flex text-primary">
-              <CircularProgress size={20} className="me-2" /> Validating user existence...
+            <FormHelperText className="veripass-d-flex text-primary">
+              <CircularProgress size={20} className="veripass-me-2" /> Validating user existence...
             </FormHelperText>
           )}
           {!isExistingUser && (
-            <FormHelperText className="d-flex text-purple">Select a user to choose a role</FormHelperText>
+            <FormHelperText className="veripass-d-flex text-purple">Select a user to choose a role</FormHelperText>
           )}
         </div>
       )}
-      <div className="row g-3">
-        <div className="col-12 col-md-6">
+      <div className="veripass-row veripass-g-3">
+        <div className="veripass-col-12 veripass-col-md-6">
           <KeyValueRow label="User" value={userName || userOrganizationData?.user_id} mono={!userName} />
         </div>
-        <div className="col-12 col-md-6">
+        <div className="veripass-col-12 veripass-col-md-6">
           <KeyValueRow label="National ID" value={nationalId} mono />
         </div>
-        <div className="col-12">
+        <div className="veripass-col-12">
           <Autocomplete
             size="small"
             options={projectsList || []}
@@ -493,7 +493,7 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
             renderInput={(params) => <TextField {...params} label="Project" fullWidth disabled={!isExistingUser} />}
           />
         </div>
-        <div className="col-12">
+        <div className="veripass-col-12">
           <Autocomplete
             size="small"
             options={organizationAppList || []}
@@ -505,7 +505,7 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
             renderInput={(params) => <TextField {...params} label="App" fullWidth disabled={!isExistingUser} />}
           />
         </div>
-        <div className="col-12">
+        <div className="veripass-col-12">
           <Autocomplete
             size="small"
             multiple
@@ -523,23 +523,23 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
   );
 
   const settingsTab = (
-    <div className="row g-3">
-      <div className="col-12 col-md-6">
+    <div className="veripass-row veripass-g-3">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="ID" value="—" mono />
       </div>
-      <div className="col-12 col-md-6">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="User ID" value={userOrganizationData?.user_id} mono />
       </div>
-      <div className="col-12 col-md-6">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="Organization ID" value={userOrganizationData?.organization_id} mono />
       </div>
-      <div className="col-12 col-md-6">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="Status" value="New" />
       </div>
-      <div className="col-12 col-md-6">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="Created" value="—" />
       </div>
-      <div className="col-12 col-md-6">
+      <div className="veripass-col-12 veripass-col-md-6">
         <KeyValueRow label="Last modified" value="—" />
       </div>
     </div>
@@ -547,7 +547,7 @@ function UserOrganizationQuickCreateComponent({ user, onUpdatedEntity = () => {}
 
   return (
     <div style={{ width: 'min(780px, 92vw)', margin: '0 auto' }}>
-      <section className="content w-100">
+      <section className="content veripass-w-100">
         <EntityDetailShell
           breadcrumbSection="User Access"
           title={userName || 'New user access'}

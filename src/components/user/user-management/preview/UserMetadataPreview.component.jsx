@@ -4,6 +4,7 @@ import { Spinner } from '@link-loom/react-sdk';
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material';
 
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+import CheckIcon from '@mui/icons-material/Check';
 
 const UserMetadataPreview = ({ entity, setIsOpen, isPopupContext }) => {
   const navigate = useNavigate();
@@ -25,19 +26,10 @@ const UserMetadataPreview = ({ entity, setIsOpen, isPopupContext }) => {
 
   useEffect(() => {
     setIsLoading(false);
-    console.log(entity);
   }, [entity]);
 
-  useEffect(() => {
-    console.log('UserMetadataPreview component mounted');
-
-    return () => {
-      console.log('UserMetadataPreview component unmounted');
-    };
-  }, []);
-
   return (
-    <section className="card-body p-0">
+    <section className="card-body veripass-p-0">
       {isLoading ? (
         <Spinner />
       ) : (
@@ -126,22 +118,22 @@ const UserMetadataPreview = ({ entity, setIsOpen, isPopupContext }) => {
         </>
       )}
       {isPopupContext && (
-        <section className="d-flex justify-content-center mt-4 pb-3">
+        <section className="veripass-d-flex veripass-justify-content-center veripass-mt-4 veripass-pb-3">
           <button
             title="Submit"
             type="submit"
-            className="btn btn btn-white btn-action mx-2"
+            className="btn btn btn-white btn-action veripass-mx-2"
             onClick={closeOnClick}
           >
-            <i className="bi bi-check"></i> Close
+            <CheckIcon fontSize="small" /> Close
           </button>
           <button
             title="Edit user"
             type="submit"
-            className="btn btn-soft-success btn-action mx-2"
+            className="btn btn-soft-success btn-action veripass-mx-2"
             onClick={confirmOnClick}
           >
-            <i className="bi bi-check"></i> Edit user
+            <CheckIcon fontSize="small" /> Edit user
           </button>
         </section>
       )}

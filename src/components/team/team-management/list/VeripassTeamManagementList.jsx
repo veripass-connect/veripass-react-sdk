@@ -1,574 +1,291 @@
-import React, { useEffect, useState } from 'react';
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
-import { openSnackbar, DataGrid, StatusSelector, PopUp, Alert, useNavigate } from '@link-loom/react-sdk';
-import { Button } from '@mui/material';
+import React, { useMemo, useState } from 'react';
+import { Box, InputAdornment } from '@mui/material';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+
+import { fill } from '@components/auth/access/shared/access.copy';
+import { AccessNotice, AccessStack } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import {
-  Search as SearchIcon,
-  Edit as EditIcon,
-  PowerSettingsNew as PowerSettingsNewIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+  SecurityFailure,
+  SecurityHeading,
+  SecurityRoot,
+} from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import {
+  PEOPLE_NARROW,
+  PeopleAvatar,
+  PeopleButton,
+  PeopleCard,
+  PeopleEmpty,
+  PeopleField,
+  PeopleSkeleton,
+  PeopleTable,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+import { LOAD_STATES, pluralOf } from '@components/user/user-management/shared/people-flow';
+import { usePeopleLook, usePeopleServices, usePeopleSession } from '@components/user/user-management/shared/usePeopleBase.hook';
 
-/* import {
-  UserManagementCreate,
-  UserManagementDeleteComponent,
-  UserManagementInactiveComponent,
-  UserManagementEditComponent,
-} from '@components/pages'; */
-import { fetchEntityCollection, fetchMultipleEntities, updateEntityRecord } from '@services/utils/entityServiceAdapter';
+import { TEAM_EVENTS, TEAM_STATUSES, matchesTeam } from '../../shared/team-flow';
+import { teamCopyOf } from '../../shared/team.copy';
+import { useTeams } from '../../shared/useTeams.hook';
+import { VeripassTeamCreateDialog } from '../create/VeripassTeamCreateDialog.component';
+import { VeripassTeamRecordDialog, membersTextOf } from '../record/VeripassTeamRecordDialog.component';
 
-import PlaceholderComponent from '@components/shared/Placeholder.component';
-import emptyImageUrl from '@assets/utils/empty.svg';
+const PAGE_WIDTH = 1076;
+const SEARCH_WIDTH = 320;
+const TABLE_TEMPLATE = '1.5fr 0.7fr 1fr 0.6fr 0.5fr 76px';
+const NARROW_TEMPLATE = '1fr auto';
+const LEADER_AVATAR = 26;
 
-import { TeamManagementService } from '@services';
+const softLine = (colors) => ({ fontSize: 13, lineHeight: '18px', color: colors.soft });
 
+function cellsOf({ row, isReadOnly, accessState, look, onOpen }) {
+  const { copy, colors } = look;
+  const membersText = membersTextOf(row.memberCount, copy);
+  const actionLabel = isReadOnly ? copy.list.viewLabel : copy.list.openLabel;
+
+  return [
+    <Box key="team" className="veripass-d-flex veripass-flex-column">
+      <Box component="span" sx={{ fontWeight: 600 }}>
+        {row.name}
+      </Box>
+      <Box component="span" sx={{ ...softLine(colors), [PEOPLE_NARROW]: { display: 'none' } }}>
+        {row.description || copy.list.noDescription}
+      </Box>
+      <Box component="span" sx={{ ...softLine(colors), display: 'none', [PEOPLE_NARROW]: { display: 'inline' } }}>
+        {membersText}
+      </Box>
+    </Box>,
+    membersText,
+    row.leader ? (
+      <Box key="leader" component="span" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px' }}>
+        <PeopleAvatar name={row.leader.name} id={row.leader.id} src={row.leader.avatarUrl} size={LEADER_AVATAR} colors={colors} />
+        {row.leader.name || copy.common.unknownPerson}
+      </Box>
+    ) : (
+      <Box key="leader" component="span" sx={{ color: colors.soft }}>
+        {copy.list.noLeader}
+      </Box>
+    ),
+    <Box key="access" component="span" sx={{ color: row.roles.length ? colors.ink : colors.soft }}>
+      {accessState === LOAD_STATES.ready &&
+        pluralOf(row.roles.length, {
+          none: copy.list.accessNone,
+          one: copy.list.accessOne,
+          many: fill(copy.list.accessMany, { count: row.roles.length }),
+        })}
+    </Box>,
+    row.status === TEAM_STATUSES.active ? null : (
+      <Box key="status" component="span" sx={softLine(colors)}>
+        {copy.statuses[row.status] || row.status}
+      </Box>
+    ),
+    <PeopleButton key="action" colors={colors} aria-label={fill(actionLabel, { team: row.name })} onClick={() => onOpen(row.id)}>
+      {isReadOnly ? copy.common.view : copy.common.open}
+    </PeopleButton>,
+  ];
+}
+
+/**
+ * The teams of an organization in one page: the list with its search and its count, the dialog
+ * that creates a team and the record of each one (its members and its data). Who cannot manage
+ * teams sees everything, with each action in its place saying why it cannot be used.
+ *
+ * @component
+ * @param {Object} props
+ * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
+ * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {boolean} [props.readOnly=false] Who looks cannot create or change teams.
+ * @param {boolean} [props.readOnlyAccess] Who looks cannot manage members, so cannot change the roles a team gives.
+ *   By default, the same as `readOnly`.
+ * @param {{ id: string, name: string }} [props.organization] The organization whose teams are shown. By default, the one of the session.
+ * @param {boolean} [props.isFramed=true] Draws the page behind the list. False when the host already has one.
+ * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {string} [props.apiKey] Key of the product, when its services ask for one.
+ * @param {string} [props.environment] Environment of the services.
+ * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload }` after every change (`TEAM_EVENTS`).
+ */
 export const VeripassTeamManagementList = ({
-  ui = {
-    profilePhoto: {
-      height: '95',
-    },
-    inputSize: 'small',
-    sections: {
-      emptyState: {
-        title: 'No records found.',
-        description: 'Start by creating your first team to begin managing this section.',
-        primaryAction: 'Create team',
-      },
-      teams: {
-        title: 'All organization teams',
-        description: 'View, organize, and optimize your institutional teams with ease.',
-        primaryAction: 'Create team',
-      },
-    },
-  },
-  entityManagementUrl = '/user/management/',
-  environment = 'production',
-  apiKey = '',
-  isPopupContext = false,
+  ui = null,
+  locale = 'en',
   readOnly = false,
+  readOnlyAccess = readOnly,
+  organization: givenOrganization = null,
+  isFramed = true,
+  services: givenServices = null,
+  apiKey = '',
+  environment = undefined,
+  onEvent = null,
 }) => {
-  // Hooks
-  const navigate = useNavigate();
+  // -----------------------------------------------------
+  // 1. Hooks
+  // -----------------------------------------------------
+  const look = usePeopleLook({ ui, locale, copyOf: teamCopyOf });
+  const services = usePeopleServices({ services: givenServices, apiKey, environment });
+  const { organization } = usePeopleSession({ organization: givenOrganization });
+  const teams = useTeams({ services, organizationId: organization.id, locale });
 
-  // Models
-  const [statuses, setStatuses] = useState({});
-  const [entities, setEntities] = useState([]);
-  const [formattedEntities, setFormattedEntities] = useState([]);
-  const [entitySelected, setEntitySelected] = useState(null);
+  // -----------------------------------------------------
+  // 2. UI States
+  // -----------------------------------------------------
+  const [search, setSearch] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const [openTeamId, setOpenTeamId] = useState(null);
+  const [notice, setNotice] = useState('');
 
-  // UI states
-  const [loading, setLoading] = useState(true);
-  const [alertConfigs, setAlertConfigs] = useState(null);
-  const [showAlert, setShowAlert] = useState(null);
-  const [activeModal, setActiveModal] = useState(null);
-  const [isEmptyEntities, setIsEmptyEntities] = useState(false);
-  const [showDeleted, setShowDeleted] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({
-    page: 0,
-    pageSize: 10,
-  });
-  const [rowCount, setRowCount] = useState(0);
+  // -----------------------------------------------------
+  // 3. Configs / Constants
+  // -----------------------------------------------------
+  const { copy, colors } = look;
+  const isReady = teams.state === LOAD_STATES.ready;
+  const shown = useMemo(() => teams.rows.filter((row) => matchesTeam(row, search)), [teams.rows, search]);
+  const openTeam = teams.rows.find((row) => row.id === openTeamId) || null;
+  const total = teams.rows.length;
+  const countText =
+    shown.length < total
+      ? fill(copy.list.countOf, { shown: shown.length, count: total })
+      : total === 1
+        ? copy.list.countOne
+        : fill(copy.list.countMany, { count: total });
+  const createReason = readOnly ? copy.list.readOnlyReason : isReady ? '' : copy.list.loading;
+  const lead = organization.name ? fill(copy.list.lead, { organization: organization.name }) : copy.list.leadNoOrganization;
 
-  // Configs
-  const actions = [
-    {
-      id: 'copy',
-      label: 'Copy Actions',
-      type: 'group',
-      items: [
-        { id: 'copy-id', label: 'Copiar Id' },
-        { id: 'copy-link', label: 'Copiar link' },
-        { id: 'new-tab', label: 'Tab nuevo' },
-      ],
-    },
-    { id: 'quick-view', icon: <SearchIcon fontSize="small" className="me-1" />, label: 'Quick View', type: 'action' },
-    { id: 'edit', icon: <EditIcon fontSize="small" className="me-1" />, label: 'Edit', type: 'action' },
-    { id: 'inactive', icon: <PowerSettingsNewIcon fontSize="small" className="me-1" />, label: 'Inactive', type: 'action' },
-    { id: 'delete', icon: <DeleteIcon fontSize="small" className="me-1" />, label: 'Delete', type: 'action' },
-  ];
-  const columns = [
-    {
-      field: 'display_name',
-      headerName: 'Nombre',
-      flex: 1,
-      minWidth: 100,
-      renderCell: (params) => {
+  // -----------------------------------------------------
+  // 4. Component Functions
+  // -----------------------------------------------------
+  const announce = (action, payload) => onEvent?.({ action, namespace: 'veripass', payload });
+
+  const teamOnCreated = ({ team, failedMembers }) => {
+    setIsCreating(false);
+    setNotice(failedMembers ? fill(copy.create.partial, { count: failedMembers }) : '');
+    announce(TEAM_EVENTS.created, team);
+  };
+
+  const createButton = (sx) => (
+    <PeopleButton
+      colors={colors}
+      kind="main"
+      reason={createReason}
+      lead={<AddOutlinedIcon sx={{ fontSize: 18 }} />}
+      onClick={() => setIsCreating(true)}
+      sx={sx}
+    >
+      {copy.list.create}
+    </PeopleButton>
+  );
+
+  // -----------------------------------------------------
+  // 5. Render
+  // -----------------------------------------------------
+  const body = {
+    [LOAD_STATES.loading]: () => <PeopleSkeleton label={copy.list.loading} colors={colors} />,
+    [LOAD_STATES.failed]: () => (
+      <SecurityFailure message={copy.list.failed} retryLabel={copy.common.retry} onRetry={teams.reload} colors={colors} />
+    ),
+    [LOAD_STATES.refused]: () => <PeopleEmpty icon={BlockOutlinedIcon} text={copy.list.refused} colors={colors} tone="block" />,
+    [LOAD_STATES.missing]: () => <PeopleEmpty icon={GroupsOutlinedIcon} text={copy.list.noOrganization} colors={colors} />,
+    [LOAD_STATES.ready]: () => {
+      if (!total) {
         return (
-          <section className="d-flex align-items-center w-100">
-            <StatusSelector
-              status={params?.row?.status}
-              statuses={statuses}
-              size="small"
-              statusSelected={(status) => {
-                itemOnAction('update-status', { entity: params?.row || {}, status });
-              }}
-            />
-            <button
-              className="btn btn-link-dark text-truncate"
-              onClick={() => {
-                itemOnAction('quick-view', { entity: params?.row || {} });
-              }}
-            >
-              {params?.row?.veripass_profile?.display_name}
-            </button>
-          </section>
+          <PeopleEmpty
+            icon={GroupsOutlinedIcon}
+            title={copy.list.emptyTitle}
+            text={copy.list.emptyText}
+            colors={colors}
+            action={createButton({ marginTop: '6px' })}
+          />
         );
-      },
-    },
-    {
-      field: 'primary_email_address',
-      headerName: 'Email',
-      sortable: true,
-      width: 300,
-      flex: 2,
-      valueGetter: (params) => params?.row?.veripass_profile?.primary_email_address || '',
-      renderCell: (params) => {
-        return <>{params?.row?.veripass_profile?.primary_email_address}</>;
-      },
-    },
-    {
-      field: 'primary_phone_number',
-      headerName: 'Celular',
-      width: 500,
-      flex: 2,
-      valueGetter: (params) => params?.row?.veripass_profile?.primary_phone_number || '',
-      renderCell: (params) => {
+      }
+
+      if (!shown.length) {
         return (
-          <>
-            +{params?.row?.veripass_profile?.primary_phone_number?.country?.dial_code}{' '}
-            {params?.row?.veripass_profile?.primary_phone_number?.phone_number}
-          </>
+          <Box component="p" role="status" sx={{ margin: 0, padding: '20px 12px', fontSize: 14, color: colors.soft }}>
+            {fill(copy.list.noMatches, { search: search.trim() })}
+          </Box>
         );
-      },
+      }
+
+      return (
+        <PeopleTable
+          label={copy.list.table}
+          template={TABLE_TEMPLATE}
+          narrowTemplate={NARROW_TEMPLATE}
+          colors={colors}
+          columns={[
+            { key: 'team', title: copy.list.columnTeam },
+            { key: 'members', title: copy.list.columnMembers, isHiddenNarrow: true },
+            { key: 'leader', title: copy.list.columnLeader, isHiddenNarrow: true },
+            { key: 'access', title: copy.list.columnAccess, isHiddenNarrow: true },
+            { key: 'status', hiddenTitle: copy.record.columnStatus, isHiddenNarrow: true },
+            { key: 'action', hiddenTitle: copy.record.columnAction },
+          ]}
+          rows={shown.map((row) => ({
+            key: row.id,
+            cells: cellsOf({ row, isReadOnly: readOnly, accessState: teams.accessState, look, onOpen: setOpenTeamId }),
+          }))}
+        />
+      );
     },
-    {
-      field: 'actions',
-      headerName: 'Actions',
-      type: 'string',
-      sortable: false,
-      disableColumnMenu: true,
-      editable: false,
-      renderCell: 'actions',
-    },
-  ];
-
-  // Component functions
-  const getEntityUrl = ({ relative, id }) => {
-    const relativeUrl = `${entityManagementUrl}${id}`;
-    if (relative) {
-      return relativeUrl;
-    }
-
-    return window.location.host + relativeUrl;
-  };
-
-  const filterEntities = () => {
-    const formattedEntities = showDeleted ? entities : entities.filter((entity) => entity?.status?.name !== 'deleted');
-
-    // TODO: Format entities here if is needed
-    setFormattedEntities(formattedEntities.map((entity) => entity));
-  };
-
-  const handleFilterChange = async (newFilterModel) => {
-    if (!newFilterModel.quickFilterValues?.length) {
-      initializeComponent();
-      return;
-    }
-
-    const filteredItemsResponse = await fetchEntityCollection({
-      service: TeamManagementService,
-      selector: 'name',
-      query: {
-        search: newFilterModel.quickFilterValues.join(' '),
-      },
-      page: paginationModel.page + 1,
-      pageSize: paginationModel.pageSize,
-      apiKey,
-      settings: { environment },
-    });
-
-    if (!filteredItemsResponse?.success || !filteredItemsResponse.result?.items) {
-      setEntities([]);
-      setRowCount(0);
-      return;
-    }
-
-    setEntities(filteredItemsResponse.result.items);
-    setRowCount(filteredItemsResponse.result.totalItems);
-  };
-
-  /**
-   * Executes an action when alert is confirmed
-   * @param {boolean} isConfirmed Validates if alert is confirmed or not
-   * @returns
-   */
-  const alertOnConfirmed = (isConfirmed) => {
-    setShowAlert(false);
-
-    if (!isConfirmed) {
-      return;
-    }
-
-    switch (alertConfigs.currentAction) {
-      case 'error-created':
-        //navigate(getEntityUrl({ relative: true, id: entitySelected?.id }), { newTab: false });
-        break;
-      case 'error-inactive':
-        break;
-      case 'error-deleted':
-        break;
-      case 'error-update':
-        break;
-      default:
-        break;
-    }
-  };
-
-  const itemOnError = ({ title, description, action }) => {
-    setAlertConfigs({
-      title,
-      description,
-      typeIcon: 'error',
-      confirmButtonText: 'Exit',
-      cancelButtonText: 'Try again',
-      cancelButtonClass: 'btn btn-white',
-      showCancelButton: true,
-      currentAction: action,
-    });
-    setShowAlert(true);
-  };
-
-  const itemOnAction = (action, entity) => {
-    setEntitySelected(entity);
-
-    switch (action) {
-      case 'quick-view':
-        setActiveModal(action);
-        break;
-      case 'create':
-        setActiveModal(action);
-        break;
-      case 'edit':
-        setActiveModal(action);
-        break;
-      case 'inactive':
-        setActiveModal(action);
-        break;
-      case 'delete':
-        setActiveModal(action);
-        break;
-      case 'update-status':
-        updateItemStatus(entity);
-        break;
-      case 'copy-id':
-        navigator.clipboard.writeText(entity.id);
-        openSnackbar('Id copied!', 'success');
-        break;
-      case 'copy-link':
-        navigator.clipboard.writeText(getEntityUrl({ relative: false, id: entity?.id }));
-        openSnackbar('Link copied!', 'success');
-        break;
-      case 'new-tab':
-        navigate(getEntityUrl({ relative: true, id: entity?.id }), { newTab: true });
-        break;
-      default:
-        break;
-    }
-  };
-
-  const onUpdatedEntity = (action, response) => {
-    switch (action) {
-      case 'create':
-        itemOnCreated(response);
-        openSnackbar('Team was created successfully.', 'success');
-        break;
-      case 'inactive':
-        itemOnInactivated(response);
-
-        break;
-      case 'delete':
-        itemOnDeleted(response);
-        break;
-    }
-  };
-
-  const entityCreatedSuccessfully = (response) => {
-    const entity = response.result ?? {};
-
-    const createdEntity = (prevState) => {
-      const newEntities = [...prevState, entity];
-
-      return newEntities;
-    };
-
-    setFormattedEntities(createdEntity);
-    setEntities(createdEntity);
-
-    setEntitySelected(entity);
-    setIsEmptyEntities(false);
-
-    if (showAlert) {
-      return;
-    }
-
-    openSnackbar('Team created successfully', 'success');
-  };
-
-  const itemOnCreated = (response) => {
-    if (!response || !response?.success) {
-      itemOnError({ title: 'Error', description: 'An error occurred while creating the team.', action: 'error-created' });
-      return;
-    }
-
-    entityCreatedSuccessfully(response);
-  };
-
-  const itemOnInactivated = (response) => {
-    if (!response || !response.success) {
-      itemOnError({ title: 'Error', description: 'An error occurred while deactivating the team.', action: 'error-inactive' });
-      return;
-    }
-
-    const updatedEntity = response.result ?? {};
-    const updateEntity = (prevState) => {
-      return prevState.map((entity) => (entity.id === updatedEntity.id ? updatedEntity : entity));
-    };
-
-    setFormattedEntities(updateEntity);
-
-    openSnackbar('The team has been deactivated.', 'success');
-  };
-
-  const itemOnDeleted = (response) => {
-    if (!response || !response.success) {
-      itemOnError({ title: 'Error', description: 'An error occurred while deleting the team.', action: 'error-delete' });
-      return;
-    }
-
-    const updatedEntity = response.result ?? {};
-    const deleteEntity = (prevState) => {
-      const newEntities = prevState.filter((_entity) => _entity.id !== updatedEntity.id);
-
-      return newEntities;
-    };
-
-    setFormattedEntities(deleteEntity);
-
-    openSnackbar('The team has been eliminated.', 'success');
-  };
-
-  const itemOnUpdate = (response) => {
-    setActiveModal(null);
-
-    if (!response || !response.success) {
-      itemOnError({ title: 'Error', description: 'An error occurred while updating the team.', action: 'error-update' });
-      return;
-    }
-
-    refreshEntity(response);
-    openSnackbar('Team updated succesfully.', 'success');
-  };
-
-  const updateItemStatus = async ({ entity, status }) => {
-    entity.status = status;
-    const response = await updateEntityRecord({
-      service: TeamManagementService,
-      payload: entity,
-      apiKey,
-      settings: { environment },
-    });
-
-    itemOnUpdate(response);
-  };
-
-  const refreshEntity = (response) => {
-    const updatedEntity = response.result ?? {};
-    const updateEntity = (prevState) => {
-      return prevState.map((entity) => (entity.id === updatedEntity.id ? updatedEntity : entity));
-    };
-
-    setFormattedEntities(updateEntity);
-  };
-
-  const initializeComponent = async () => {
-    const [users, statuses] = await fetchMultipleEntities([
-      {
-        service: TeamManagementService,
-        payload: {
-          queryselector: 'all',
-          exclude_status: 'deleted',
-          search: '',
-          page: paginationModel.page + 1,
-          pageSize: paginationModel.pageSize,
-        },
-        apiKey,
-        settings: { environment },
-      },
-      {
-        service: TeamManagementService,
-        payload: {
-          queryselector: 'statuses',
-        },
-        apiKey,
-        settings: { environment },
-      },
-    ]);
-
-    setLoading(false);
-
-    if (!users?.success || !users?.result?.items?.length) {
-      setIsEmptyEntities(true);
-      return;
-    }
-
-    setEntities(users.result.items || []);
-    setStatuses(statuses.result || {});
-    setRowCount(users.result.totalItems || 0);
-  };
-
-  useEffect(() => {
-    filterEntities();
-  }, [entities]);
-
-  useEffect(() => {
-    setLoading(true);
-    initializeComponent();
-  }, [paginationModel]);
+  }[teams.state];
 
   return (
-    <>
-      <VeripassLayout isPopupContext={isPopupContext} ui={{ showLogo: true, vertical: 'bottom', alignment: 'end' }}>
-        {loading ? (
-          <PlaceholderComponent />
-        ) : (
-          <>
-            {isEmptyEntities && (
-              <>
-                <section className="col-12 col-lg-12 col-xl-10 mx-auto d-block shadow-lg mt-4">
-                  <div className="card rounded-8">
-                    <div className="card-body">
-                      <article className="container pt-2 text-center">
-                        <h3 className="text-center">{ui?.sections?.emptyState?.title}</h3>
-                        <p className="text-muted">{ui?.sections?.emptyState?.description}</p>
-                        <img src={emptyImageUrl} alt="empty content" className="d-block mx-auto" height="250" />
-
-                        {!readOnly && (
-                          <Button  variant="contained" className="my-3 me-3" onClick={() => itemOnAction('create')}>
-                            {ui?.sections?.emptyState?.primaryAction}
-                          </Button>
-                        )}
-                      </article>
-                    </div>
-                  </div>
-                </section>
-              </>
+    <SecurityRoot colors={colors} padded={isFramed}>
+      <AccessStack gap={16} style={{ maxWidth: PAGE_WIDTH }}>
+        <SecurityHeading
+          title={copy.list.title}
+          lead={lead}
+          leadShort={organization.name ? fill(copy.list.leadShort, { organization: organization.name }) : ''}
+          colors={colors}
+        />
+        {readOnly && <AccessNotice tone="info">{copy.list.readOnly}</AccessNotice>}
+        {notice && <AccessNotice tone="warn">{notice}</AccessNotice>}
+        <PeopleCard colors={colors} aria-label={copy.list.table}>
+          <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px' }}>
+            <PeopleField
+              isDense
+              placeholder={copy.list.search}
+              value={search}
+              colors={colors}
+              inputProps={{ 'aria-label': copy.list.search }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} />
+                  </InputAdornment>
+                ),
+              }}
+              onChange={(event) => setSearch(event.target.value)}
+              sx={{ maxWidth: SEARCH_WIDTH, [PEOPLE_NARROW]: { maxWidth: 'none' } }}
+            />
+            {isReady && total > 0 && (
+              <Box component="span" role="status" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+                {countText}
+              </Box>
             )}
-
-            {!isEmptyEntities && (
-              <>
-                <section className="col-12 col-lg-12 col-xl-12 mx-auto d-block shadow-lg mt-4">
-                  <div className="card rounded-8">
-                    <header className="d-flex flex-row justify-content-between px-4 pt-4">
-                      <section>
-                        <h4 className="mt-0 header-title">{ui?.sections?.teams?.title}</h4>
-                        <p className="text-muted font-14 mb-3">{ui?.sections?.teams?.description}</p>
-                      </section>
-                      <section className="align-items-sm-baseline d-flex dropdown">
-                        <button
-                          className="btn btn-purple"
-                          onClick={(event) => {
-                            event.preventDefault();
-                            itemOnAction('create', null);
-                          }}
-                        >
-                          <i className="mdi mdi-plus me-1"></i> {ui?.sections?.teams?.primaryAction}
-                        </button>
-                      </section>
-                    </header>
-
-                    <section className="px-4 pb-4">
-                      <DataGrid
-                        columns={columns}
-                        rows={formattedEntities}
-                        actions={actions}
-                        enableActions
-                        onMenuItemClick={itemOnAction}
-                        localeText={undefined}
-                        pageSizeOptions={[10, 20, 50, 100]}
-                        disableRowSelectionOnClick={true}
-                        initialState={{ pagination: { paginationModel } }}
-                        paginationMode="server"
-                        rowCount={rowCount}
-                        paginationModel={paginationModel}
-                        onPaginationModelChange={(model) => {
-                          console.log(model);
-                          setPaginationModel(model);
-                        }}
-                        onFilterModelChange={handleFilterChange}
-                        onSortModelChange={(data) => {
-                          console.log(data);
-                        }}
-                        loading={loading}
-                        sx={{
-                          border: 'none',
-                        }}
-                      />
-                    </section>
-                  </div>
-                </section>
-              </>
-            )}
-          </>
-        )}
-      </VeripassLayout>
-
-      {showAlert === true && <Alert config={alertConfigs} setConfirm={alertOnConfirmed} />}
-
-      <PopUp
-        data-testid="veripass-contract-modal"
-        id="veripass-contract-modal"
-        isOpen={Boolean(activeModal)}
-        setIsOpen={(isOpen) => setActiveModal(isOpen ? Boolean(activeModal) : null)}
-        className="col-lg-7 col-md-8 col-12"
-      >
-        {/*  {activeModal === 'create' && (
-          <UserManagementCreate
-            setIsOpen={() => setActiveModal(null)}
-            onUpdatedEntity={onUpdatedEntity}
-            entitySelected={entitySelected}
-            isPopupContext
-          />
-        )}
-
-        {activeModal === 'inactive' && (
-          <UserManagementInactiveComponent
-            setIsOpen={() => setActiveModal(null)}
-            id={entitySelected.id}
-            onUpdatedEntity={onUpdatedEntity}
-            entitySelected={entitySelected}
-            isPopupContext
-          />
-        )}
-
-        {activeModal === 'delete' && (
-          <UserManagementDeleteComponent
-            setIsOpen={() => setActiveModal(null)}
-            id={entitySelected.id}
-            onUpdatedEntity={onUpdatedEntity}
-            entitySelected={entitySelected}
-            isPopupContext
-          />
-        )}
-
-        {activeModal === 'edit' && (
-          <UserManagementEditComponent
-            onUpdatedEntity={onUpdatedEntity}
-            entitySelected={entitySelected}
-            setIsOpen={() => setActiveModal(null)}
-            isPopupContext
-          />
-        )} */}
-      </PopUp>
-    </>
+            <Box sx={{ marginLeft: 'auto', [PEOPLE_NARROW]: { display: 'none' } }}>{createButton()}</Box>
+          </Box>
+          {body()}
+          <Box sx={{ display: 'none', [PEOPLE_NARROW]: { display: 'block' } }}>{createButton({ width: '100%' })}</Box>
+        </PeopleCard>
+      </AccessStack>
+      <VeripassTeamCreateDialog
+        isOpen={isCreating}
+        teams={teams}
+        organization={organization}
+        look={look}
+        onClose={() => setIsCreating(false)}
+        onCreated={teamOnCreated}
+      />
+      <VeripassTeamRecordDialog
+        team={openTeam}
+        teams={teams}
+        organization={organization}
+        isReadOnly={readOnly}
+        isAccessReadOnly={readOnlyAccess}
+        look={look}
+        onClose={() => setOpenTeamId(null)}
+        announce={announce}
+      />
+    </SecurityRoot>
   );
 };

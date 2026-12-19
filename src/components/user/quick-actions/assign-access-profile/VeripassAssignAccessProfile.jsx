@@ -1,130 +1,121 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Box } from '@mui/material';
 
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
-import { AsyncAutocomplete } from '@link-loom/react-sdk';
-import { AccessProfileService as SecurityAccessProfileService, UserManagementService } from '@services';
-import { Button } from '@mui/material';
+import '@styles/bootstrap-namespaced.css';
+import '@styles/fonts.css';
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
+import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { SecurityHeading, SecurityRoot } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { failureTextOf } from '@components/user/user-management/manager/shell/VeripassUserManagerShell.component';
+import { userManagerCopyOf } from '@components/user/user-management/manager/user-manager.copy';
+import {
+  PeopleAutocomplete,
+  PeopleButton,
+  PeopleFormActions,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+import { LOAD_STATES } from '@components/user/user-management/shared/people-flow';
+import { usePeopleLook, usePeopleServices } from '@components/user/user-management/shared/usePeopleBase.hook';
+
+import { useAssignAccessProfile } from './useAssignAccessProfile.hook';
+
+const FORM_WIDTH = 520;
+
+const reasonOf = ({ identity, profile, copy }) => {
+  if (!identity) {
+    return copy.assign.noPerson;
   }
-}
 
-async function assignAccessProfile({ identity, accessProfileId, apiKey, environment = 'production' }) {
-  const service = new UserManagementService({ apiKey, settings: { environment } });
+  return profile ? '' : copy.assign.reason;
+};
 
-  const response = await service.assignAccessProfile({
-    identity: identity,
-    access_profile_id: accessProfileId,
-  });
-
-  return response;
-}
-
+/**
+ * "Assign an access profile" to a person: a profile groups several roles and gives them all at once.
+ *
+ * @component
+ * @param {Object} props
+ * @param {Object} [props.ui] `showHeader` draws the title; `labels.headers.{title,subtitle}` and
+ *   `labels.buttons.assignProfile.{default,loading}` replace its texts; `theme` and `copy` as in the rest of the SDK.
+ * @param {{ identity: string }} props.entitySelected The person: their identity.
+ * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {{ id: string }} [props.organization] Only the profiles of this organization.
+ * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload, error }`:
+ *   `veripass-assign-access-profile::assigned` and `veripass-assign-access-profile::error`.
+ * @param {Function} [props.setIsOpen] Called with `false` once the profile was assigned.
+ * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {string} [props.apiKey]
+ * @param {string} [props.environment]
+ */
 export const VeripassAssignAccessProfile = ({
-  ui,
+  ui = null,
   entitySelected = {},
-  onEvent,
-  setIsOpen,
+  locale = 'en',
+  organization = null,
+  onEvent = null,
+  setIsOpen = null,
+  services = null,
   environment = 'production',
   apiKey = '',
-  isPopupContext = false,
 }) => {
-  const [selectedAccessProfile, setSelectedAccessProfile] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSubmit = async (event) => {
-    try {
-      if (event) {
-        event.preventDefault();
-      }
-
-      if (!selectedAccessProfile?.id || !entitySelected?.identity) {
-        return;
-      }
-
-      setIsLoading(true);
-
-      const response = await assignAccessProfile({
-        identity: entitySelected.identity,
-        accessProfileId: selectedAccessProfile.id,
-        apiKey,
-        environment,
-      });
-
-      setIsLoading(false);
-
-      emitEvent({ action: 'veripass-assign-access-profile::assigned', payload: response, eventHandler: onEvent });
-
-      if (setIsOpen) {
-        setIsOpen(false);
-      }
-    } catch (error) {
-      console.error(error);
-
-      setIsLoading(false);
-
-      emitEvent({ action: 'veripass-assign-access-profile::error', error, eventHandler: onEvent });
-
-      if (setIsOpen) {
-        setIsOpen(false);
-      }
-    }
-  };
+  const { copy, colors } = usePeopleLook({ ui, locale, copyOf: userManagerCopyOf });
+  const resolved = usePeopleServices({ services, apiKey, environment });
+  const identity = entitySelected?.identity || '';
+  const assignment = useAssignAccessProfile({
+    services: resolved,
+    identity,
+    organizationId: organization?.id || '',
+    onEvent,
+    onAssigned: () => setIsOpen?.(false),
+  });
+  const labels = ui?.labels || {};
+  const failure = failureTextOf(assignment.failure, copy);
+  const reason = reasonOf({ identity, profile: assignment.profile, copy });
 
   return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="mb-0">
+    <SecurityRoot colors={colors}>
+      <Box
+        component="form"
+        noValidate
+        className="veripass-d-flex veripass-flex-column"
+        sx={{ gap: '16px', maxWidth: FORM_WIDTH }}
+        onSubmit={(event) => {
+          event.preventDefault();
+
+          if (!reason) {
+            assignment.assign();
+          }
+        }}
+      >
         {ui?.showHeader && (
-          <header className="row">
-            <article className="col-12">
-              <h4 className="header-title">{ui?.labels?.headers?.title || 'Assign Access Profile'}</h4>
-              <p className="sub-header">
-                {ui?.labels?.headers?.subtitle ||
-                  'Select an access profile to link the user to specific projects, apps, and roles.'}
-              </p>
-            </article>
-          </header>
-        )}
-
-        <section>
-          <AsyncAutocomplete
-            label="Access Profile"
-            placeholder="Select an access profile"
-            value={selectedAccessProfile}
-            onChange={(selected) => setSelectedAccessProfile(selected)}
-            fetchOptions={async (query) => {
-              const service = new SecurityAccessProfileService({ apiKey, settings: { environment } });
-              const response = await service.getByParameters({
-                queryselector: 'all',
-                exclude_status: 'deleted',
-                search: query,
-              });
-              return response?.result?.items || [];
-            }}
-            isOptionEqualToValue={(option, value) => option?.slug === value?.slug}
-            getOptionLabel={(option) => option?.name || option?.slug || ''}
-            openOnEmptyQuery={true}
+          <SecurityHeading
+            title={labels.headers?.title || copy.assign.title}
+            lead={labels.headers?.subtitle || copy.assign.lead}
+            colors={colors}
           />
-
-          <footer className="row">
-            <section className="mb-0 h-25 d-flex justify-content-end align-items-end">
-              <Button
-                type="button"
-                variant="contained"
-                className="my-2"
-                onClick={handleSubmit}
-                disabled={!selectedAccessProfile?.slug || !entitySelected?.identity}
-              >
-                {isLoading
-                  ? ui?.labels?.buttons?.assignProfile?.loading || 'Assigning...'
-                  : ui?.labels?.buttons?.assignProfile?.default || 'Assign Profile'}
-              </Button>
-            </section>
-          </footer>
-        </section>
-      </section>
-    </VeripassLayout>
+        )}
+        {failure && <AccessNotice tone="error">{failure}</AccessNotice>}
+        {assignment.state === LOAD_STATES.refused && <AccessNotice tone="info">{copy.access.profile.refused}</AccessNotice>}
+        {assignment.state === LOAD_STATES.failed && <AccessNotice tone="error">{copy.common.loadFailed}</AccessNotice>}
+        <PeopleAutocomplete
+          label={copy.assign.profile}
+          placeholder={copy.assign.profilePlaceholder}
+          options={assignment.profiles}
+          loading={assignment.state === LOAD_STATES.loading}
+          loadingText={copy.common.loading}
+          value={assignment.profile}
+          colors={colors}
+          copy={copy}
+          getOptionLabel={(option) => option?.name || option?.slug || ''}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          onChange={(event, chosen) => assignment.choose(chosen)}
+        />
+        <PeopleFormActions>
+          <PeopleButton colors={colors} kind="main" type="submit" reason={reason} isBusy={assignment.isSaving}>
+            {assignment.isSaving
+              ? labels.buttons?.assignProfile?.loading || copy.assign.submitting
+              : labels.buttons?.assignProfile?.default || copy.assign.submit}
+          </PeopleButton>
+        </PeopleFormActions>
+      </Box>
+    </SecurityRoot>
   );
 };

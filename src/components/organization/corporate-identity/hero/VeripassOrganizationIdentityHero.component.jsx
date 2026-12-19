@@ -116,10 +116,10 @@ export const VeripassOrganizationIdentityHero = ({
 
       {!isEditing && (
         <>
-          <div className="d-flex flex-wrap align-items-start justify-content-between px-3 pt-3 gap-2">
-            <div className="overflow-hidden" style={{ minWidth: 0, flex: 1 }}>
-              <div className="d-flex align-items-center gap-2 flex-wrap">
-                <h4 className="fw-bold mb-0 text-truncate" style={{ color: THEME_COLORS.textPrimary }}>
+          <div className="veripass-d-flex veripass-flex-wrap veripass-align-items-start veripass-justify-content-between veripass-px-3 veripass-pt-3 veripass-gap-2">
+            <div className="veripass-overflow-hidden" style={{ minWidth: 0, flex: 1 }}>
+              <div className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-flex-wrap">
+                <h4 className="veripass-fw-bold veripass-mb-0 veripass-text-truncate" style={{ color: THEME_COLORS.textPrimary }}>
                   {displayName || 'Unnamed Organization'}
                 </h4>
                 {isVerified ? <VeripassOrganizationStatusBadge status="verified" /> : <VeripassOrganizationStatusBadge status="pending" />}
@@ -133,12 +133,12 @@ export const VeripassOrganizationIdentityHero = ({
                   </Tooltip>
                 )}
               </div>
-              <small className="text-muted">Official organization profile</small>
+              <small className="veripass-text-muted">Official organization profile</small>
             </div>
             {universalId && (
-              <div className="flex-shrink-0">
-                <small className="text-uppercase text-muted fw-semibold d-block mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Organization ID</small>
-                <span className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2" style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: THEME_COLORS.textPrimary, backgroundColor: THEME_COLORS.surfaceLight, border: `1px solid ${THEME_COLORS.border}` }}>
+              <div className="veripass-flex-shrink-0">
+                <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Organization ID</small>
+                <span className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-2" style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: THEME_COLORS.textPrimary, backgroundColor: THEME_COLORS.surfaceLight, border: `1px solid ${THEME_COLORS.border}` }}>
                   {universalId}
                   <Tooltip title={copiedField === 'identity' ? 'Copied!' : 'Copy'} arrow>
                     <IconButton size="small" onClick={() => handleCopy('identity', universalId)} sx={{ padding: '2px', color: copiedField === 'identity' ? THEME_COLORS.success : THEME_COLORS.textMuted }}>
@@ -149,22 +149,22 @@ export const VeripassOrganizationIdentityHero = ({
               </div>
             )}
           </div>
-          <hr className="mx-3 my-2" style={{ borderColor: THEME_COLORS.borderLight }} />
-          <div className="row px-3 pb-3 g-2">
-            <div className="col-12 col-sm-7 col-md-7 overflow-hidden">
-              <small className="text-uppercase text-muted fw-semibold d-block mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Access URL</small>
+          <hr className="veripass-mx-3 veripass-my-2" style={{ borderColor: THEME_COLORS.borderLight }} />
+          <div className="veripass-row veripass-px-3 veripass-pb-3 veripass-g-2">
+            <div className="veripass-col-12 veripass-col-sm-7 veripass-col-md-7 veripass-overflow-hidden">
+              <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Access URL</small>
               {publicUrl ? (
-                <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="d-block text-truncate fw-medium text-decoration-none" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>{publicUrl}</a>
+                <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="veripass-d-block veripass-text-truncate veripass-fw-medium veripass-text-decoration-none" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>{publicUrl}</a>
               ) : (
-                <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>Not published yet</span>
+                <span className="veripass-text-muted veripass-fst-italic" style={{ fontSize: '0.85rem' }}>Not published yet</span>
               )}
             </div>
-            <div className="col-12 col-sm-5 col-md-5 overflow-hidden">
-              <small className="text-uppercase text-muted fw-semibold d-block mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Public Slug</small>
+            <div className="veripass-col-12 veripass-col-sm-5 veripass-col-md-5 veripass-overflow-hidden">
+              <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.06em' }}>Public Slug</small>
               {slug ? (
-                <span className="d-block text-truncate fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>{slug}</span>
+                <span className="veripass-d-block veripass-text-truncate veripass-fw-medium" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>{slug}</span>
               ) : (
-                <span className="text-muted fst-italic" style={{ fontSize: '0.85rem' }}>Not published yet</span>
+                <span className="veripass-text-muted veripass-fst-italic" style={{ fontSize: '0.85rem' }}>Not published yet</span>
               )}
             </div>
           </div>
@@ -172,22 +172,22 @@ export const VeripassOrganizationIdentityHero = ({
       )}
 
       {isEditing && (
-        <div className="px-3 pt-3 pb-3">
-          <div className="d-flex align-items-center justify-content-between mb-3">
-            <h5 className="fw-bold mb-0" style={{ color: THEME_COLORS.textPrimary }}>Edit Profile</h5>
-            <span className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill fw-semibold" style={{ fontSize: '0.65rem', backgroundColor: THEME_COLORS.verifiedBg, color: THEME_COLORS.successDark, border: `1px solid ${THEME_COLORS.success}40` }}>
+        <div className="veripass-px-3 veripass-pt-3 veripass-pb-3">
+          <div className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-mb-3">
+            <h5 className="veripass-fw-bold veripass-mb-0" style={{ color: THEME_COLORS.textPrimary }}>Edit Profile</h5>
+            <span className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-pill veripass-fw-semibold" style={{ fontSize: '0.65rem', backgroundColor: THEME_COLORS.verifiedBg, color: THEME_COLORS.successDark, border: `1px solid ${THEME_COLORS.success}40` }}>
               <EditOutlinedIcon sx={{ fontSize: 11 }} /> Editing Mode
             </span>
           </div>
-          <div className="row g-3 mb-3">
-            <div className="col-12 col-sm-6">
+          <div className="veripass-row veripass-g-3 veripass-mb-3">
+            <div className="veripass-col-12 veripass-col-sm-6">
               <TextField fullWidth label="Display Name" placeholder="Organization name" value={formData.display_name} onChange={(e) => setFormData((prev) => ({ ...prev, display_name: e.target.value }))} slotProps={{ input: { startAdornment: <InputAdornment position="start"><BusinessIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
             </div>
-            <div className="col-12 col-sm-6">
+            <div className="veripass-col-12 veripass-col-sm-6">
               <TextField fullWidth label="Public Slug" placeholder="organization-slug" value={formData.slug} onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))} slotProps={{ input: { startAdornment: <InputAdornment position="start"><LanguageIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
             </div>
           </div>
-          <div className="d-flex justify-content-end gap-2">
+          <div className="veripass-d-flex veripass-justify-content-end veripass-gap-2">
             <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>Cancel</Button>
             <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: THEME_COLORS.brandPrimary, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark } }}>
               {isSaving ? 'Saving...' : 'Save changes'}

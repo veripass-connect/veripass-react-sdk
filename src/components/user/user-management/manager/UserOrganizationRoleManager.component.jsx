@@ -215,10 +215,10 @@ const CapabilityNode = ({ capability, orgId, projId, appId, roleId, claimId, han
       </ListItemIcon>
       <ListItemText
         primary={
-          <span className="d-flex align-items-center">
-            <ExtensionIcon fontSize="small" className="me-2 text-muted" />
+          <span className="veripass-d-flex veripass-align-items-center">
+            <ExtensionIcon fontSize="small" className="veripass-me-2 text-muted" />
             <strong>Capability: </strong>
-            <span className="ms-1">{capability.name}</span>
+            <span className="veripass-ms-1">{capability.name}</span>
           </span>
         }
         secondary={`ID: ${capability.id}`}
@@ -245,12 +245,12 @@ const ClaimNode = ({ claim, orgId, projId, appId, roleId, handleToggle }) => (
             })
           }
         />
-        <VpnKeyIcon fontSize="small" className="me-2 text-muted" />
+        <VpnKeyIcon fontSize="small" className="veripass-me-2 text-muted" />
         <Typography>
           <strong>Claim: </strong>
           {claim.name || 'Claim'}
         </Typography>
-        <Typography variant="caption" className="ms-2 text-muted align-self-center">
+        <Typography variant="caption" className="veripass-ms-2 text-muted veripass-align-self-center">
           (ID: {claim.id})
         </Typography>
       </Box>
@@ -271,7 +271,7 @@ const ClaimNode = ({ claim, orgId, projId, appId, roleId, handleToggle }) => (
             />
           ))
         ) : (
-          <Typography variant="body2" className="text-muted fst-italic p-2">
+          <Typography variant="body2" className="text-muted veripass-fst-italic veripass-p-2">
             No capabilities found.
           </Typography>
         )}
@@ -295,12 +295,12 @@ const RoleNode = ({ role, orgId, projId, appId, handleToggle }) => (
             })
           }
         />
-        <SecurityIcon fontSize="small" className="me-2 text-muted" />
+        <SecurityIcon fontSize="small" className="veripass-me-2 text-muted" />
         <Typography>
           <strong>Role: </strong>
           {role.name || 'Role'}
         </Typography>
-        <Typography variant="caption" className="ms-2 text-muted align-self-center">
+        <Typography variant="caption" className="veripass-ms-2 text-muted veripass-align-self-center">
           (ID: {role.role_id || role.id})
         </Typography>
       </Box>
@@ -319,7 +319,7 @@ const RoleNode = ({ role, orgId, projId, appId, handleToggle }) => (
           />
         ))
       ) : (
-        <Typography variant="body2" className="text-muted fst-italic p-2">
+        <Typography variant="body2" className="text-muted veripass-fst-italic veripass-p-2">
           No claims found.
         </Typography>
       )}
@@ -331,12 +331,12 @@ const AppNode = ({ app, orgId, projId, handleToggle }) => (
   <StyledAccordion key={app.id} disableGutters>
     <StyledAccordionSummary expandIcon={<ExpandMoreIcon />}>
       <Box display="flex" alignItems="center" onClick={(e) => e.stopPropagation()}>
-        <AppsIcon fontSize="small" className="me-2 text-muted" />
+        <AppsIcon fontSize="small" className="veripass-me-2 text-muted" />
         <Typography>
           <strong>App: </strong>
           {app.name || app.app?.name || 'App'}
         </Typography>
-        <Typography variant="caption" className="ms-2 text-muted align-self-center">
+        <Typography variant="caption" className="veripass-ms-2 text-muted veripass-align-self-center">
           (ID: {app.id})
         </Typography>
       </Box>
@@ -354,7 +354,7 @@ const AppNode = ({ app, orgId, projId, handleToggle }) => (
           />
         ))
       ) : (
-        <Typography variant="body2" className="text-muted fst-italic p-2">
+        <Typography variant="body2" className="text-muted veripass-fst-italic veripass-p-2">
           No roles found.
         </Typography>
       )}
@@ -366,12 +366,12 @@ const ProjectNode = ({ project, orgId, handleToggle }) => (
   <StyledAccordion key={project.id} disableGutters>
     <StyledAccordionSummary expandIcon={<ExpandMoreIcon />}>
       <Box display="flex" alignItems="center" onClick={(e) => e.stopPropagation()}>
-        <AccountTreeIcon fontSize="small" className="me-2 text-muted" />
+        <AccountTreeIcon fontSize="small" className="veripass-me-2 text-muted" />
         <Typography>
           <strong>Project: </strong>
           {project.name}
         </Typography>
-        <Typography variant="caption" className="ms-2 text-muted align-self-center">
+        <Typography variant="caption" className="veripass-ms-2 text-muted veripass-align-self-center">
           (ID: {project.id})
         </Typography>
       </Box>
@@ -382,7 +382,7 @@ const ProjectNode = ({ project, orgId, handleToggle }) => (
           <AppNode key={appItem.id} app={appItem} orgId={orgId} projId={project.id} handleToggle={handleToggle} />
         ))
       ) : (
-        <Typography variant="body2" className="text-muted fst-italic p-2">
+        <Typography variant="body2" className="text-muted veripass-fst-italic veripass-p-2">
           No apps found.
         </Typography>
       )}
@@ -394,7 +394,7 @@ const OrganizationNode = ({ org, handleToggle }) => (
   <StyledOrganizationAccordion key={org.id || org.organization_id} disableGutters>
     <StyledAccordionSummary expandIcon={<ExpandMoreIcon />}>
       <Box display="flex" alignItems="center" onClick={(e) => e.stopPropagation()}>
-        <BusinessIcon fontSize="small" className="me-2 text-muted" />
+        <BusinessIcon fontSize="small" className="veripass-me-2 text-muted" />
         <Typography>
           <strong>Organization: </strong>
           {org.organization?.profile?.display_name ||
@@ -402,7 +402,7 @@ const OrganizationNode = ({ org, handleToggle }) => (
             org.context_data?.organization_display_name ||
             'Organization'}
         </Typography>
-        <Typography variant="caption" className="ms-2 text-muted align-self-center">
+        <Typography variant="caption" className="veripass-ms-2 text-muted veripass-align-self-center">
           (ID: {org.id})
         </Typography>
       </Box>
@@ -418,7 +418,7 @@ const OrganizationNode = ({ org, handleToggle }) => (
           />
         ))
       ) : (
-        <Typography variant="body2" className="text-muted fst-italic p-2">
+        <Typography variant="body2" className="text-muted veripass-fst-italic veripass-p-2">
           No projects found.
         </Typography>
       )}
@@ -739,11 +739,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
    */
   const handleSave = async () => {
     setIsLoading(true);
-    const summary = {
-      created: { organizations: 0, apps: 0, roles: 0 },
-      created: { organizations: 0, apps: 0, roles: 0, claims: 0, capabilities: 0 },
-      deleted: { organizations: 0, apps: 0, roles: 0, claims: 0, capabilities: 0 },
-    };
 
     try {
       // Delta Analysis Arrays
@@ -858,7 +853,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
           apiKey,
           settings,
         });
-        summary.created.organizations++;
       }
 
       // 2. Create Apps (if new)
@@ -878,7 +872,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
           apiKey,
           settings,
         });
-        summary.created.apps++;
       }
 
       // 3. Create Roles
@@ -899,7 +892,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
             apiKey,
             settings,
           });
-          summary.created.roles++;
         }),
       );
 
@@ -920,7 +912,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
             apiKey,
             settings,
           });
-          summary.created.claims++;
         }),
       );
 
@@ -941,7 +932,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
             apiKey,
             settings,
           });
-          summary.created.capabilities++;
         }),
       );
 
@@ -954,7 +944,6 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
             apiKey,
             settings,
           });
-          summary.deleted.capabilities++;
         }),
       );
 
@@ -967,53 +956,45 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
             apiKey,
             settings,
           });
-          summary.deleted.claims++;
         }),
       );
 
       // 8. Delete Roles
       await Promise.all(
         rolesToDelete.map(async (role) => {
-          console.log(`Deleting Role Connection: ${role.connectionId}`);
           await deleteEntityRecord({
             service: UserAppRoleService,
             payload: { id: role.connectionId },
             apiKey,
             settings,
           });
-          summary.deleted.roles++;
         }),
       );
 
       // 9. Delete Apps (Orphans)
       await Promise.all(
         appsToDelete.map(async (app) => {
-          console.log(`Deleting App Connection: ${app.connectionId}`);
           await deleteEntityRecord({
             service: UserAppService,
             payload: { id: app.connectionId },
             apiKey,
             settings,
           });
-          summary.deleted.apps++;
         }),
       );
 
       // 10. Delete Organizations (Orphans)
       await Promise.all(
         orgsToDelete.map(async (org) => {
-          console.log(`Deleting Org Connection: ${org.connectionId}`);
           await deleteEntityRecord({
             service: UserOrganizationService,
             payload: { id: org.connectionId },
             apiKey,
             settings,
           });
-          summary.deleted.organizations++;
         }),
       );
 
-      console.log('Save Operation Summary:', summary);
 
       // Refresh to sync state and IDs
       await fetchDeepHierarchy();
@@ -1045,15 +1026,15 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
 
   if (isLoading) {
     return (
-      <div className="d-flex justify-content-center p-5">
+      <div className="veripass-d-flex veripass-justify-content-center veripass-p-5">
         <Spinner />
       </div>
     );
   }
 
   return (
-    <Box className="p-3">
-      <section className="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3 gap-3">
+    <Box className="veripass-p-3">
+      <section className="veripass-d-flex veripass-flex-column veripass-flex-md-row veripass-justify-content-between veripass-align-items-center veripass-mb-3 veripass-gap-3">
         <SearchContainer>
           <StyledSearchField
             label="Search Organizations, Apps, Roles..."
@@ -1072,7 +1053,7 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
           />
         </SearchContainer>
 
-        <div className="d-flex gap-2 align-self-end align-self-md-center">
+        <div className="veripass-d-flex veripass-gap-2 veripass-align-self-end veripass-align-self-md-center">
           <Button
             variant="contained"
             disableElevation
@@ -1094,7 +1075,7 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
         </div>
       </section>
 
-      {!filteredHierarchy.length && <div className="p-3 text-center text-muted">No matches found.</div>}
+      {!filteredHierarchy.length && <div className="veripass-p-3 veripass-text-center text-muted">No matches found.</div>}
 
       {filteredHierarchy.map((org) => (
         <OrganizationNode key={org.id || org.organization_id} org={org} handleToggle={handleToggle} />
@@ -1105,7 +1086,7 @@ const UserOrganizationRoleManager = ({ entityId, apiKey = '', environment = 'pro
         id="popup-modal"
         isOpen={Boolean(activeModal)}
         setIsOpen={(isOpen) => setActiveModal(isOpen ? Boolean(activeModal) : null)}
-        className="col-lg-6 col-md-10 col-12"
+        className="veripass-col-lg-6 veripass-col-md-10 veripass-col-12"
       >
         {activeModal === 'create' && (
           <UserOrganizationQuickCreateComponent
