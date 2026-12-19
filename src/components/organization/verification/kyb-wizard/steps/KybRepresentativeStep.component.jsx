@@ -1,8 +1,11 @@
 import React from 'react';
-import { TextField } from '@mui/material';
-import { KybField } from '../shared/KybField.component';
+import { Box } from '@mui/material';
+
+import { SecurityHint } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { PeopleField } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+
+import { KybBlock, KybGrid } from '../shared/KybElements.component';
 import { KybSelect } from '../shared/KybSelect.component';
-import { FieldStack, FieldRow, SectionLabel } from '../kyb-wizard.styles';
 import {
   filled,
   isDocumentNumberValid,
@@ -12,39 +15,39 @@ import {
   volumeOptionsFor,
 } from '../kyb-wizard.helpers';
 
-/** The ID type + number pair shared by the representative and each owner. */
-export const KybPersonDocument = ({ value, onChange, countryCode, t, size, errors, onBlur, idPrefix }) => {
+/** The type of document and its number: the pair the representative and each owner share. */
+export const KybPersonDocument = ({ value, onChange, countryCode, t, look, errors, onBlur, idPrefix }) => {
   const typeOptions = documentTypesFor(countryCode).map((option) => ({ code: option.code, label: t(option.copyKey) }));
 
   return (
-    <FieldRow>
+    <>
       <KybSelect
         id={`${idPrefix}-document-type`}
         label={t('documentTypeLabel')}
-        placeholder={t('documentTypePlaceholder')}
         options={typeOptions}
         value={value.document_type}
         onChange={(code) => onChange({ document_type: code })}
         onBlur={() => onBlur('document_type')}
-        error={errors.document_type}
-        helperText={errors.document_type ? t('documentTypeError') : ''}
-        size={size}
+        error={errors.document_type ? t('documentTypeError') : ''}
+        look={look}
       />
-      <TextField
-        size={size}
+      <PeopleField
+        id={`${idPrefix}-document-number`}
         label={t('documentNumberLabel')}
+        placeholder={t('documentNumberPlaceholder')}
         value={value.document_number}
+        error={errors.document_number ? t('documentNumberError') : ''}
+        colors={look.colors}
         onChange={(event) => onChange({ document_number: event.target.value.replace(/[\s.]/g, '') })}
         onBlur={() => onBlur('document_number')}
-        error={errors.document_number}
-        helperText={errors.document_number ? t('documentNumberError') : ''}
         autoComplete="off"
       />
-    </FieldRow>
+    </>
   );
 };
 
-export const KybRepresentativeStep = ({ draft, update, pack, locale, t, showErrors, touched, touch, size }) => {
+export const KybRepresentativeStep = ({ draft, update, pack, locale, t, showErrors, touched, touch, look }) => {
+  const { colors } = look;
   const representative = draft.representative;
   const shows = (key) => showErrors || touched.has(`representative.${key}`);
   const touchField = (key) => touch(`representative.${key}`);
@@ -64,86 +67,97 @@ export const KybRepresentativeStep = ({ draft, update, pack, locale, t, showErro
   };
 
   return (
-    <FieldStack>
-      <KybField why={t('representativeWhy')}>
-        <FieldRow>
-          <TextField
-            size={size}
-            label={t('firstNameLabel')}
-            value={representative.first_name}
-            onChange={(event) => set({ first_name: event.target.value })}
-            onBlur={() => touchField('first_name')}
-            error={errors.first_name}
-            helperText={errors.first_name ? t('nameError') : ''}
-            autoComplete="given-name"
-          />
-          <TextField
-            size={size}
-            label={t('lastNameLabel')}
-            value={representative.last_name}
-            onChange={(event) => set({ last_name: event.target.value })}
-            onBlur={() => touchField('last_name')}
-            error={errors.last_name}
-            helperText={errors.last_name ? t('nameError') : ''}
-            autoComplete="family-name"
-          />
-        </FieldRow>
-      </KybField>
+    <>
+      <KybGrid>
+        <PeopleField
+          id="kyb-representative-first-name"
+          label={t('firstNameLabel')}
+          value={representative.first_name}
+          error={errors.first_name ? t('nameError') : ''}
+          colors={colors}
+          onChange={(event) => set({ first_name: event.target.value })}
+          onBlur={() => touchField('first_name')}
+          autoComplete="given-name"
+        />
+        <PeopleField
+          id="kyb-representative-last-name"
+          label={t('lastNameLabel')}
+          value={representative.last_name}
+          error={errors.last_name ? t('nameError') : ''}
+          colors={colors}
+          onChange={(event) => set({ last_name: event.target.value })}
+          onBlur={() => touchField('last_name')}
+          autoComplete="family-name"
+        />
+      </KybGrid>
 
-      <KybPersonDocument
-        idPrefix="kyb-representative"
-        value={representative}
-        onChange={set}
-        countryCode={draft.location.country_code}
-        t={t}
-        size={size}
-        errors={errors}
-        onBlur={touchField}
-      />
+      <KybGrid>
+        <KybPersonDocument
+          idPrefix="kyb-representative"
+          value={representative}
+          onChange={set}
+          countryCode={draft.location.country_code}
+          t={t}
+          look={look}
+          errors={errors}
+          onBlur={touchField}
+        />
+      </KybGrid>
 
-      <KybSelect
-        id="kyb-representative-role"
-        label={t('roleLabel')}
-        placeholder={t('rolePlaceholder')}
-        options={roleOptions}
-        value={representative.role}
-        onChange={(role) => set({ role })}
-        onBlur={() => touchField('role')}
-        error={errors.role}
-        helperText={errors.role ? t('roleError') : ''}
-        freeSolo
-        size={size}
-      />
+      <KybGrid>
+        <KybSelect
+          id="kyb-representative-role"
+          label={t('roleLabel')}
+          options={roleOptions}
+          value={representative.role}
+          onChange={(role) => set({ role })}
+          onBlur={() => touchField('role')}
+          error={errors.role ? t('roleError') : ''}
+          freeSolo
+          look={look}
+        />
+      </KybGrid>
 
-      <SectionLabel>{t('declarationsTitle')}</SectionLabel>
-      <KybField why={t('declarationsWhy')}>
-        <FieldStack style={{ gap: 16 }}>
+      <KybBlock as="section" colors={colors} sx={{ padding: '14px' }} aria-labelledby="kyb-declarations-title">
+        <Box
+          component="h2"
+          id="kyb-declarations-title"
+          sx={{
+            margin: 0,
+            fontSize: 12,
+            lineHeight: '16px',
+            fontWeight: 600,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: colors.soft,
+          }}
+        >
+          {t('declarationsTitle')}
+        </Box>
+        <KybGrid>
           <KybSelect
             id="kyb-funds-origin"
             label={t('fundsOriginLabel')}
-            placeholder={t('fundsOriginPlaceholder')}
             options={fundsOptions}
             value={representative.funds_origin}
             onChange={(code) => set({ funds_origin: code })}
             onBlur={() => touchField('funds_origin')}
-            error={errors.funds_origin}
-            helperText={errors.funds_origin ? t('fundsOriginError') : ''}
-            size={size}
+            error={errors.funds_origin ? t('fundsOriginError') : ''}
+            look={look}
           />
           <KybSelect
             id="kyb-monthly-volume"
             label={t('monthlyVolumeLabel')}
-            placeholder={t('monthlyVolumePlaceholder')}
             options={volumeOptions}
             value={representative.monthly_volume}
             onChange={(code) => set({ monthly_volume: code })}
             onBlur={() => touchField('monthly_volume')}
-            error={errors.monthly_volume}
-            helperText={errors.monthly_volume ? t('monthlyVolumeError') : ''}
-            size={size}
+            error={errors.monthly_volume ? t('monthlyVolumeError') : ''}
+            look={look}
           />
-        </FieldStack>
-      </KybField>
-    </FieldStack>
+        </KybGrid>
+        <SecurityHint colors={colors}>{t('declarationsWhy')}</SecurityHint>
+      </KybBlock>
+    </>
   );
 };

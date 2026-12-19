@@ -1,22 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
+import React from 'react';
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
-  }
-}
+import { VeripassVoiceEnrolment } from '@components/identity/person-verification/voice/VeripassVoiceEnrolment.component';
 
-export const VeripassQuickUserBiometricsVoice = ({ entity, onEvent, setIsOpen, isPopupContext = false }) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, [entity]);
-
-  return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="card-body p-0"></section>
-    </VeripassLayout>
-  );
-};
+/** Kept for the hosts that already mount it. It is `VeripassVoiceEnrolment`, drawn in the page. */
+export const VeripassQuickUserBiometricsVoice = ({
+  ui = null,
+  locale = 'en',
+  onEvent = null,
+  services = null,
+  media = null,
+  apiKey = '',
+  environment = undefined,
+}) => (
+  <VeripassVoiceEnrolment
+    ui={ui}
+    locale={locale}
+    onEvent={onEvent}
+    services={services}
+    media={media}
+    apiKey={apiKey}
+    environment={environment}
+  />
+);

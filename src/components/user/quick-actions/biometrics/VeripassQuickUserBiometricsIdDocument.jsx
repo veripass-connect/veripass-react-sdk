@@ -196,17 +196,17 @@ export const VeripassQuickUserBiometricsIdDocument = ({
   return (
     <>
       <VeripassLayout isPopupContext={isPopupContext}>
-        <section className="mb-0">
+        <section className="veripass-mb-0">
           {!identificationType && (
             <section className="passport-input">
-              <h4 className="text-center mb-1" style={{ fontWeight: 700, color: '#1f2937' }}>
+              <h4 className="veripass-text-center veripass-mb-1" style={{ fontWeight: 700, color: '#1f2937' }}>
                 Choose your document type
               </h4>
-              <p className="text-center text-muted mb-3" style={{ fontSize: '0.9375rem' }}>
+              <p className="veripass-text-center veripass-text-muted veripass-mb-3" style={{ fontSize: '0.9375rem' }}>
                 Select which official document you'll upload to verify your identity.
               </p>
-              <article className="col-12 col-md-8 col-lg-6 mx-auto">
-                <section className="d-flex flex-column gap-2">
+              <article className="veripass-col-12 veripass-col-md-8 veripass-col-lg-6 veripass-mx-auto">
+                <section className="veripass-d-flex veripass-flex-column veripass-gap-2">
                   <Button
                     size="large"
                     variant="contained"
@@ -230,9 +230,9 @@ export const VeripassQuickUserBiometricsIdDocument = ({
             </section>
           )}
           {identificationType === 'national-id' && (
-            <section className="national-id-input d-flex flex-column">
-              <header className="d-flex justify-content-center align-items-center mb-2">
-                <h4 className="mb-0 me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
+            <section className="national-id-input veripass-d-flex veripass-flex-column">
+              <header className="veripass-d-flex veripass-justify-content-center veripass-align-items-center veripass-mb-2">
+                <h4 className="veripass-mb-0 veripass-me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
                   National identification
                 </h4>
                 <Button
@@ -252,12 +252,12 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                 </Button>
               </header>
 
-              <article className="col-12 col-md-10 col-lg-8 mx-auto">
-                <label htmlFor="image" className="form-label">
+              <article className="veripass-col-12 veripass-col-md-10 veripass-col-lg-8 veripass-mx-auto">
+                <label htmlFor="image" className="veripass-form-label">
                   Front side
                 </label>
 
-                <section className="my-1">
+                <section className="veripass-my-1">
                   <Uploader
                     upload={handleUploadFile}
                     file={nationalIdFrontside}
@@ -302,12 +302,12 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                   />
                 </section>
               </article>
-              <article className="col-12 col-md-10 col-lg-8 mx-auto mt-2">
-                <label htmlFor="image" className="form-label">
+              <article className="veripass-col-12 veripass-col-md-10 veripass-col-lg-8 veripass-mx-auto veripass-mt-2">
+                <label htmlFor="image" className="veripass-form-label">
                   Back side
                 </label>
 
-                <section className="my-1">
+                <section className="veripass-my-1">
                   <Uploader
                     upload={handleUploadFile}
                     file={nationalIdBackside}
@@ -355,9 +355,9 @@ export const VeripassQuickUserBiometricsIdDocument = ({
             </section>
           )}
           {identificationType === 'passport' && (
-            <section className="passport-input d-flex flex-column">
-              <header className="d-flex justify-content-center align-items-center mb-2">
-                <h4 className="mb-0 me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
+            <section className="passport-input veripass-d-flex veripass-flex-column">
+              <header className="veripass-d-flex veripass-justify-content-center veripass-align-items-center veripass-mb-2">
+                <h4 className="veripass-mb-0 veripass-me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
                   Passport
                 </h4>
                 <Button
@@ -376,12 +376,12 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                   Change
                 </Button>
               </header>
-              <article className="col-12 col-md-10 col-lg-8 mx-auto">
-                <label htmlFor="image" className="form-label">
+              <article className="veripass-col-12 veripass-col-md-10 veripass-col-lg-8 veripass-mx-auto">
+                <label htmlFor="image" className="veripass-form-label">
                   Front side
                 </label>
 
-                <section className="my-1">
+                <section className="veripass-my-1">
                   <Uploader
                     upload={handleUploadFile}
                     file={passportFrontside}
@@ -430,7 +430,7 @@ export const VeripassQuickUserBiometricsIdDocument = ({
           )}
 
           {/* Submit button */}
-          <footer className="d-flex justify-content-end mt-3">
+          <footer className="veripass-d-flex veripass-justify-content-end veripass-mt-3">
             <Button
               type="button"
               variant="contained"

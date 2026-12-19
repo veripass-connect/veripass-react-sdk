@@ -1,4 +1,5 @@
 import BaseApi from '../../base/api.service';
+import { describeFailure } from '../../base/transport-headers';
 
 /**
  * Business verification (KYB) on behalf of the signed-in administrator of an organization.
@@ -82,15 +83,12 @@ export default class IdentityVerificationService extends BaseApi {
 
       return response.data;
     } catch (error) {
-      console.error(error);
-      return (
-        error?.response?.data || {
-          success: false,
-          isTimeout: error?.code === 'ECONNABORTED',
-          message: error?.message || 'Request failed',
-          result: null,
-        }
-      );
+      // A person who may not see the verification is answered 403: an answer, not a fault.
+      if (error?.response?.status !== 403) {
+        console.error(error);
+      }
+
+      return { result: null, ...describeFailure(error) };
     }
   }
 }

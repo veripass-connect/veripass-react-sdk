@@ -59,19 +59,8 @@ const countryOptionsOf = (locale) => {
   return options.sort((left, right) => left.label.localeCompare(right.label, locale));
 };
 
-const Flag = ({ code }) => (
-  <img
-    loading="lazy"
-    width="20"
-    height="14"
-    src={`https://flagcdn.com/w20/${code.toLowerCase()}.png`}
-    alt=""
-    style={{ borderRadius: 2, flexShrink: 0 }}
-  />
-);
-
-/** The country of registration: an autocomplete with flags whose value is the ISO alpha-2 code. */
-export const KybCountrySelect = ({ id, label, value, onChange, locale = 'en', size, error, helperText }) => {
+/** A country: an autocomplete whose value is the ISO alpha-2 code, named in the person's language. */
+export const KybCountrySelect = ({ id, label, value, onChange, locale = 'en', error = '', look }) => {
   const options = useMemo(() => countryOptionsOf(locale), [locale]);
 
   return (
@@ -81,19 +70,9 @@ export const KybCountrySelect = ({ id, label, value, onChange, locale = 'en', si
       options={options}
       value={value}
       onChange={(code) => onChange(String(code || '').toUpperCase())}
-      size={size}
       openOnFocus={false}
       error={error}
-      helperText={helperText}
-      renderOption={(props, option) => {
-        const { key, ...rest } = props;
-        return (
-          <li key={key} {...rest} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Flag code={option.code} />
-            {option.label}
-          </li>
-        );
-      }}
+      look={look}
     />
   );
 };

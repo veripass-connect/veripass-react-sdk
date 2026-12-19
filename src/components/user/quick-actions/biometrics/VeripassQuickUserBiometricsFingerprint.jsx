@@ -1,22 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
+import React from 'react';
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
-  }
-}
+import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { VerificationRoot } from '@components/identity/person-verification/shared/elements/VeripassVerificationElements.component';
+import { useVerificationLook } from '@components/identity/person-verification/shared/useVerificationBase.hook';
 
-export const VeripassQuickUserBiometricsFingerprint = ({ entity, onEvent, setIsOpen, isPopupContext = false }) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, [entity]);
+/**
+ * Kept so that the hosts that import it still build. A browser cannot read a fingerprint and
+ * nothing in Veripass enrols one, so it says so instead of drawing a step that does nothing.
+ */
+export const VeripassQuickUserBiometricsFingerprint = ({ ui = null, locale = 'en' }) => {
+  const { copy, colors } = useVerificationLook({ ui, locale });
 
   return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="card-body p-0"></section>
-    </VeripassLayout>
+    <VerificationRoot colors={colors}>
+      <AccessNotice tone="info">{copy.legacy.fingerprint}</AccessNotice>
+    </VerificationRoot>
   );
 };

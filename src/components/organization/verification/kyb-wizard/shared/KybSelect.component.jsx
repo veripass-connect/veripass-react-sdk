@@ -1,5 +1,7 @@
 import React from 'react';
-import { Autocomplete, TextField } from '@mui/material';
+
+import { PeopleAutocomplete } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+
 import { normalizeSearchText } from '../isic-catalog';
 
 const matches = (option, inputValue) => {
@@ -10,43 +12,41 @@ const matches = (option, inputValue) => {
 };
 
 /**
- * An autocomplete over `{ code, label }` options whose value is the code (house rule: every list is an autocomplete).
- * `freeSolo` keeps typed text as the value (e.g. a role not in the suggestions).
+ * A field that picks from `{ code, label }` options and whose value is the code (every list is an autocomplete).
+ * `freeSolo` keeps typed text as the value (a role that is not among the suggestions).
  */
 export const KybSelect = ({
   id,
   label,
-  placeholder,
+  placeholder = '',
   options,
   value,
   onChange,
-  onBlur,
-  error,
-  helperText,
+  onBlur = undefined,
+  error = '',
+  hint = '',
   freeSolo = false,
-  noOptionsText,
-  size = 'medium',
-  disabled = false,
-  renderOption,
-  groupBy,
-  filterOptions,
-  autoFocus = false,
-  inputProps = {},
+  noOptionsText = '',
+  renderOption = undefined,
+  filterOptions = null,
   openOnFocus = true,
+  look,
 }) => {
   const selected = options.find((option) => option.code === value) || (freeSolo && value ? value : null);
 
   return (
-    <Autocomplete
+    <PeopleAutocomplete
       id={id}
+      label={label}
+      placeholder={placeholder}
+      hint={hint}
+      error={error}
+      colors={look.colors}
+      copy={look.copy}
       options={options}
       value={selected}
-      autoHighlight
       openOnFocus={openOnFocus}
       freeSolo={freeSolo}
-      disabled={disabled}
-      groupBy={groupBy}
-      noOptionsText={noOptionsText}
       getOptionLabel={(option) => (typeof option === 'string' ? option : option?.label || '')}
       isOptionEqualToValue={(option, candidate) => option.code === (candidate?.code ?? candidate)}
       filterOptions={filterOptions || ((list, state) => list.filter((option) => matches(option, state.inputValue)))}
@@ -54,18 +54,7 @@ export const KybSelect = ({
       onInputChange={freeSolo ? (event, next, reason) => reason === 'input' && onChange(next) : undefined}
       onBlur={onBlur}
       renderOption={renderOption}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={label}
-          placeholder={placeholder}
-          error={Boolean(error)}
-          helperText={helperText}
-          size={size}
-          autoFocus={autoFocus}
-          inputProps={{ ...params.inputProps, ...inputProps, autoComplete: 'off' }}
-        />
-      )}
+      {...(noOptionsText ? { noOptionsText } : {})}
     />
   );
 };

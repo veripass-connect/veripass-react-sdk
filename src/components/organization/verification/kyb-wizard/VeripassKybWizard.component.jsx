@@ -1,10 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, CircularProgress, Dialog, DialogContent, IconButton, useMediaQuery } from '@mui/material';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { CloseOutlined, CheckOutlined, CloudOffOutlined, StorefrontOutlined, ChevronRightOutlined } from '@mui/icons-material';
-import { THEME_COLORS } from '@constants/theme';
+import { Box, CircularProgress } from '@mui/material';
+import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import GppGoodOutlinedIcon from '@mui/icons-material/GppGoodOutlined';
+
 import IdentityVerificationService from '@services/identity/identity-verification/identity-verification.service';
-import { VeripassActionButton } from '@components/shared/buttons/VeripassActionButton.component';
+import { accessThemeOf } from '@components/auth/access/shared/access-theme';
+import { AccessMark, AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { organizationSecurityCopyOf } from '@components/security/organization/shared/organization-security.copy';
+import { GuidedDialog, GUIDED_PHONE, GUIDED_STEP_STATES } from '@components/shared/guided/VeripassGuidedDialog.component';
+import {
+  PeopleButton,
+  PeopleEmpty,
+  PeopleFacts,
+  PeopleLink,
+  visuallyHidden,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+
 import { mergeKybCopy, createKybTranslator } from './kyb-wizard.copy';
 import {
   NAMESPACE,
@@ -15,55 +27,28 @@ import {
   STEP_COPY_KEYS,
   STEP_STATUS,
   LEVELS,
+  localize,
   nameOf,
   packOf,
+  blockingOf,
+  dateTextOf,
   draftFromCase,
   emptyDraft,
+  ownersTotal,
   payloadOfStep,
   previewLevel,
   statusOfStep,
   stepOfCheck,
   dispatchVerificationEvent,
 } from './kyb-wizard.helpers';
-import {
-  brandOf,
-  FONT_FAMILY,
-  WizardShell,
-  RailEyebrow,
-  RailTitle,
-  RailSubtitle,
-  RailArt,
-  PanelBody,
-  StepEyebrow,
-  Rail,
-  MobileProgress,
-  MobileProgressTrack,
-  MobileProgressSegment,
-  Panel,
-  StepHeader,
-  StepTitle,
-  StepSubtitle,
-  Notice,
-  Footer,
-  FooterSpacer,
-  SaveState,
-  CenterState,
-} from './kyb-wizard.styles';
-import { KybStepArt } from './shared/KybStepArt.component';
-import { KybRailArt } from './shared/KybRailArt.component';
-import { KybVeripassMark } from './shared/KybVeripassMark.component';
-import { KybVerifiedCelebration } from './shared/KybVerifiedCelebration.component';
-import { KybStepList } from './shared/KybStepList.component';
-import { KybCompanyStep } from './steps/KybCompanyStep.component';
+import { KybBlock } from './shared/KybElements.component';
+import { KybCompanyStep, countryNameOf } from './steps/KybCompanyStep.component';
 import { KybLocationStep } from './steps/KybLocationStep.component';
 import { KybActivityStep } from './steps/KybActivityStep.component';
 import { KybRepresentativeStep } from './steps/KybRepresentativeStep.component';
 import { KybOwnersStep } from './steps/KybOwnersStep.component';
 import { KybDocumentsStep } from './steps/KybDocumentsStep.component';
-import { KybReviewStep, KybMissingList, LevelCard, levelVisual, LEVEL_COPY } from './steps/KybReviewStep.component';
-
-import '@styles/fonts.css';
-import '@styles/styles.css';
+import { KybReviewStep } from './steps/KybReviewStep.component';
 
 const STEP_COMPONENTS = {
   company: KybCompanyStep,
@@ -78,31 +63,61 @@ const STEP_COMPONENTS = {
 // The country (location) is written before the company so Veripass types the tax id with the right pack.
 const SAVE_ORDER = ['location', 'company', 'activity', 'representative', 'owners', 'documents'];
 
-const SMALL = { defaultProps: { size: 'small' } };
+/** The steps a person may leave for later: without them the business is registered, not verified. */
+const LATER_STEPS = ['owners', 'documents'];
 
-/** Every input of the wizard is compact, including the ones of Link Loom's selectors (they take no size prop). */
-const compactInputsTheme = (outerTheme) =>
-  createTheme(outerTheme && outerTheme.palette ? outerTheme : {}, {
-    components: {
-      MuiTextField: SMALL,
-      MuiAutocomplete: SMALL,
-      MuiFormControl: SMALL,
-      MuiButton: {
-        defaultProps: { size: 'small', disableElevation: true },
-        styleOverrides: { root: { textTransform: 'none', fontWeight: 500, fontSize: '0.8rem', borderRadius: 8 } },
-      },
-    },
-  });
+const BANNER_STATES = {
+  [STEP_STATUS.done]: { state: GUIDED_STEP_STATES.done, text: 'stepStatusDone' },
+  [STEP_STATUS.skipped]: { state: GUIDED_STEP_STATES.later, text: 'stepStatusSkipped' },
+  [STEP_STATUS.pending]: { state: GUIDED_STEP_STATES.todo, text: 'stepStatusPending' },
+};
+
+const RESULT_LOOKS = {
+  [LEVELS.verified]: { tone: 'done', glyph: GppGoodOutlinedIcon, title: 'resultVerifiedTitle', body: 'resultVerifiedBody' },
+  [LEVELS.basic]: { tone: 'info', glyph: null, title: 'resultBasicTitle', body: 'resultBasicBody' },
+  [LEVELS.unverified]: { tone: 'error', glyph: null, title: 'resultUnverifiedTitle', body: 'resultUnverifiedBody' },
+};
 
 const isEnvelopeOk = (envelope) =>
   Boolean(envelope) && envelope.success !== false && envelope.result !== undefined && envelope.result !== null;
 
 const isTouchDevice = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
 
+const Center = ({ children, ...props }) => (
+  <Box
+    className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-justify-content-center"
+    sx={{ flex: 1, gap: '10px', padding: '24px 0', textAlign: 'center' }}
+    {...props}
+  >
+    {children}
+  </Box>
+);
+
+const LoadingFields = ({ label, colors }) => {
+  const bar = (width, height = 46) => (
+    <Box aria-hidden="true" sx={{ width, height, borderRadius: '8px', backgroundColor: colors.subtle }} />
+  );
+
+  return (
+    <Box aria-busy="true" className="veripass-d-flex veripass-flex-column" sx={{ gap: '18px' }}>
+      <Box component="span" role="status" sx={visuallyHidden}>
+        {label}
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', [GUIDED_PHONE]: { gridTemplateColumns: '1fr' } }}>
+        {bar('100%')}
+        {bar('100%')}
+      </Box>
+      {bar('100%')}
+      {bar('62%', 18)}
+    </Box>
+  );
+};
+
 /**
- * Business verification (KYB) wizard. The business enters its data step by step (any step can be skipped), every
- * change is saved automatically, and on submit Veripass decides the level: `unverified`, `basic` (registered, not
- * verified) or `verified`. Works as a page (`mode="page"`) or a dialog (`mode="dialog"`).
+ * Business verification (KYB) wizard. The business enters its data step by step, every change is saved by itself, and
+ * on submit Veripass decides the level: `unverified`, `basic` (registered, not verified) or `verified`. The owners and
+ * the documents can be left for later. Works as a page (`mode="page"`) or a dialog (`mode="dialog"`), in English and
+ * Spanish (`locale`); `ui.copy` replaces any text.
  */
 export const VeripassKybWizard = ({
   organizationId,
@@ -122,12 +137,11 @@ export const VeripassKybWizard = ({
   ui = {},
 }) => {
   // Models
-  const copy = useMemo(() => mergeKybCopy(ui.copy), [ui.copy]);
+  const copy = useMemo(() => mergeKybCopy(ui.copy, locale), [ui.copy, locale]);
   const t = useMemo(() => createKybTranslator(copy), [copy]);
-  const brand = brandOf(ui.theme);
-  const size = 'small';
+  const colors = useMemo(() => accessThemeOf(ui.theme), [ui.theme]);
+  const look = useMemo(() => ({ colors, copy: organizationSecurityCopyOf({ locale }) }), [colors, locale]);
   const isDialog = mode === 'dialog';
-  const isPhone = useMediaQuery('(max-width: 600px)');
   const verificationService = useMemo(
     () =>
       services.verification ||
@@ -154,7 +168,7 @@ export const VeripassKybWizard = ({
   const dirtyStepsRef = useRef(new Set());
   const saveChainRef = useRef(Promise.resolve());
   const autosaveTimerRef = useRef(null);
-  const panelRef = useRef(null);
+  const bodyRef = useRef(null);
   const titleRef = useRef(null);
   const onEventRef = useRef(onEvent);
 
@@ -177,8 +191,10 @@ export const VeripassKybWizard = ({
     () => Object.fromEntries(ALL_STEPS.map((step) => [step, statusOfStep({ step, missing: preview.missing, skippedSteps })])),
     [preview, skippedSteps],
   );
-  const hasAllDocuments = !preview.missing.documents.length && Boolean(pack);
   const stepIndex = ALL_STEPS.indexOf(currentStep);
+  const isReady = loadState === 'ready';
+  const canClose = Boolean(onClose) || isDialog;
+  const isOwnersOver = currentStep === 'owners' && ownersTotal(draft.owners) > 100.0001;
 
   // ----------------------------------------------------------------------------------------------------------------
   // Load and resume
@@ -279,7 +295,7 @@ export const VeripassKybWizard = ({
   }, [saveStepNow]);
 
   useEffect(() => {
-    if (loadState !== 'ready' || !dirtyStepsRef.current.size) {
+    if (!isReady || !dirtyStepsRef.current.size) {
       return undefined;
     }
 
@@ -287,7 +303,7 @@ export const VeripassKybWizard = ({
     autosaveTimerRef.current = setTimeout(flushSaves, autosaveDelay);
 
     return () => clearTimeout(autosaveTimerRef.current);
-  }, [draft, loadState, autosaveDelay, flushSaves]);
+  }, [draft, isReady, autosaveDelay, flushSaves]);
 
   const update = useCallback((step, patch) => {
     const previous = draftRef.current;
@@ -300,13 +316,13 @@ export const VeripassKybWizard = ({
       dirtyStepsRef.current.add('company');
     }
 
-    setSkippedSteps((previous) => {
-      if (!previous.has(step)) {
-        return previous;
+    setSkippedSteps((skipped) => {
+      if (!skipped.has(step)) {
+        return skipped;
       }
-      const next = new Set(previous);
-      next.delete(step);
-      return next;
+      const kept = new Set(skipped);
+      kept.delete(step);
+      return kept;
     });
   }, []);
 
@@ -380,9 +396,13 @@ export const VeripassKybWizard = ({
       return;
     }
 
-    if (preview.missing[currentStep]?.length) {
+    if (isOwnersOver) {
+      return;
+    }
+
+    if (blockingOf({ step: currentStep, missing: preview.missing, pack }).length) {
       setErrorSteps((previous) => new Set(previous).add(currentStep));
-      requestAnimationFrame(() => panelRef.current?.querySelector('[aria-invalid="true"], [role="alert"]')?.focus?.());
+      requestAnimationFrame(() => bodyRef.current?.querySelector('[aria-invalid="true"]')?.focus?.());
       return;
     }
 
@@ -424,7 +444,7 @@ export const VeripassKybWizard = ({
     const target = event.target;
     const isComboboxOpen = target?.getAttribute?.('aria-expanded') === 'true';
 
-    if (event.key === 'Escape' && !isDialog && onClose && !isComboboxOpen) {
+    if (event.key === 'Escape' && !isDialog && onClose && !isComboboxOpen && !isSubmitting) {
       event.preventDefault();
       handleClose();
       return;
@@ -440,30 +460,28 @@ export const VeripassKybWizard = ({
     }
 
     event.preventDefault();
-    if (!result && !isSubmitting) {
+    if (isReady && !result && !isSubmitting) {
       handleContinue();
     }
   };
 
-  // Focus the first field of each step (not on touch screens, to keep the keyboard closed).
+  // Every step starts at its top, with the focus on its first field (not on touch screens, to keep the keyboard closed).
   useEffect(() => {
-    if (loadState !== 'ready') {
-      return;
+    if (!isReady) {
+      return undefined;
     }
 
-    // Every step starts at its top: the body keeps no scroll from the previous one.
-    const body = panelRef.current?.firstElementChild;
-    if (body) {
-      body.scrollTop = 0;
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
     }
 
     if (isTouchDevice()) {
-      return;
+      return undefined;
     }
 
     const frame = requestAnimationFrame(() => {
-      const field = panelRef.current?.querySelector('input:not([type="hidden"]):not([type="file"]):not([disabled]), textarea');
-      if (field && currentStep !== 'review') {
+      const field = bodyRef.current?.querySelector('input:not([type="hidden"]):not([type="file"]):not([disabled]), textarea');
+      if (field && currentStep !== 'review' && !result && !isSubmitting) {
         field.focus({ preventScroll: true });
         return;
       }
@@ -471,7 +489,7 @@ export const VeripassKybWizard = ({
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [currentStep, loadState, result]);
+  }, [currentStep, isReady, result, isSubmitting]);
 
   useEffect(() => () => clearTimeout(autosaveTimerRef.current), []);
 
@@ -479,359 +497,293 @@ export const VeripassKybWizard = ({
   // Render
   // ----------------------------------------------------------------------------------------------------------------
 
-  const stepProps = {
-    draft,
-    update,
-    pack,
-    packs,
-    locale,
-    t,
-    size,
-    brand,
-    touched,
-    touch,
-    showErrors: errorSteps.has(currentStep),
-    statuses,
-    preview,
-    onGoTo: goTo,
-    onUpload: handleUpload,
+  const stepName = (step) => t(STEP_COPY_KEYS[step]);
+  const hasResult = Boolean(result);
+
+  const banner = {
+    title: ui.title || t('title'),
+    lead: t('subtitle'),
+    label: t('stepListLabel'),
+    current: hasResult ? '' : isReady ? currentStep : '',
+    onStep: isReady && !isSubmitting ? goTo : null,
+    steps: ALL_STEPS.map((step) => {
+      if (step === 'review') {
+        return hasResult
+          ? { key: step, name: stepName(step), state: GUIDED_STEP_STATES.done, stateText: t('stepStatusDone') }
+          : { key: step, name: stepName(step), state: GUIDED_STEP_STATES.todo, stateText: '' };
+      }
+
+      const shown = BANNER_STATES[isReady ? statuses[step] : STEP_STATUS.pending];
+
+      return { key: step, name: stepName(step), state: shown.state, stateText: t(shown.text) };
+    }),
   };
 
-  const renderSaveState = () => {
-    if (saveState === 'saving') {
-      return (
-        <SaveState>
-          <CircularProgress size={10} sx={{ color: THEME_COLORS.textMuted }} />
-          {t('savingLabel')}
-        </SaveState>
-      );
-    }
-
-    if (saveState === 'saved') {
-      return (
-        <SaveState>
-          <CheckOutlined sx={{ fontSize: 14 }} />
-          {t('savedLabel')}
-        </SaveState>
-      );
-    }
-
-    if (saveState === 'error') {
-      return (
-        <SaveState $error>
-          <CloudOffOutlined sx={{ fontSize: 14 }} />
-          {t('saveErrorLabel')}
-        </SaveState>
-      );
-    }
-
-    return null;
+  const shell = {
+    mode,
+    isOpen: open,
+    label: ui.title || t('title'),
+    banner,
+    hasBanner: !ui.compact,
+    titleRef,
+    bodyRef,
+    closeLabel: t('closeLabel'),
+    colors,
+    isFramed: ui.showShell !== false,
+    onKeyDown: handleKeyDown,
+    onClose: canClose ? handleClose : null,
   };
 
-  const unverifiedNotice = !hasAllDocuments && (
-    <Notice role="note" style={{ marginBottom: 16 }}>
-      <StorefrontOutlined sx={{ fontSize: 18, mt: '1px' }} />
-      <span>{t('unverifiedNotice')}</span>
-    </Notice>
-  );
-
-  const renderMobileProgress = () => (
-    <MobileProgress>
-      <span style={{ fontSize: '0.74rem', color: THEME_COLORS.textSecondary, fontWeight: 500 }}>
-        {t('stepCounter', { current: stepIndex + 1, total: ALL_STEPS.length })} · {t(STEP_COPY_KEYS[currentStep])}
-      </span>
-      <MobileProgressTrack aria-hidden="true">
-        {ALL_STEPS.map((step) => (
-          <MobileProgressSegment
-            key={step}
-            $color={
-              step === currentStep
-                ? brand
-                : statuses[step] === STEP_STATUS.done
-                  ? `${brand}66`
-                  : statuses[step] === STEP_STATUS.skipped
-                    ? THEME_COLORS.borderMuted
-                    : THEME_COLORS.surfaceTrack
-            }
-          />
-        ))}
-      </MobileProgressTrack>
-    </MobileProgress>
-  );
-
-  // The verified result takes the whole dialog: the celebration needs no step list.
-  const isVerifiedResult = result?.level === LEVELS.verified;
-
-  const renderResult = () => {
-    const visual = levelVisual(result.level);
-    const failing = result.checks.filter((check) => check.ok === false);
-    const titleKey =
-      result.level === LEVELS.verified
-        ? 'resultVerifiedTitle'
-        : result.level === LEVELS.basic
-          ? 'resultBasicTitle'
-          : 'resultUnverifiedTitle';
-    const bodyKey =
-      result.level === LEVELS.verified
-        ? 'resultVerifiedBody'
-        : result.level === LEVELS.basic
-          ? 'resultBasicBody'
-          : 'resultUnverifiedBody';
-    const failingBasic = failing.filter((check) =>
-      ['company', 'location', 'activity', 'representative'].includes(stepOfCheck(check)),
+  const closeButton = (label, kind = 'plain') =>
+    canClose && (
+      <PeopleButton kind={kind} colors={colors} onClick={handleClose}>
+        {label}
+      </PeopleButton>
     );
-    const shownFailing = result.level === LEVELS.unverified && failingBasic.length ? failingBasic : failing;
-    const hasActions = result.level !== LEVELS.verified || Boolean(onClose) || isDialog;
 
+  if (loadState === 'loading') {
     return (
-      <>
-        <PanelBody $dialog={isDialog}>
-          {result.level === LEVELS.verified ? (
-            <KybVerifiedCelebration
-              t={t}
-              draft={draft}
-              pack={pack}
-              locale={locale}
-              titleRef={titleRef}
-              theme={ui.theme}
-              action={ui.verifiedAction}
-              onClose={onClose || isDialog ? handleClose : undefined}
-            />
-          ) : (
-            <>
-              <StepHeader>
-                <StepTitle ref={titleRef} tabIndex={-1}>
-                  {t(titleKey)}
-                </StepTitle>
-                <StepSubtitle>{t(bodyKey)}</StepSubtitle>
-              </StepHeader>
-
-              <LevelCard $bg={visual.bg} $border={visual.border} aria-live="polite">
-                <visual.Icon sx={{ color: visual.color, fontSize: 26 }} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, color: visual.color }}>{t(LEVEL_COPY[result.level].title)}</div>
-                  <div style={{ fontSize: '0.85rem', marginTop: 4, color: THEME_COLORS.textBody }}>
-                    {t(LEVEL_COPY[result.level].description)}
-                  </div>
-                  {shownFailing.length > 0 && (
-                    <>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 600, marginTop: 12 }}>{t('resultChecksTitle')}</div>
-                      <KybMissingList
-                        items={shownFailing.map((check) => ({ code: check.code, step: stepOfCheck(check) }))}
-                        t={t}
-                        onGoTo={goTo}
-                      />
-                    </>
-                  )}
-                </div>
-              </LevelCard>
-            </>
-          )}
-        </PanelBody>
-
-        {hasActions && !isVerifiedResult && (
-          <Footer>
-            <FooterSpacer />
-            {result.level === LEVELS.basic && (
-              <Button
-                onClick={() => goTo('documents')}
-                endIcon={<ChevronRightOutlined />}
-                sx={{ textTransform: 'none', fontWeight: 500, color: brand }}
-              >
-                {t('resultRaiseLabel')}
-              </Button>
-            )}
-            {result.level === LEVELS.unverified && shownFailing[0] && (
-              <Button
-                onClick={() => goTo(stepOfCheck(shownFailing[0]))}
-                sx={{ textTransform: 'none', fontWeight: 500, color: brand }}
-              >
-                {t('resultFixLabel')}
-              </Button>
-            )}
-            {(onClose || isDialog) && (
-              <VeripassActionButton
-                customTheme={ui.theme}
-                variant="contained"
-                disableElevation
-                onClick={handleClose}
-                size="small"
-                sx={{ px: 2.5, fontSize: '0.8rem', fontWeight: 500, textTransform: 'none', borderRadius: '8px' }}
-              >
-                {t('resultDoneLabel')}
-              </VeripassActionButton>
-            )}
-          </Footer>
-        )}
-      </>
-    );
-  };
-
-  const renderStep = () => {
-    const StepComponent = STEP_COMPONENTS[currentStep];
-    const subtitle =
-      currentStep === 'owners'
-        ? t('ownersSubtitle', { threshold: pack?.ubo_threshold_percent ?? 25 })
-        : t(`${currentStep}Subtitle`);
-
-    return (
-      <>
-        <PanelBody $dialog={isDialog}>
-          {renderMobileProgress()}
-          <StepHeader>
-            <StepEyebrow>{t('stepCounter', { current: stepIndex + 1, total: ALL_STEPS.length })}</StepEyebrow>
-            <StepTitle ref={titleRef} tabIndex={-1}>
-              {t(`${currentStep}Title`)}
-            </StepTitle>
-            <StepSubtitle>{subtitle}</StepSubtitle>
-          </StepHeader>
-
-          {currentStep === 'documents' && unverifiedNotice}
-
-          <StepComponent {...stepProps} />
-
-          {submitError && (
-            <Notice role="alert" style={{ marginTop: 16 }}>
-              <span>{submitError}</span>
-            </Notice>
-          )}
-        </PanelBody>
-
-        <Footer>
-          {stepIndex > 0 && (
-            <Button onClick={goBack} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary, fontWeight: 500 }}>
-              {t('backLabel')}
-            </Button>
-          )}
-          {renderSaveState()}
-          <FooterSpacer />
-          {currentStep !== 'review' && (
-            <Button onClick={handleSkip} sx={{ textTransform: 'none', color: THEME_COLORS.textBodyMuted, fontWeight: 500 }}>
-              {t('skipLabel')}
-            </Button>
-          )}
-          <VeripassActionButton
-            customTheme={ui.theme}
-            variant="contained"
-            disableElevation
-            onClick={handleContinue}
-            disabled={isSubmitting}
-            size="small"
-            sx={{ px: 2, fontSize: '0.8rem', fontWeight: 500, textTransform: 'none', borderRadius: '8px' }}
-          >
-            {isSubmitting && <CircularProgress size={16} sx={{ color: 'inherit', mr: 1 }} />}
-            {currentStep === 'review'
-              ? isSubmitting
-                ? t('submittingLabel')
-                : t('submitLabel')
-              : currentStep === 'documents'
-                ? t('reviewLabel')
-                : t('continueLabel')}
-          </VeripassActionButton>
-        </Footer>
-      </>
-    );
-  };
-
-  const renderBody = () => {
-    if (loadState === 'loading') {
-      return (
-        <CenterState>
-          <KybStepArt step="company" tint={brand} />
-          <CircularProgress size={22} sx={{ color: brand }} />
-          <span style={{ color: THEME_COLORS.textSecondary, fontSize: '0.8rem' }}>{t('loadingLabel')}</span>
-        </CenterState>
-      );
-    }
-
-    if (loadState === 'error') {
-      return (
-        <CenterState role="alert">
-          <KybStepArt step="company" tint={THEME_COLORS.textSecondary} />
-          <strong style={{ fontSize: '0.95rem' }}>{t('loadErrorTitle')}</strong>
-          <span style={{ color: THEME_COLORS.textSecondary, fontSize: '0.8rem', maxWidth: 380 }}>{t('loadErrorBody')}</span>
-          <VeripassActionButton customTheme={ui.theme} variant="contained" disableElevation onClick={load}>
-            {t('retryLabel')}
-          </VeripassActionButton>
-        </CenterState>
-      );
-    }
-
-    return (
-      <WizardShell $dialog={isDialog} $compact={ui.compact || isVerifiedResult} onKeyDown={handleKeyDown}>
-        {!ui.compact && !isVerifiedResult && (
-          <Rail $brand={THEME_COLORS.veripassBrand}>
-            <div>
-              <RailEyebrow>
-                <KybVeripassMark />
-              </RailEyebrow>
-              <RailTitle>{ui.title || t('title')}</RailTitle>
-              <RailSubtitle>{t('subtitle')}</RailSubtitle>
-            </div>
-            <KybStepList steps={ALL_STEPS} currentStep={currentStep} statuses={statuses} onSelect={goTo} t={t} />
-            <RailArt>
-              <KybRailArt brand={THEME_COLORS.veripassBrand} />
-            </RailArt>
-          </Rail>
-        )}
-
-        <Panel ref={panelRef} $dialog={isDialog}>
-          {result ? renderResult() : renderStep()}
-        </Panel>
-      </WizardShell>
-    );
-  };
-
-  if (isDialog) {
-    return (
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        fullWidth
-        maxWidth="md"
-        fullScreen={isPhone}
-        aria-label={ui.title || t('title')}
-        PaperProps={{
-          sx: {
-            borderRadius: isPhone ? 0 : '14px',
-            fontFamily: FONT_FAMILY,
-            overflow: 'hidden',
-            height: isPhone ? '100%' : 'min(600px, calc(100% - 48px))',
-          },
-        }}
-      >
-        <IconButton
-          aria-label={t('closeLabel')}
-          onClick={handleClose}
-          size="small"
-          sx={{ position: 'absolute', top: 12, right: 12, color: THEME_COLORS.textSecondary, zIndex: 1 }}
-        >
-          <CloseOutlined />
-        </IconButton>
-        <DialogContent sx={{ p: 0, display: 'flex', overflow: 'hidden' }}>
-          <ThemeProvider theme={compactInputsTheme}>{renderBody()}</ThemeProvider>
-        </DialogContent>
-      </Dialog>
+      <GuidedDialog {...shell} title={ui.title || t('title')} lead={t('subtitle')}>
+        <LoadingFields label={t('loadingLabel')} colors={colors} />
+      </GuidedDialog>
     );
   }
 
-  return (
-    <section
-      className="veripass-kyb-wizard"
-      style={
-        ui.showShell === false
-          ? undefined
-          : {
-              border: `1px solid ${THEME_COLORS.borderLight}`,
-              borderRadius: 14,
-              background: '#ffffff',
-              overflow: 'hidden',
-              boxShadow: '0 0.75rem 6rem rgba(56, 65, 74, 0.03)',
+  if (loadState === 'error') {
+    return (
+      <GuidedDialog {...shell} title={ui.title || t('title')} lead={t('subtitle')} actions={closeButton(t('closeLabel'))}>
+        <Box role="alert" sx={{ border: `1px solid ${colors.hair}`, borderRadius: '10px' }}>
+          <PeopleEmpty
+            icon={ErrorOutlineOutlinedIcon}
+            title={t('loadErrorTitle')}
+            text={t('loadErrorBody')}
+            colors={colors}
+            action={
+              <PeopleButton kind="main" colors={colors} onClick={load}>
+                {t('retryLabel')}
+              </PeopleButton>
             }
+          />
+        </Box>
+      </GuidedDialog>
+    );
+  }
+
+  if (isSubmitting) {
+    return (
+      <GuidedDialog
+        {...shell}
+        banner={{ ...banner, current: 'review', onStep: null }}
+        over={t('stepCounter', { current: ALL_STEPS.length, total: ALL_STEPS.length })}
+        title={t('reviewTitle')}
+        canClose={false}
+      >
+        <Center role="status">
+          <CircularProgress size={36} thickness={4} sx={{ color: colors.accent, marginBottom: '6px' }} />
+          <Box component="h2" sx={{ margin: 0, fontSize: 17, lineHeight: '22px', fontWeight: 700, color: colors.ink }}>
+            {t('submittingTitle')}
+          </Box>
+          <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            {t('submittingBody')}
+          </Box>
+        </Center>
+      </GuidedDialog>
+    );
+  }
+
+  if (hasResult) {
+    const shown = RESULT_LOOKS[result.level] || RESULT_LOOKS[LEVELS.unverified];
+    const failing = result.checks.filter((check) => check.ok === false);
+    const failingBasic = failing.filter((check) =>
+      ['company', 'location', 'activity', 'representative'].includes(stepOfCheck(check)),
+    );
+    const toFix = result.level === LEVELS.unverified ? (failingBasic.length ? failingBasic : failing) : [];
+    const raiseStep = preview.missing.isInformal
+      ? ''
+      : ['documents', 'owners'].find((step) => preview.missing[step].length) || '';
+    const verifiedAction = result.level === LEVELS.verified ? ui.verifiedAction : null;
+
+    const actions = (
+      <>
+        {result.level === LEVELS.verified && closeButton(t('resultDoneLabel'), verifiedAction ? 'plain' : 'main')}
+        {verifiedAction && (
+          <PeopleButton kind="main" colors={colors} onClick={verifiedAction.onClick}>
+            {verifiedAction.label}
+          </PeopleButton>
+        )}
+        {result.level === LEVELS.basic && closeButton(t('resultDoneLabel'), raiseStep ? 'plain' : 'main')}
+        {result.level === LEVELS.basic && raiseStep && (
+          <PeopleButton kind="main" colors={colors} onClick={() => goTo(raiseStep)}>
+            {t(raiseStep === 'documents' ? 'resultRaiseLabel' : 'resultRaiseOwnersLabel')}
+          </PeopleButton>
+        )}
+        {result.level === LEVELS.unverified && closeButton(t('resultCloseLabel'))}
+        {result.level === LEVELS.unverified && toFix[0] && (
+          <PeopleButton kind="main" colors={colors} onClick={() => goTo(stepOfCheck(toFix[0]))}>
+            {t('resultFixLabel')}
+          </PeopleButton>
+        )}
+      </>
+    );
+
+    return (
+      <GuidedDialog {...shell} title={t('resultTitle')} actions={actions}>
+        <Box aria-live="polite" className="veripass-d-flex veripass-flex-column" sx={{ gap: '12px', paddingTop: '8px' }}>
+          <AccessMark tone={shown.tone} glyph={shown.glyph} />
+          <Box component="h2" sx={{ margin: 0, fontSize: 18, lineHeight: '24px', fontWeight: 700, color: colors.ink }}>
+            {t(shown.title)}
+          </Box>
+          <Box component="p" sx={{ margin: 0, maxWidth: 520, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            {t(shown.body)}
+          </Box>
+        </Box>
+
+        {result.level === LEVELS.verified && (
+          <KybBlock colors={colors} sx={{ padding: '14px' }}>
+            <PeopleFacts
+              colors={colors}
+              emptyText={t('reviewEmptyValue')}
+              facts={[
+                { label: t('verifiedCompanyLabel'), value: draft.company.legal_name },
+                { label: localize(pack?.tax_id?.label, locale) || t('taxIdLabelFallback'), value: draft.company.tax_id },
+                { label: t('verifiedCountryLabel'), value: countryNameOf(draft.location.country_code, locale) },
+                { label: t('verifiedDateLabel'), value: dateTextOf(new Date(), locale) },
+              ]}
+            />
+          </KybBlock>
+        )}
+
+        {toFix.length > 0 && (
+          <KybBlock as="section" colors={colors} sx={{ gap: '8px', padding: '14px' }} aria-labelledby="kyb-to-fix-title">
+            <Box
+              component="h2"
+              id="kyb-to-fix-title"
+              sx={{
+                margin: 0,
+                fontSize: 12,
+                lineHeight: '16px',
+                fontWeight: 600,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                color: colors.soft,
+              }}
+            >
+              {t('resultChecksTitle')}
+            </Box>
+            <Box
+              component="ul"
+              className="veripass-d-flex veripass-flex-column"
+              sx={{ listStyle: 'none', margin: 0, padding: 0, gap: '6px' }}
+            >
+              {toFix.map((check) => (
+                <Box
+                  key={check.code}
+                  component="li"
+                  className="veripass-d-flex veripass-flex-wrap"
+                  sx={{ gap: '4px 16px', fontSize: 14, lineHeight: '20px', color: colors.ink }}
+                >
+                  <Box component="span" sx={{ flex: '1 1 240px', minWidth: 0 }}>
+                    {t('checks')[check.code] || check.message || check.code}
+                  </Box>
+                  <PeopleLink colors={colors} onClick={() => goTo(stepOfCheck(check))}>
+                    {stepName(stepOfCheck(check))}
+                  </PeopleLink>
+                </Box>
+              ))}
+            </Box>
+          </KybBlock>
+        )}
+      </GuidedDialog>
+    );
+  }
+
+  const StepComponent = STEP_COMPONENTS[currentStep];
+  const lead =
+    currentStep === 'owners'
+      ? t('ownersSubtitle', { threshold: pack?.ubo_threshold_percent ?? 25 })
+      : currentStep === 'documents'
+        ? pack
+          ? t('documentsSubtitle', { country: countryNameOf(draft.location.country_code, locale) })
+          : t('documentsSubtitlePlain')
+        : t(`${currentStep}Subtitle`);
+  const continueLabel =
+    currentStep === 'review'
+      ? t(preview.level === LEVELS.verified ? 'submitLabel' : 'submitAsIsLabel')
+      : currentStep === 'documents'
+        ? t('reviewLabel')
+        : t('continueLabel');
+
+  const saved = saveState === 'saved' && (
+    <Box
+      component="span"
+      role="status"
+      className="veripass-d-flex veripass-align-items-center"
+      sx={{ gap: '6px', fontSize: 13, lineHeight: '18px', color: colors.soft }}
+    >
+      <CheckOutlinedIcon aria-hidden="true" sx={{ fontSize: 14 }} />
+      {t('savedLabel')}
+    </Box>
+  );
+  const saving = saveState === 'saving' && (
+    <Box component="span" role="status" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+      {t('savingLabel')}
+    </Box>
+  );
+  const notSaved = saveState === 'error' && (
+    <Box
+      component="span"
+      role="alert"
+      className="veripass-d-flex veripass-align-items-center"
+      sx={{ gap: '6px', fontSize: 13, lineHeight: '18px', color: colors.danger }}
+    >
+      <ErrorOutlineOutlinedIcon aria-hidden="true" sx={{ fontSize: 14, flex: 'none' }} />
+      {t('saveErrorLabel')}
+    </Box>
+  );
+
+  return (
+    <GuidedDialog
+      {...shell}
+      over={t('stepCounter', { current: stepIndex + 1, total: ALL_STEPS.length })}
+      title={t(`${currentStep}Title`)}
+      lead={lead}
+      footLead={saved || saving || notSaved || null}
+      actions={
+        <>
+          {stepIndex > 0 && (
+            <PeopleButton colors={colors} onClick={goBack}>
+              {t('backLabel')}
+            </PeopleButton>
+          )}
+          {LATER_STEPS.includes(currentStep) && (
+            <PeopleButton kind="quiet" colors={colors} onClick={handleSkip}>
+              {t('skipLabel')}
+            </PeopleButton>
+          )}
+          <PeopleButton kind="main" colors={colors} reason={isOwnersOver ? t('ownersTotalOver') : ''} onClick={handleContinue}>
+            {continueLabel}
+          </PeopleButton>
+        </>
       }
     >
-      <ThemeProvider theme={compactInputsTheme}>{renderBody()}</ThemeProvider>
-    </section>
+      <StepComponent
+        draft={draft}
+        update={update}
+        pack={pack}
+        packs={packs}
+        locale={locale}
+        t={t}
+        look={look}
+        touched={touched}
+        touch={touch}
+        showErrors={errorSteps.has(currentStep)}
+        preview={preview}
+        skippedSteps={skippedSteps}
+        onGoTo={goTo}
+        onUpload={handleUpload}
+      />
+      {submitError && <AccessNotice tone="error">{submitError}</AccessNotice>}
+    </GuidedDialog>
   );
 };
 

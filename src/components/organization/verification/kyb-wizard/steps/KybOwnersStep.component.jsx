@@ -1,77 +1,39 @@
 import React from 'react';
-import styled from 'styled-components';
-import { Button, IconButton, TextField, Slider, Tooltip } from '@mui/material';
-import { AddOutlined, PersonAddAltOutlined, DeleteOutlineOutlined, InfoOutlined } from '@mui/icons-material';
-import { THEME_COLORS } from '@constants/theme';
-import { KybField } from '../shared/KybField.component';
+import { Box, IconButton, InputAdornment } from '@mui/material';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
+
+import { GUIDED_PHONE } from '@components/shared/guided/VeripassGuidedDialog.component';
+import {
+  PeopleButton,
+  PeopleEmpty,
+  PeopleField,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
+
+import { KybBlock, KybError, KybGrid, KybWhy } from '../shared/KybElements.component';
 import { KybPersonDocument } from './KybRepresentativeStep.component';
-import { FieldStack, FieldRow, Card, Notice } from '../kyb-wizard.styles';
-import { filled, isDocumentNumberValid, ownersTotal } from '../kyb-wizard.helpers';
+import { filled, isDocumentNumberValid, ownersTotal, shareOf } from '../kyb-wizard.helpers';
 
-const OwnerHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: ${THEME_COLORS.textStrong};
-`;
-
-const ShareRow = styled.div`
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 0.76rem;
-  color: ${THEME_COLORS.textSecondary};
-`;
-
-const ShareValue = styled.span`
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: ${(props) => (props.$error ? '#d32f2f' : THEME_COLORS.textStrong)};
-`;
-
-const TotalTrack = styled.div`
-  position: relative;
-  height: 8px;
-  border-radius: 8px;
-  background: ${THEME_COLORS.surfaceTrack};
-  overflow: hidden;
-`;
-
-const TotalFill = styled.span`
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: ${(props) => Math.min(props.$value, 100)}%;
-  border-radius: 8px;
-  background: ${(props) => props.$color};
-  transition: width 0.25s ease;
-`;
-
-const TotalRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: ${(props) => props.$color};
-`;
+const OWNER_COLUMNS = 'minmax(0, 1fr) minmax(0, 1fr) 124px';
 
 const emptyOwner = () => ({ first_name: '', last_name: '', document_type: '', document_number: '', percentage: '' });
 
-export const KybOwnersStep = ({ draft, update, pack, t, showErrors, touched, touch, size, brand }) => {
+export const totalTextOf = (total, locale) =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(Math.round(total * 100) / 100);
+
+export const KybOwnersStep = ({ draft, update, pack, locale, t, showErrors, touched, touch, look }) => {
+  const { colors } = look;
   const owners = draft.owners;
   const threshold = pack?.ubo_threshold_percent ?? 25;
   const total = ownersTotal(owners);
   const isOver = total > 100.0001;
-  const totalColor = isOver ? THEME_COLORS.errorDark : total > 0 ? brand : THEME_COLORS.textMuted;
 
   const setOwners = (next) => update('owners', next);
   const setOwner = (index, patch) =>
     setOwners(owners.map((owner, position) => (position === index ? { ...owner, ...patch } : owner)));
   const removeOwner = (index) => setOwners(owners.filter((owner, position) => position !== index));
+  const addOwner = () => setOwners([...owners, emptyOwner()]);
   const addMe = () =>
     setOwners([
       ...owners,
@@ -86,143 +48,152 @@ export const KybOwnersStep = ({ draft, update, pack, t, showErrors, touched, tou
   const isRepresentativeListed = owners.some(
     (owner) => filled(owner.document_number) && owner.document_number === draft.representative.document_number,
   );
+  const canAddMe = !isRepresentativeListed && filled(draft.representative.first_name);
+
+  if (!owners.length) {
+    return (
+      <>
+        <Box sx={{ border: `1px solid ${colors.hair}`, borderRadius: '10px' }}>
+          <PeopleEmpty
+            icon={GroupOutlinedIcon}
+            title={t('ownersEmptyTitle')}
+            text={t('ownersEmpty', { threshold })}
+            colors={colors}
+            action={
+              <Box
+                className="veripass-d-flex veripass-flex-column veripass-align-items-center"
+                sx={{ gap: '8px', paddingTop: '4px' }}
+              >
+                <PeopleButton kind="main" colors={colors} lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />} onClick={addOwner}>
+                  {t('ownerAddLabel')}
+                </PeopleButton>
+                {canAddMe && (
+                  <PeopleButton colors={colors} onClick={addMe}>
+                    {t('ownerAddMeLabel')}
+                  </PeopleButton>
+                )}
+              </Box>
+            }
+          />
+        </Box>
+        {showErrors && <KybError colors={colors}>{t('ownersNoneError')}</KybError>}
+        <KybWhy colors={colors}>{t('ownersWhy')}</KybWhy>
+      </>
+    );
+  }
 
   return (
-    <FieldStack>
-      <KybField why={t('ownersWhy')}>
-        <Notice $tone="neutral">
-          <InfoOutlined sx={{ fontSize: 18 }} />
-          <span>{t('ownersHelp')}</span>
-        </Notice>
-      </KybField>
+    <>
+      <Box
+        component="ul"
+        className="veripass-d-flex veripass-flex-column"
+        sx={{ listStyle: 'none', margin: 0, padding: 0, gap: '8px' }}
+      >
+        {owners.map((owner, index) => {
+          const shows = (key) => showErrors || touched.has(`owners.${index}.${key}`);
+          const touchField = (key) => touch(`owners.${index}.${key}`);
+          const percentage = Number(owner.percentage);
+          const errors = {
+            first_name: shows('first_name') && !filled(owner.first_name),
+            last_name: shows('last_name') && !filled(owner.last_name),
+            document_type: shows('document_type') && !filled(owner.document_type),
+            document_number: shows('document_number') && !isDocumentNumberValid(owner.document_number),
+            percentage: shows('percentage') && (!filled(owner.percentage) || percentage < threshold || percentage > 100),
+          };
 
-      {!owners.length && (
-        <p style={{ margin: 0, color: THEME_COLORS.textSecondary, fontSize: '0.8rem' }}>{t('ownersEmpty', { threshold })}</p>
-      )}
-
-      {owners.map((owner, index) => {
-        const shows = (key) => showErrors || touched.has(`owners.${index}.${key}`);
-        const touchField = (key) => touch(`owners.${index}.${key}`);
-        const percentage = Number(owner.percentage);
-        const errors = {
-          first_name: shows('first_name') && !filled(owner.first_name),
-          last_name: shows('last_name') && !filled(owner.last_name),
-          document_type: shows('document_type') && !filled(owner.document_type),
-          document_number: shows('document_number') && !isDocumentNumberValid(owner.document_number),
-          percentage: shows('percentage') && (!filled(owner.percentage) || percentage < threshold || percentage > 100),
-        };
-
-        return (
-          <Card key={index}>
-            <OwnerHeader>
-              <span>{t('ownerLabel', { number: index + 1 })}</span>
-              <Tooltip title={t('ownerRemoveLabel', { number: index + 1 })}>
-                <IconButton
-                  size="small"
-                  aria-label={t('ownerRemoveLabel', { number: index + 1 })}
-                  onClick={() => removeOwner(index)}
+          return (
+            <KybBlock key={index} as="li" colors={colors}>
+              <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
+                <Box
+                  component="h2"
+                  sx={{ flex: 1, margin: 0, fontSize: 14, lineHeight: '20px', fontWeight: 700, color: colors.ink }}
                 >
-                  <DeleteOutlineOutlined fontSize="small" />
+                  {t('ownerLabel', { number: index + 1 })}
+                </Box>
+                <IconButton
+                  aria-label={t('ownerRemoveLabel', { number: index + 1 })}
+                  title={t('ownerRemoveLabel', { number: index + 1 })}
+                  onClick={() => removeOwner(index)}
+                  sx={{ width: 36, height: 36, borderRadius: '8px', color: colors.soft }}
+                >
+                  <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
                 </IconButton>
-              </Tooltip>
-            </OwnerHeader>
-            <FieldStack style={{ gap: 14 }}>
-              <FieldRow>
-                <TextField
-                  size={size}
+              </Box>
+              <KybGrid>
+                <PeopleField
+                  id={`kyb-owner-${index}-first-name`}
                   label={t('firstNameLabel')}
                   value={owner.first_name}
+                  error={errors.first_name ? t('nameError') : ''}
+                  colors={colors}
                   onChange={(event) => setOwner(index, { first_name: event.target.value })}
                   onBlur={() => touchField('first_name')}
-                  error={errors.first_name}
-                  helperText={errors.first_name ? t('nameError') : ''}
                   autoFocus={index === owners.length - 1 && !filled(owner.first_name)}
                 />
-                <TextField
-                  size={size}
+                <PeopleField
+                  id={`kyb-owner-${index}-last-name`}
                   label={t('lastNameLabel')}
                   value={owner.last_name}
+                  error={errors.last_name ? t('nameError') : ''}
+                  colors={colors}
                   onChange={(event) => setOwner(index, { last_name: event.target.value })}
                   onBlur={() => touchField('last_name')}
-                  error={errors.last_name}
-                  helperText={errors.last_name ? t('nameError') : ''}
                 />
-              </FieldRow>
-              <KybPersonDocument
-                idPrefix={`kyb-owner-${index}`}
-                value={owner}
-                onChange={(patch) => setOwner(index, patch)}
-                countryCode={draft.location.country_code}
-                t={t}
-                size={size}
-                errors={errors}
-                onBlur={touchField}
-              />
-              <div>
-                <ShareRow>
-                  <span id={`kyb-owner-${index}-share-label`}>{t('ownerPercentageLabel')}</span>
-                  <ShareValue $error={errors.percentage}>{filled(owner.percentage) ? `${percentage} %` : '—'}</ShareValue>
-                </ShareRow>
-                <Slider
-                  size="small"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={Number.isFinite(percentage) ? percentage : 0}
-                  onChange={(event, value) => setOwner(index, { percentage: String(value) })}
-                  onChangeCommitted={() => touchField('percentage')}
-                  marks={[{ value: threshold, label: `${threshold} %` }]}
-                  getAriaValueText={(value) => `${value} %`}
-                  aria-labelledby={`kyb-owner-${index}-share-label`}
-                  sx={{
-                    color: brand,
-                    mt: 0.5,
-                    '& .MuiSlider-markLabel': { fontSize: '0.68rem', color: THEME_COLORS.textMuted },
-                  }}
+              </KybGrid>
+              <KybGrid columns={OWNER_COLUMNS}>
+                <KybPersonDocument
+                  idPrefix={`kyb-owner-${index}`}
+                  value={owner}
+                  onChange={(patch) => setOwner(index, patch)}
+                  countryCode={draft.location.country_code}
+                  t={t}
+                  look={look}
+                  errors={errors}
+                  onBlur={touchField}
                 />
-                {errors.percentage && (
-                  <p role="alert" style={{ margin: '2px 0 0', fontSize: '0.72rem', color: '#d32f2f' }}>
-                    {t('ownerPercentageError', { threshold })}
-                  </p>
-                )}
-              </div>
-            </FieldStack>
-          </Card>
-        );
-      })}
+                <PeopleField
+                  id={`kyb-owner-${index}-share`}
+                  label={t('ownerPercentageLabel')}
+                  value={owner.percentage}
+                  error={errors.percentage ? t('ownerPercentageError', { threshold }) : ''}
+                  colors={colors}
+                  onChange={(event) => setOwner(index, { percentage: shareOf(event.target.value) })}
+                  onBlur={() => touchField('percentage')}
+                  inputProps={{ inputMode: 'decimal', autoComplete: 'off' }}
+                  InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                />
+              </KybGrid>
+            </KybBlock>
+          );
+        })}
+      </Box>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button
-          variant="outlined"
-          startIcon={<AddOutlined />}
-          onClick={() => setOwners([...owners, emptyOwner()])}
-          sx={{ textTransform: 'none', fontWeight: 500, borderColor: THEME_COLORS.borderMuted, color: brand }}
-        >
+      <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '10px' }}>
+        <PeopleButton colors={colors} lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />} onClick={addOwner}>
           {t('ownerAddLabel')}
-        </Button>
-        {!isRepresentativeListed && filled(draft.representative.first_name) && (
-          <Button
-            variant="text"
-            startIcon={<PersonAddAltOutlined />}
-            onClick={addMe}
-            sx={{ textTransform: 'none', fontWeight: 500, color: brand }}
-          >
+        </PeopleButton>
+        {canAddMe && (
+          <PeopleButton kind="quiet" colors={colors} onClick={addMe}>
             {t('ownerAddMeLabel')}
-          </Button>
+          </PeopleButton>
         )}
-      </div>
+        <Box
+          component="span"
+          role="status"
+          sx={{
+            marginLeft: 'auto',
+            fontSize: 14,
+            lineHeight: '20px',
+            fontWeight: 600,
+            color: isOver ? colors.danger : colors.soft,
+            [GUIDED_PHONE]: { marginLeft: 0, flexBasis: '100%' },
+          }}
+        >
+          {t('ownersTotalLabel', { total: totalTextOf(total, locale) })}
+        </Box>
+      </Box>
 
-      {owners.length > 0 && (
-        <div aria-live="polite">
-          <TotalTrack>
-            <TotalFill $value={total} $color={totalColor} />
-          </TotalTrack>
-          <TotalRow $color={isOver ? THEME_COLORS.errorDark : THEME_COLORS.textSecondary}>
-            <strong>{t('ownersTotalLabel', { total: Math.round(total * 100) / 100 })}</strong>
-            <span>{isOver ? t('ownersTotalOver') : total < 100 ? t('ownersTotalUnder', { threshold }) : ''}</span>
-          </TotalRow>
-        </div>
-      )}
-    </FieldStack>
+      {isOver ? <KybError colors={colors}>{t('ownersTotalOver')}</KybError> : <KybWhy colors={colors}>{t('ownersWhy')}</KybWhy>}
+    </>
   );
 };

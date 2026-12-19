@@ -1,4 +1,4 @@
-import { findIsicEntry } from './isic-catalog';
+import { findIsicEntry } from './isic-catalog.js';
 
 export const NAMESPACE = 'veripass-kyb-wizard';
 
@@ -342,11 +342,11 @@ export const draftFromCase = ({ verificationCase, organization, user }) => {
       ''
     ).toUpperCase(),
     address: {
-      line1: address.line1 || address.address_line_1 || address.formatted_address || '',
+      line1: address.line1 || address.address_line_1 || address.street_address || address.formatted_address || '',
       line2: address.line2 || address.address_line_2 || '',
       city: address.city || '',
       region: address.region || address.state || '',
-      postal_code: address.postal_code || '',
+      postal_code: address.postal_code || address.zip_code || '',
     },
     phone: company.phone || organizationProfile.primary_phone_number || null,
     email: company.email || organizationProfile.primary_email_address || '',
@@ -512,6 +512,38 @@ export const missingByStep = ({ draft, pack }) => {
   if (!pack) documents.push('country_supported');
 
   return { company, location, activity, representative: representativeMissing, owners, documents, isInformal };
+};
+
+/** What stops "Continue" on a step: what the step itself can fix, and nothing a later step decides. */
+export const blockingOf = ({ step, missing, pack }) => {
+  const codes = missing[step] || [];
+  const allowsInformal = (pack?.legal_forms || []).some((form) => form.code === INFORMAL_LEGAL_FORM);
+
+  if (step === 'company') {
+    return codes.filter((code) => code !== 'country_supported' && !(code === 'tax_id_missing' && allowsInformal));
+  }
+
+  return codes.filter((code) => code !== 'country_supported');
+};
+
+/** A share as it is typed: digits and one decimal mark. */
+export const shareOf = (text) => {
+  const [whole, ...rest] = String(text)
+    .replace(',', '.')
+    .replace(/[^0-9.]/g, '')
+    .split('.');
+
+  return rest.length ? `${whole}.${rest.join('')}` : whole;
+};
+
+/** A date as a sentence writes it ("14 March 2019"), from the `YYYY-MM-DD` a field keeps or from a date. */
+export const dateTextOf = (value, locale) => {
+  const date = value instanceof Date ? value : new Date(`${String(value).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 };
 
 export const BASIC_STEPS = ['company', 'location', 'activity', 'representative'];

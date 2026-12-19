@@ -1,70 +1,72 @@
 import React, { useState } from 'react';
-import { VeripassSimpleLayout } from '@components/shared/layouts/VeripassSimpleLayout';
 
-import { PopUp } from '@link-loom/react-sdk';
+import { VeripassPersonVerification } from '@components/identity/person-verification/VeripassPersonVerification.component';
+import {
+  VerificationAction,
+  VerificationRoot,
+  VerificationSeal,
+} from '@components/identity/person-verification/shared/elements/VeripassVerificationElements.component';
+import { useVerificationLook } from '@components/identity/person-verification/shared/useVerificationBase.hook';
+import {
+  VERIFICATION_LEVELS,
+  isSamePerson,
+  levelOfEntity,
+} from '@components/identity/person-verification/shared/verification-flow';
+import { useAuth } from '@hooks/useAuth.hook';
 
-import { Chip } from '@mui/material';
+const INLINE = { width: 'auto', display: 'inline-flex', containerType: 'normal' };
 
-import { VeripassQuickUserBiometrics } from '@components/user/quick-actions/biometrics/VeripassQuickUserBiometrics';
+/**
+ * Kept for the hosts that already mount it, with the props they pass today.
+ *
+ * With `style="chip"`, or once verified, it is the seal of a list: it says the level and opens
+ * nothing, because nobody verifies the identity of somebody else. Otherwise it is the button that
+ * opens the assistant for the signed-in person; for the record of anybody else it keeps its
+ * place, disabled, and says why. `className` goes to the seal; the button has the look of the family.
+ *
+ * New code mounts `VeripassPersonVerificationSeal` or `VeripassPersonVerificationButton`.
+ */
+export const VeripassUserVerifyButton = ({
+  entity = null,
+  style = '',
+  isVerified = false,
+  verifiedLabel = '',
+  notVerifiedLabel = '',
+  className = '',
+  ui = null,
+  locale = 'en',
+  ...assistant
+}) => {
+  const { copy, colors } = useVerificationLook({ ui, locale });
+  const [isOpen, setIsOpen] = useState(false);
+  const session = useAuth();
+  const level = isVerified ? VERIFICATION_LEVELS.verified : levelOfEntity(entity);
+  const isSeal = style === 'chip' || level === VERIFICATION_LEVELS.verified;
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
+  if (isSeal) {
+    return (
+      <VerificationSeal
+        level={level}
+        label={level === VERIFICATION_LEVELS.verified ? verifiedLabel : notVerifiedLabel}
+        copy={copy}
+        colors={colors}
+        className={['veripass', className].filter(Boolean).join(' ')}
+      />
+    );
   }
-}
-
-export const VeripassUserVerifyButton = ({ entity, style, isVerified, verifiedLabel, notVerifiedLabel, className }) => {
-  const [isOpenUserQuickBiometricsModal, setIsOpenUserQuickBiometricsModal] = useState(false);
-
-  const onVerifyClick = () => {
-    setIsOpenUserQuickBiometricsModal(true);
-  };
-
-  const onEvent = ({ action, payload, error, eventHandler }) => {
-    emitEvent({ action, payload, error, eventHandler });
-
-    if (action === 'quick-user-biometrics::finished') {
-      setIsOpenUserQuickBiometricsModal(false);
-    }
-  };
 
   return (
-    <VeripassSimpleLayout>
-      {style === 'chip' ? (
-        <Chip
-          label={isVerified ? verifiedLabel ?? 'Verified' : notVerifiedLabel ?? 'Verify'}
-          color={isVerified ? 'success' : 'warning'}
-          variant="outlined"
-          className={className}
-          onClick={onVerifyClick}
-        />
-      ) : isVerified ? (
-        <span href="#" className={className}>
-          {notVerifiedLabel ?? 'Verified'}
-        </span>
-      ) : (
-        <button className={className} onClick={onVerifyClick}>
-          {notVerifiedLabel ?? 'Verify now'}
-        </button>
-      )}
-
-      <PopUp
-        data-testid="user-quick-biometrics-modal"
-        id="user-quick-biometrics-modal"
-        isOpen={isOpenUserQuickBiometricsModal}
-        setIsOpen={setIsOpenUserQuickBiometricsModal}
-        className="col-lg-4 col-md-8 col-12"
-        styles={{
-          closeButtonColor: 'text-black-50',
-        }}
+    <VerificationRoot colors={colors} sx={INLINE}>
+      <VerificationAction
+        kind="main"
+        colors={colors}
+        onClick={() => setIsOpen(true)}
+        disabled={!isSamePerson(entity, session?.user)}
+        why={copy.status.otherPerson}
       >
-        <VeripassQuickUserBiometrics
-          onEvent={onEvent}
-          entity={entity}
-          setIsOpen={setIsOpenUserQuickBiometricsModal}
-          isPopupContext
-        />
-      </PopUp>
-    </VeripassSimpleLayout>
+        {notVerifiedLabel || copy.status.verify}
+      </VerificationAction>
+      <VeripassPersonVerification {...assistant} ui={ui} locale={locale} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </VerificationRoot>
   );
 };

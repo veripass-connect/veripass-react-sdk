@@ -1,29 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { VeripassSimpleLayout } from '@components/shared/layouts/VeripassSimpleLayout';
+import React from 'react';
 
-import { Spinner, useNavigate } from '@link-loom/react-sdk';
-import { VeripassUserVerifiedBanner } from '@components/user/verify/VeripassUserVerifiedBanner';
-import { VeripassUserNotVerifiedBanner } from '@components/user/verify/VeripassUserNotVerifiedBanner';
+import { VeripassPersonVerificationRecord } from '@components/identity/person-verification/status/VeripassPersonVerificationStatus.component';
 
-export const VeripassUserVerificationStatus = ({ entity }) => {
-  const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, [entity]);
-
-  return (
-    <VeripassSimpleLayout>
-      <section className="card-body p-0">
-        {isLoading ? (
-          <Spinner />
-        ) : entity?.is_verified ? (
-          <VeripassUserVerifiedBanner entity={entity} />
-        ) : (
-          <VeripassUserNotVerifiedBanner entity={entity} />
-        )}
-      </section>
-    </VeripassSimpleLayout>
-  );
-};
+/**
+ * Kept for the hosts that already mount it. It is `VeripassPersonVerificationRecord`: the level
+ * the record says, as a notice.
+ */
+export const VeripassUserVerificationStatus = (props) => <VeripassPersonVerificationRecord {...props} />;

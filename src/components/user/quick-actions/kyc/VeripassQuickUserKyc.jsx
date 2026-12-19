@@ -132,10 +132,10 @@ export const VeripassQuickUserKyc = ({
 
   return (
     <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="mb-0">
+      <section className="veripass-mb-0">
         {showHeader && (
-          <header className="row">
-            <article className="col-12">
+          <header className="veripass-row">
+            <article className="veripass-col-12">
               <h4 className="header-title">{ui?.title || 'User quick KYC'}</h4>
               <p className="sub-header">
                 {ui?.subtitle ||
@@ -151,9 +151,9 @@ export const VeripassQuickUserKyc = ({
             autoComplete="off"
             name={`veripass-user-kyc-${Math.random().toString(36).slice(2, 10)}`}
           >
-            <article className="row g-3">
+            <article className="veripass-row veripass-g-3">
               {/* Nationality */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <CountrySelector
                   label="Nationality"
                   value={userData?.information?.principal_nationality}
@@ -162,7 +162,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>Country associated with the user's nationality.</FormHelperText>
               </section>
               {/* Birthdate */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Date of Birth"
                   type="date"
@@ -178,7 +178,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>Date used to verify the user's age.</FormHelperText>
               </section>
               {/* Address field principal */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Residence Address"
                   name="vp-addr1"
@@ -192,7 +192,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>Primary address where the user lives.</FormHelperText>
               </section>
               {/* Address field 2 */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Residence Address 2"
                   name="vp-addr2"
@@ -205,7 +205,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>Additional address details (e.g., apartment or suite).</FormHelperText>
               </section>
               {/* City */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Residence city"
                   name="vp-city"
@@ -219,7 +219,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>City where the user currently resides.</FormHelperText>
               </section>
               {/* State/Province */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Residence State/Province"
                   name="vp-region"
@@ -233,7 +233,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>State or province of the user's residence.</FormHelperText>
               </section>
               {/* Postal Code */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <TextField
                   label="Residence postal code"
                   name="vp-postal"
@@ -247,7 +247,7 @@ export const VeripassQuickUserKyc = ({
                 <FormHelperText>Postal code for the residence address.</FormHelperText>
               </section>
               {/* Country of Residence */}
-              <section className="col-12 col-md-6">
+              <section className="veripass-col-12 veripass-col-md-6">
                 <CountrySelector
                   label="Country of Residence"
                   value={userData?.information?.residence?.country}
@@ -258,7 +258,7 @@ export const VeripassQuickUserKyc = ({
             </article>
 
             {/* Submit button */}
-            <footer className="d-flex justify-content-end mt-3">
+            <footer className="veripass-d-flex veripass-justify-content-end veripass-mt-3">
               <Button
                 type="button"
                 variant="contained"

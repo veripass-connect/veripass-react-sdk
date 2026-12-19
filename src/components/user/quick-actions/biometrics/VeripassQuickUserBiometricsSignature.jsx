@@ -1,22 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { VeripassLayout } from '@components/shared/layouts/VeripassLayout';
+import React from 'react';
 
-async function emitEvent({ action, payload, error, eventHandler }) {
-  if (eventHandler) {
-    eventHandler({ action, namespace: 'veripass', payload, error });
-  }
-}
+import { VeripassSignaturePad } from '@components/identity/person-verification/signature/VeripassSignaturePad.component';
 
-export const VeripassQuickUserBiometricsSignature = ({ entity, onEvent, setIsOpen, isPopupContext = false }) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, [entity]);
-
-  return (
-    <VeripassLayout isPopupContext={isPopupContext}>
-      <section className="card-body p-0"></section>
-    </VeripassLayout>
-  );
-};
+/** Kept for the hosts that already mount it. It is `VeripassSignaturePad`, drawn in the page: `onUse` receives `{ strokes }`. */
+export const VeripassQuickUserBiometricsSignature = ({ ui = null, locale = 'en', documentName = '', onUse = null }) => (
+  <VeripassSignaturePad ui={ui} locale={locale} documentName={documentName} onUse={onUse} />
+);
