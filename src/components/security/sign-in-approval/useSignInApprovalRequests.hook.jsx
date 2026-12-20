@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SIGN_IN_APPROVAL_PHONE_EVENTS } from '@services';
+import { focusedEntryOf } from './sign-in-approval-flow';
 
 export const APPROVAL_REQUEST_STATES = Object.freeze({
   choosing: 'choosing',
@@ -48,8 +49,9 @@ export function decisionOutcomeOf(answer, decision) {
  *
  * @param {Object} args.service A `SignInApprovalService` or a stand-in.
  * @param {Function} args.guard Runs a protected call, asking for a recent proof when needed.
+ * @param {string} [args.approvalId] A request to open as soon as it is read (a notification tapped).
  */
-export function useSignInApprovalRequests({ service, guard, isEnabled = true }) {
+export function useSignInApprovalRequests({ service, guard, isEnabled = true, approvalId = null }) {
   const [requests, setRequests] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [state, setState] = useState(APPROVAL_REQUEST_STATES.choosing);
@@ -57,6 +59,7 @@ export function useSignInApprovalRequests({ service, guard, isEnabled = true }) 
   const [failure, setFailure] = useState(false);
   const [now, setNow] = useState(Date.now());
   const isAlive = useRef(true);
+  const focusedId = useRef(null);
 
   const add = useCallback((request) => {
     if (!request?.id) {
@@ -116,7 +119,8 @@ export function useSignInApprovalRequests({ service, guard, isEnabled = true }) 
 
   const live = requests.filter((entry) => !entry.closed && secondsUntil(entry.expires_at, now) > 0);
   const open = requests.find((entry) => entry.id === openId) || null;
-  const isOpenExpired = Boolean(open) && (open.closed === 'expired' || secondsUntil(open.expires_at, now) === 0);
+  const isOpenExpired =
+    Boolean(open) && (open.closed === 'expired' || (!open.closed && secondsUntil(open.expires_at, now) === 0));
   const isFinal = [
     APPROVAL_REQUEST_STATES.approved,
     APPROVAL_REQUEST_STATES.wrongNumber,
@@ -136,6 +140,32 @@ export function useSignInApprovalRequests({ service, guard, isEnabled = true }) 
     setFailure(false);
     setState(APPROVAL_REQUEST_STATES.choosing);
   }, []);
+
+  // A request named by the host (a tapped notification) opens once, read by its id when it is not here.
+  useEffect(() => {
+    if (!isEnabled || !service || !approvalId || focusedId.current === approvalId) {
+      return undefined;
+    }
+
+    let isCurrent = true;
+
+    (async () => {
+      const entry = focusedEntryOf(await service.get({ queryselector: 'id', search: approvalId }), approvalId);
+
+      if (!isCurrent || !entry) {
+        return;
+      }
+
+      focusedId.current = approvalId;
+
+      setRequests((list) => [...list.filter((item) => item.id !== entry.id), { ...entry, received_at: Date.now() }]);
+      openRequest(entry.id);
+    })();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [service, isEnabled, approvalId, openRequest]);
 
   const dismiss = useCallback(() => {
     if (openId && isFinal) {

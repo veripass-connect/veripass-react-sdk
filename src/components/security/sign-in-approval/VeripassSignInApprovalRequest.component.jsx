@@ -282,6 +282,9 @@ export const SignInApprovalCard = ({ flow, copy, colors, locale, onShowSessions,
  * fixed size. Approving and denying ask for a recent proof of identity.
  *
  * @param {Object} [props.service] A stand-in of `SignInApprovalService` (tests, stories).
+ * @param {string} [props.approvalId] A request to open on arrival, such as the one a tapped notification
+ *   names (`approvalIdOf(notification)`). Each id opens once; a decided or expired one says so.
+ * @param {Function} [props.onDismiss] The dialog closed, so the host can forget the id it passed.
  * @param {Function} [props.onShowSessions] «See my sessions» after approving.
  * @param {Function} [props.onReviewSecurity] «Review my security».
  * @param {Function} [props.onChangePassword] «Change my password» after denying.
@@ -294,6 +297,8 @@ export const VeripassSignInApprovalRequest = ({
   services = null,
   service = null,
   isEnabled = true,
+  approvalId = null,
+  onDismiss = null,
   onShowSessions = null,
   onReviewSecurity = null,
   onChangePassword = null,
@@ -310,11 +315,15 @@ export const VeripassSignInApprovalRequest = ({
       new SignInApprovalService({ apiKey, settings: environment ? { environment } : {} }),
     [service, services, apiKey, environment],
   );
-  const flow = useSignInApprovalRequests({ service: approvalService, guard: proof.guard, isEnabled });
+  const flow = useSignInApprovalRequests({ service: approvalService, guard: proof.guard, isEnabled, approvalId });
+  const dismiss = () => {
+    flow.dismiss();
+    onDismiss?.();
+  };
   const then = (handler) =>
     handler &&
     (() => {
-      flow.dismiss();
+      dismiss();
       handler();
     });
 
@@ -330,7 +339,7 @@ export const VeripassSignInApprovalRequest = ({
       )}
       <Dialog
         open={Boolean(flow.open)}
-        onClose={flow.dismiss}
+        onClose={dismiss}
         PaperProps={{
           className: 'veripass',
           'aria-label': copy.dialog,
@@ -348,7 +357,7 @@ export const VeripassSignInApprovalRequest = ({
           component="button"
           type="button"
           aria-label={copy.close}
-          onClick={flow.dismiss}
+          onClick={dismiss}
           sx={{
             position: 'absolute',
             top: 10,

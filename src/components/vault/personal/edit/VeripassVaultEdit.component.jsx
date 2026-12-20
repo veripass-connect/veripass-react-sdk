@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Box } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import PasswordOutlinedIcon from '@mui/icons-material/PasswordOutlined';
 import QrCodeScannerOutlinedIcon from '@mui/icons-material/QrCodeScannerOutlined';
+import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
@@ -16,7 +16,7 @@ import {
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 import { ITEM_KINDS, domainOf, newItemContent, readTotpSeed } from '@/utils/vault-crypto';
 
-import { VaultField, VaultLiveCode, VaultText } from '../../shared/elements/VeripassVaultElements.component';
+import { VaultField, VaultIconButton, VaultLiveCode, VaultText } from '../../shared/elements/VeripassVaultElements.component';
 import { VeripassVaultQrScanner, canScanQr } from '../../shared/scanner/VeripassVaultQrScanner.component';
 import { VeripassVaultGenerator } from '../generator/VeripassVaultGenerator.component';
 
@@ -146,14 +146,13 @@ export const VeripassVaultEdit = ({
                 onChange={set('password')}
               />
             </Box>
-            <SecurityButton
+            <VaultIconButton
+              icon={RefreshOutlinedIcon}
+              label={copy.edit.generate}
               colors={colors}
-              lead={<PasswordOutlinedIcon sx={{ fontSize: 16 }} />}
+              size={46}
               onClick={() => setIsGenerating(true)}
-              sx={{ height: 46 }}
-            >
-              {copy.edit.generate}
-            </SecurityButton>
+            />
           </Box>
         )}
         <PeopleAutocomplete

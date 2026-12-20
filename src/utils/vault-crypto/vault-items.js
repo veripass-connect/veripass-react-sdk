@@ -69,14 +69,59 @@ export const sameItemKeyOf = (content) =>
     .join('\u0001');
 
 /** Two letters for the tile of an item: the first letters of its first two words. */
-export const initialsOfItem = (name) =>
-  String(name || '?')
+/* Words a tile skips: «Portal de la DIAN» is DI, «Banco del Laboratorio» is BL. */
+const TILE_CONNECTORS = new Set([
+  'a',
+  'al',
+  'and',
+  'con',
+  'de',
+  'del',
+  'e',
+  'el',
+  'en',
+  'for',
+  'la',
+  'las',
+  'los',
+  'o',
+  'of',
+  'para',
+  'por',
+  'the',
+  'y',
+]);
+
+/**
+ * The two letters of an item's tile, as the boards draw them: an acronym gives its own («Portal de la
+ * DIAN», DI), one word its capitals or its first two letters («GitHub», GH), and any other name the
+ * first and the last word that are not connectors («Pasarela Pagos Ya», PY; «Banco del Laboratorio», BL).
+ */
+export function initialsOfItem(name) {
+  const words = String(name || '')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('') || '?';
+    .filter(Boolean);
+  const significant = words.filter((word) => !TILE_CONNECTORS.has(word.toLowerCase()));
+  const kept = significant.length ? significant : words;
+  const acronym = kept.find((word) => word.length > 1 && /\p{L}/u.test(word) && word === word.toUpperCase());
+
+  if (!kept.length) {
+    return '?';
+  }
+
+  if (acronym) {
+    return acronym.slice(0, 2).toUpperCase();
+  }
+
+  if (kept.length === 1) {
+    const capitals = kept[0].match(/\p{Lu}/gu) || [];
+
+    return (capitals.length > 1 ? capitals.slice(0, 2).join('') : kept[0].slice(0, 2)).toUpperCase();
+  }
+
+  return `${kept[0][0]}${kept[kept.length - 1][0]}`.toUpperCase();
+}
 
 /** Whether an item matches a search, in its name, user, sites or notes. */
 export function itemMatches(content, search) {

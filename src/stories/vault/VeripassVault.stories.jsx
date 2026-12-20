@@ -257,8 +257,11 @@ export const B407Edit = {
   name: '407 Editar, datos',
   play: async ({ canvasElement }) => {
     const dialog = await toEdit(pageOf(canvasElement));
+    const label = canvasElement.ownerDocument.querySelector('label[for="veripass-vault-edit-password"]');
 
     await see(dialog, 'Sitios donde se rellena');
+    await buttonOf(dialog, 'Generar una contraseña');
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
   },
 };
 

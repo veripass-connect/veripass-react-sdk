@@ -21,7 +21,7 @@ are not built). Shared contract with the backend:
 Also exported: `useVaultServices`, `useVaultBase`, `useVaultLook`, `VAULT_COPY`, `vaultCopyOf`,
 `VAULT_EVENTS`, `VAULT_STAGES`, `VAULT_KINDS`, `vaultCrypto` (the whole `src/utils/vault-crypto`
 namespace), `APPROVAL_WAIT_STATES`, `APPROVAL_REQUEST_STATES`, `SIGN_IN_APPROVAL_COPY`,
-`signInApprovalCopyOf`, and the services `VaultKeyService`, `VaultService`, `VaultItemService`,
+`signInApprovalCopyOf`, `approvalIdOf`, `focusedEntryOf`, `SIGN_IN_APPROVAL_PUSH_TYPE`, and the services `VaultKeyService`, `VaultService`, `VaultItemService`,
 `SignInApprovalService` with `SIGN_IN_APPROVAL_EVENTS`, `SIGN_IN_APPROVAL_PHONE_EVENTS` and
 `SIGN_IN_APPROVAL_CANCEL_REASONS`.
 
@@ -36,7 +36,23 @@ the session), `organizationName` (for the lead), `userId` (by default the sessio
 
 `VeripassSignInApprovalRequest`: `ui`, `locale`, `apiKey`, `environment`, `services` (security
 stand-ins for «Confirm it is you»), `service` (a stand-in of `SignInApprovalService`), `isEnabled`,
-`onShowSessions`, `onReviewSecurity`, `onChangePassword`.
+`approvalId`, `onDismiss`, `onShowSessions`, `onReviewSecurity`, `onChangePassword`.
+
+Opening a request from a notification: pass its id as `approvalId` and the dialog opens on it as soon
+as it is read (`GET /security/sign-in-approval/id?search=<id>`), without the toast. Each id opens once.
+A request already decided or expired opens to say so; one the server does not find reads as already
+answered. `onDismiss` tells the host the dialog closed, so it can forget the id. `approvalIdOf(payload)`
+reads the id from the push payload (`{ type: 'sign_in_approval', approval_id }`, alone or under
+`data`) and answers null for any other notification:
+
+```jsx
+const approvalId = approvalIdOf(notificationTapped);
+
+<VeripassSignInApprovalRequest locale="es" approvalId={approvalId} onDismiss={() => setTapped(null)} />;
+```
+
+`SignInApprovalService.requestApproval({ ticket })` asks for the approval from the sign-in screen
+(it was `request`, which overrode the method `BaseApi` builds every call with).
 
 `VeripassAccessSignIn` gains `approvalService` (a stand-in). Nothing else changes for a host: the
 option appears only when the service offers the method `approval` in the second step.

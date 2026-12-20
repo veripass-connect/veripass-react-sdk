@@ -113,7 +113,7 @@ export function useSignInApprovalWait({ apiKey = '', environment = undefined, se
       controller.current = own;
       setWait({ status: APPROVAL_WAIT_STATES.requesting, number: '', expiresAt: null, total: 0 });
 
-      const answer = await approvalService().request({ ticket });
+      const answer = await approvalService().requestApproval({ ticket });
 
       if (own.signal.aborted) {
         return;

@@ -332,6 +332,9 @@ async function addVault({ store, vault, envelopes = [], grants = [], pending = [
   return { id, itemIds };
 }
 
+/** A catalog entry as the server stores and answers it: `{ id, name, title }`. */
+const catalogOf = (name) => (name ? { id: name, name, title: name } : null);
+
 const deviceEntry = ({ id, vaultId, userId, operation, field, surface, itemId, when, device }) => ({
   id,
   occurred_at: when,
@@ -340,10 +343,10 @@ const deviceEntry = ({ id, vaultId, userId, operation, field, surface, itemId, w
   outcome: 'success',
   actor: { user_id: userId },
   operation,
-  action: operation.replace('item.', ''),
-  field,
-  surface,
-  target: { type: 'item', id: itemId, vault_id: vaultId },
+  action: catalogOf(operation.replace('item.', '')),
+  field: catalogOf(field),
+  surface: catalogOf(surface),
+  target: { type: 'vault_item', id: itemId, vault_id: vaultId },
   device,
   country: 'CO',
 });
@@ -392,7 +395,7 @@ function sharedActivityOf({ vaultId, itemIds, isAfterRemoval }) {
       outcome: 'success',
       actor: { user_id: ME },
       operation: 'item.create',
-      target: { type: 'item', id: dian, vault_id: vaultId },
+      target: { type: 'vault_item', id: dian, vault_id: vaultId },
       device: UA.mac,
       country: 'CO',
     },
@@ -422,7 +425,7 @@ function sharedActivityOf({ vaultId, itemIds, isAfterRemoval }) {
       outcome: 'success',
       actor: { user_id: ME },
       operation: 'member.remove',
-      target: { type: 'user', id: 'usr-diego', vault_id: vaultId },
+      target: { type: 'vault_member', id: 'usr-diego', vault_id: vaultId },
       device: UA.mac,
       country: 'CO',
     },
@@ -919,7 +922,7 @@ export async function vaultServicesOf({
         id,
         store.pending.get(id).filter((entry) => entry.user_id !== userId),
       );
-      record(id, { operation: 'member.add', target: { type: 'user', id: userId, vault_id: id } });
+      record(id, { operation: 'member.add', target: { type: 'vault_member', id: userId, vault_id: id } });
 
       return ok({ vault_id: id, user_id: userId, key_version: keyVersion });
     },
@@ -941,7 +944,7 @@ export async function vaultServicesOf({
         waiting.access_level = level;
       }
 
-      record(id, { operation: 'member.level', target: { type: 'user', id: userId, vault_id: id } });
+      record(id, { operation: 'member.level', target: { type: 'vault_member', id: userId, vault_id: id } });
 
       return ok({ vault_id: id, user_id: userId, access_level: level });
     },
@@ -955,7 +958,7 @@ export async function vaultServicesOf({
         created: Date.now(),
         has_keys: !WITHOUT_KEYS.has(userId),
       });
-      record(id, { operation: 'member.invite', target: { type: 'user', id: userId, vault_id: id } });
+      record(id, { operation: 'member.invite', target: { type: 'vault_member', id: userId, vault_id: id } });
 
       return ok({ vault_id: id, user_id: userId });
     },
@@ -965,7 +968,7 @@ export async function vaultServicesOf({
         id,
         store.pending.get(id).filter((entry) => entry.user_id !== userId),
       );
-      record(id, { operation: 'member.invite_cancel', target: { type: 'user', id: userId, vault_id: id } });
+      record(id, { operation: 'member.invite_cancel', target: { type: 'vault_member', id: userId, vault_id: id } });
 
       return ok({ vault_id: id, user_id: userId });
     },
@@ -1055,7 +1058,7 @@ export async function vaultServicesOf({
       removed
         .filter((userId) => !departed.has(userId))
         .forEach((userId) =>
-          record(vaultId, { operation: 'member.remove', target: { type: 'user', id: userId, vault_id: vaultId } }),
+          record(vaultId, { operation: 'member.remove', target: { type: 'vault_member', id: userId, vault_id: vaultId } }),
         );
       record(vaultId, { operation: 'key.rotate', target: { type: 'vault', id: vaultId, vault_id: vaultId } });
 
@@ -1101,7 +1104,7 @@ export async function vaultServicesOf({
       touch(vaultId);
 
       if (store.activity.has(vaultId)) {
-        record(vaultId, { operation: 'item.create', target: { type: 'item', id, vault_id: vaultId } });
+        record(vaultId, { operation: 'item.create', target: { type: 'vault_item', id, vault_id: vaultId } });
       }
 
       return ok(item);
@@ -1117,7 +1120,7 @@ export async function vaultServicesOf({
 
       store.items.set(id, { ...item, ...sealed, revision: revision + 1, modified: Date.now() });
       touch(item.vault_id);
-      record(item.vault_id, { operation: 'item.update', target: { type: 'item', id, vault_id: item.vault_id } });
+      record(item.vault_id, { operation: 'item.update', target: { type: 'vault_item', id, vault_id: item.vault_id } });
 
       return ok(store.items.get(id));
     },
@@ -1128,7 +1131,7 @@ export async function vaultServicesOf({
 
       store.items.set(id, { ...item, deleted: true });
       touch(item.vault_id);
-      record(item.vault_id, { operation: 'item.delete', target: { type: 'item', id, vault_id: item.vault_id } });
+      record(item.vault_id, { operation: 'item.delete', target: { type: 'vault_item', id, vault_id: item.vault_id } });
 
       return ok({ id });
     },

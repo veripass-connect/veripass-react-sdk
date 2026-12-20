@@ -67,7 +67,7 @@ export const VeripassVaultReport = ({ entries, report, copy, colors, showBack = 
         <ReportGroup
           key={group.ids.join('|')}
           title={copy.report.reusedTitle}
-          text={fill(copy.report.reusedText, { count: group.count })}
+          text={fill(copy.report.reusedText, { count: group.count, others: group.count - 1 })}
           entries={group.ids.map((id) => byId.get(id)).filter(Boolean)}
           copy={copy}
           colors={colors}

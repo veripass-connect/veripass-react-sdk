@@ -17,6 +17,7 @@ import {
   generatePassword,
   generatePhrase,
   hotpOf,
+  initialsOfItem,
   isOnDomain,
   isPhraseAccepted,
   lastGroupOf,
@@ -365,4 +366,24 @@ test('sites are kept as domains and fill only on them and their subdomains', () 
   assert.equal(domainOf('bancoandino.com'), 'bancoandino.com');
   assert.ok(isOnDomain('https://empresas.bancoandino.com/login', 'bancoandino.com'));
   assert.ok(!isOnDomain('https://bancoandino.com.evil.co', 'bancoandino.com'));
+});
+
+test('the tile of an item takes its letters as the boards draw them', () => {
+  const tiles = {
+    'Banco del Laboratorio': 'BL',
+    'Portal de la DIAN': 'DI',
+    'Pasarela Pagos Ya': 'PY',
+    'Banco Andino, token': 'BT',
+    'Banco Andino, personas': 'BP',
+    'Consola de la nube': 'CN',
+    'Correo de Acme': 'CA',
+    'Aerolínea Cóndor': 'AC',
+    'Nómina Plus': 'NP',
+    GitHub: 'GH',
+    Netflix: 'NE',
+    'de la': 'DL',
+    '': '?',
+  };
+
+  Object.entries(tiles).forEach(([name, tile]) => assert.equal(initialsOfItem(name), tile, name));
 });

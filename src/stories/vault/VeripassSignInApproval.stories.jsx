@@ -91,8 +91,18 @@ const requestOf = (seconds = 100) => ({
 });
 
 /** The approval service of veripass.me over one request; a wrong number cancels it, as the server does. */
-const phoneServiceOf = ({ seconds = 100, isLive = false } = {}) => ({
-  get: async () => ok({ items: isLive ? [] : [requestOf(seconds)] }),
+const phoneServiceOf = ({ seconds = 100, isLive = false, byId = null } = {}) => ({
+  get: async ({ queryselector, search } = {}) => {
+    if (queryselector !== 'id') {
+      return ok({ items: isLive || byId ? [] : [requestOf(seconds)] });
+    }
+
+    if (byId === 'missing' || search !== 'sap-0001') {
+      return { success: false, status: 404, result: null };
+    }
+
+    return ok({ ...requestOf(seconds), status: { name: byId } });
+  },
   watchRequests: ({ signal, onEvent }) =>
     new Promise((resolve) => {
       if (isLive) {
@@ -202,3 +212,41 @@ const expiredOnPhone = phoneStory({ seconds: 3 }, async (page) => {
 });
 export const Expired = atWidth(expiredOnPhone, WIDE);
 export const ExpiredPhone = atWidth(expiredOnPhone, NARROW);
+
+/* veripass.me opened from a notification: the request it names opens without the toast */
+
+const fromNotification = (byId, check) => ({
+  render: (args) => <Phone scenario={{ byId }} approvalId="sap-0001" {...args} />,
+  args: { onDismiss: fn() },
+  play: async ({ canvasElement, args }) => check(pageOf(canvasElement), args),
+});
+
+export const FromNotification = atWidth(
+  fromNotification('pending', async (page, args) => {
+    const dialog = await dialogOf(page, 'Solicitud de inicio de sesión');
+
+    await see(dialog, '¿Eres tú quien está entrando?');
+    await expect(dialog.getAllByRole('button', { pressed: false }).length).toBe(3);
+    await click(dialog, 'Cerrar');
+    await expect(args.onDismiss).toHaveBeenCalled();
+  }),
+  NARROW,
+);
+
+export const FromNotificationAnswered = atWidth(
+  fromNotification('approved', async (page) => {
+    const dialog = await dialogOf(page, 'Solicitud de inicio de sesión');
+
+    await see(dialog, 'Ya se respondió');
+  }),
+  NARROW,
+);
+
+export const FromNotificationMissing = atWidth(
+  fromNotification('missing', async (page) => {
+    const dialog = await dialogOf(page, 'Solicitud de inicio de sesión');
+
+    await see(dialog, 'Ya se respondió');
+  }),
+  NARROW,
+);

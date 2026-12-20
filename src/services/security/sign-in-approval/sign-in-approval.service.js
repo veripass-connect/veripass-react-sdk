@@ -49,8 +49,11 @@ export default class SignInApprovalService extends BaseApi {
     this.settings = args?.settings || {};
   }
 
-  /** From the screen that signs in: `{ ticket }` answers `{ id, number, expires_at }`. Asking again cancels the previous one. */
-  async request({ ticket }) {
+  /**
+   * From the screen that signs in: `{ ticket }` answers `{ id, number, expires_at }`. Asking again cancels
+   * the previous one. Not named `request`: that is the method of `BaseApi` that builds every call.
+   */
+  async requestApproval({ ticket }) {
     return super.post({ ticket }, { endpoint: this.serviceEndpoints.request, ...this.settings });
   }
 

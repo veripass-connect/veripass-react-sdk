@@ -76,6 +76,19 @@ export const VAULT_KINDS = Object.freeze({ personal: 'personal', organization: '
 /** The kind of a vault as the server sends it: `{ id, name, title }` or its name. */
 export const kindOf = (vault) => vault?.kind?.name || vault?.kind || '';
 
+/** The name of a value the server sends either as a word or as its catalog entry (`{ id, name, title }`). */
+export const nameOf = (value) => (value && typeof value === 'object' ? value.name || '' : value || '');
+
+/* What an activity entry acts on, in the words of the server (`vault_item`) and of older answers (`item`). */
+const ITEM_TARGETS = new Set(['vault_item', 'item']);
+const PERSON_TARGETS = new Set(['vault_member', 'user']);
+
+/** The item an activity entry acts on, or ''. */
+export const itemTargetOf = (entry) => (ITEM_TARGETS.has(nameOf(entry?.target?.type)) ? entry.target.id || '' : '');
+
+/** The person an activity entry acts on, or ''. */
+export const personTargetOf = (entry) => (PERSON_TARGETS.has(nameOf(entry?.target?.type)) ? entry.target.id || '' : '');
+
 const STATUS_CONFLICT = 409;
 const STATUS_MISSING = 404;
 const STATUS_FORBIDDEN = 403;
@@ -275,7 +288,7 @@ export function activityActionOf(entry) {
     return action || '';
   }
 
-  return action === 'filled' ? 'filled' : `${action}_${entry.field || 'password'}`;
+  return action === 'filled' ? 'filled' : `${action}_${nameOf(entry.field) || 'password'}`;
 }
 
 /** A list of names as a person writes it: «A», «A y B», «A, B y C». */
@@ -367,7 +380,7 @@ export function activityRowsOf({ activity = [], itemNames = new Map(), describeW
 
   return known
     .map((entry) => {
-      const subjectId = entry.target?.type === 'user' ? entry.target.id : '';
+      const subjectId = personTargetOf(entry);
       const rotation = entry.operation === 'member.remove' && subjectId ? rotationOf(entry) : null;
 
       if (rotation) {
@@ -386,8 +399,8 @@ export function activityRowsOf({ activity = [], itemNames = new Map(), describeW
       userId: entry.actor?.user_id || '',
       subjectId,
       action,
-      itemId: entry.target?.type === 'item' ? entry.target.id : '',
-      itemName: entry.target?.type === 'item' ? itemNames.get(entry.target.id) || '' : '',
+      itemId: itemTargetOf(entry),
+      itemName: itemNames.get(itemTargetOf(entry)) || '',
       where: describeWhere(entry),
       when: entry.occurred_at,
       outcome: entry.outcome,

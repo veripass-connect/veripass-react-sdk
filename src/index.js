@@ -331,6 +331,11 @@ export {
   APPROVAL_REQUEST_STATES,
 } from './components/security/sign-in-approval/useSignInApprovalRequests.hook.jsx';
 export { SIGN_IN_APPROVAL_COPY, signInApprovalCopyOf } from './components/security/sign-in-approval/sign-in-approval.copy.js';
+export {
+  approvalIdOf,
+  focusedEntryOf,
+  SIGN_IN_APPROVAL_PUSH_TYPE,
+} from './components/security/sign-in-approval/sign-in-approval-flow.js';
 
 import './styles/fonts.css';
 import './styles/styles.css';

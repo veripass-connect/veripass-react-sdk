@@ -50,6 +50,7 @@ import {
   dayText,
   kindOf,
   momentText,
+  nameOf,
   sortedEntries,
 } from '../../shared/vault-flow';
 import { VaultEntryTail, VaultSearch, rowTextsOf } from '../../personal/list/VeripassVaultList.component';
@@ -77,7 +78,7 @@ export function whereOf(
     [VAULT_SURFACES.extension]: device.browser ? fill(extension, { browser: device.browser }) : '',
     [VAULT_SURFACES.veripassMe]: device.system ? fill(app, { system: device.system }) : '',
   };
-  const name = bySurface[entry?.surface] || both || device.browser || device.system;
+  const name = bySurface[nameOf(entry?.surface)] || both || device.browser || device.system;
   const country = countryOf(entry?.country, locale);
 
   return [name || unknown, country].filter(Boolean).join(', ');
@@ -341,7 +342,9 @@ const RotationPanel = ({ rotation, record, copy, colors, locale }) => {
                   <VaultRow
                     key={entry.item_id}
                     content={item.content}
-                    sub={fill(usedText[entry.last_action] || copy.remove.usedRevealed, { date: dayText(entry.last_at, locale) })}
+                    sub={fill(usedText[nameOf(entry.last_action)] || copy.remove.usedRevealed, {
+                      date: dayText(entry.last_at, locale),
+                    })}
                     tail={
                       <PeopleButton
                         colors={colors}

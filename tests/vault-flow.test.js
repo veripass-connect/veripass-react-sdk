@@ -16,6 +16,7 @@ import {
   entriesOfTab,
   kindOf,
   millisecondsOf,
+  nameOf,
   namesText,
   tabCountsOf,
 } from '../src/components/vault/shared/vault-flow.js';
@@ -201,4 +202,121 @@ test('approving in veripass.me comes first among the methods of the second step,
     secondMethodsOf([{ method: 'authenticator' }, { method: 'email_code' }]).map((entry) => entry.method),
     ['authenticator', 'email_code'],
   );
+});
+
+test('a count mark picks the words for one or for any other number', () => {
+  const text = 'encrypts {items|the item|the # items} again for {people|the person who stays|the # people who stay}.';
+
+  assert.equal(fill(text, { items: 1, people: 1 }), 'encrypts the item again for the person who stays.');
+  assert.equal(fill(text, { items: 9, people: 12 }), 'encrypts the 9 items again for the 12 people who stay.');
+  assert.equal(fill(text, { items: '1', people: 0 }), 'encrypts the item again for the 0 people who stay.');
+  assert.equal(fill('Hello {name}', { name: 'Laura' }), 'Hello Laura');
+});
+
+const COUNT_NAMES = ['count', 'items', 'people', 'seconds', 'minutes', 'done', 'total', 'length', 'others'];
+const NUMBER_WORDS =
+  /(^|[^\d:])1 (items|people|seconds|minutes|characters|words|vaults|elementos|personas|segundos|minutos|caracteres|palabras|bóvedas)\b|\b(the|los|las) 1\b/;
+
+/** Every text of a copy tree with its path. */
+const textsOf = (node, path = []) =>
+  typeof node === 'string'
+    ? [{ path: path.join('.'), text: node, parent: null }]
+    : Object.entries(node || {}).flatMap(([key, value]) =>
+        textsOf(value, [...path, key]).map((entry) => ({ ...entry, parent: entry.parent || node, key: entry.key || key })),
+      );
+
+test('no vault text says «1 items» or «los 1»: every count agrees with one', () => {
+  ['en', 'es'].forEach((locale) => {
+    const wrong = textsOf(VAULT_COPY[locale])
+      .filter(({ key, parent }) => !['One', 'OneWord'].some((suffix) => typeof parent?.[`${key}${suffix}`] === 'string'))
+      .map(({ path, text }) => {
+        const values = Object.fromEntries(COUNT_NAMES.map((name) => [name, 1]));
+
+        return { path, filled: fill(text, values) };
+      })
+      .filter(({ filled }) => NUMBER_WORDS.test(filled));
+
+    assert.deepEqual(wrong, [], locale);
+  });
+});
+
+test('the removal and its result agree with one item and one person', () => {
+  const values = { items: 1, people: 1, name: 'Diego Mora', done: 1, total: 1 };
+
+  assert.equal(
+    fill(VAULT_COPY.en.remove.warn, values).includes('encrypts the item again and delivers the new key to the person who stays'),
+    true,
+  );
+  assert.equal(
+    fill(VAULT_COPY.es.remove.warn, values).includes(
+      'vuelve a cifrar el elemento y entrega la llave nueva a la persona que queda',
+    ),
+    true,
+  );
+  assert.equal(
+    fill(VAULT_COPY.en.remove.rotated, values),
+    'Diego Mora no longer has access. The vault has a new key and the person who stays has it.',
+  );
+  assert.equal(
+    fill(VAULT_COPY.es.remove.rotated, values),
+    'Diego Mora ya no tiene acceso. La bóveda tiene llave nueva y la tiene la persona que queda.',
+  );
+  assert.equal(fill(VAULT_COPY.es.remove.warn, { items: 9, people: 12 }).includes('los 9 elementos'), true);
+});
+
+test('activity reads the item and the person the server names (vault_item, vault_member)', () => {
+  const rows = activityRowsOf({
+    activity: [
+      {
+        id: 'a1',
+        occurred_at: 3000,
+        reported_by: 'service',
+        operation: 'item.create',
+        actor: { user_id: 'laura' },
+        target: { type: 'vault_item', id: 'vit-1', vault_id: 'vlt-1' },
+      },
+      {
+        id: 'a2',
+        occurred_at: 2000,
+        reported_by: 'device',
+        operation: 'item.shown',
+        action: { id: 1, name: 'shown', title: 'Shown' },
+        field: { id: 2, name: 'code', title: 'Six-digit code' },
+        surface: { id: 3, name: 'extension', title: 'Browser extension' },
+        actor: { user_id: 'diego' },
+        target: { type: 'vault_item', id: 'vit-1', vault_id: 'vlt-1' },
+      },
+      {
+        id: 'a3',
+        occurred_at: 1000,
+        reported_by: 'service',
+        operation: 'member.add',
+        actor: { user_id: 'laura' },
+        target: { type: 'vault_member', id: 'diego', vault_id: 'vlt-1' },
+      },
+    ],
+    itemNames: new Map([['vit-1', 'Portal de la DIAN']]),
+  });
+
+  assert.deepEqual(
+    rows.map((row) => [row.action, row.itemId, row.itemName, row.subjectId]),
+    [
+      ['item_added', 'vit-1', 'Portal de la DIAN', ''],
+      ['shown_code', 'vit-1', 'Portal de la DIAN', ''],
+      ['access_added_person', '', '', 'diego'],
+    ],
+  );
+  assert.equal(nameOf({ id: 3, name: 'extension' }), 'extension');
+  assert.equal(nameOf('portal'), 'portal');
+  assert.equal(nameOf(null), '');
+});
+
+test('a name that ends in a full stop does not double the stop of the sentence', () => {
+  const organization = 'Laboratorio S.A.S.';
+
+  assert.equal(fill(VAULT_COPY.es.organization.lead, { organization }).includes('Laboratorio S.A.S. Se cifran'), true);
+  assert.equal(fill(VAULT_COPY.en.organization.lead, { organization }).includes('Laboratorio S.A.S. share.'), true);
+  assert.equal(fill(VAULT_COPY.es.record.lead, { who: organization, items: '6 elementos' }), 'Laboratorio S.A.S. 6 elementos');
+  assert.equal(fill('«{name}.»', { name: organization }), '«Laboratorio S.A.S.»');
+  assert.equal(fill('Wait...', {}), 'Wait...');
 });

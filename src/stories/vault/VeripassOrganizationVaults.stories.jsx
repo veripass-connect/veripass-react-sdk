@@ -127,6 +127,8 @@ export const B441Items = {
     const dialog = await openShared(pageOf(canvasElement));
 
     await see(dialog, '9 elementos');
+    await see(dialog, 'PY');
+    await see(dialog, 'DI');
     await buttonOf(dialog, 'Compartir un elemento');
     await see(dialog, /Los ves porque eres miembro/);
   },
@@ -216,6 +218,11 @@ export const B448Activity = {
     await see(dialog, 'Mostró el código de 6 dígitos');
     await see(dialog, 'Extensión en Edge, Colombia');
     await see(dialog, /Nunca registra contraseñas/);
+
+    const added = (await see(dialog, 'Agregó un elemento')).closest('[role="row"]');
+
+    await expect(within(added).getByText('Portal de la DIAN')).toBeVisible();
+    await expect(within(added).queryByText('Sin elemento')).toBeNull();
   },
 };
 

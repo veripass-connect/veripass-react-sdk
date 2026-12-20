@@ -432,12 +432,21 @@ export function accessCopyOf({ locale = 'en', copy = null } = {}) {
   return merge(base, copy);
 }
 
-/** Fills the `{name}` marks of a text. A mark with no value is left out. */
 /* A name that ends in a full stop ("Acme S.A.S.") before the stop of the sentence. */
-const DOUBLE_STOP = /(?<!\.)\.\.(?=\s|$)/g;
+const DOUBLE_STOP = /(?<!\.)\.\.(?=[\s»)"'”’]|$)/g;
 
+/* `{name|one|other}`: the words for one and for any other number, `#` standing for the number. */
+const COUNT_MARK = /\{(\w+)\|([^|{}]*)\|([^{}]*)\}/g;
+
+/**
+ * Fills the `{name}` marks of a text. A mark with no value is left out. A count mark
+ * `{items|the item|the # items}` picks its words by the number, so a sentence agrees with it.
+ */
 export function fill(text, values = {}) {
   return String(text || '')
+    .replace(COUNT_MARK, (match, name, one, other) =>
+      (Number(values[name]) === 1 ? one : other).replace(/#/g, `${values[name] ?? ''}`),
+    )
     .replace(/\{(\w+)\}/g, (match, name) => (values[name] === undefined || values[name] === null ? '' : `${values[name]}`))
     .replace(DOUBLE_STOP, '.');
 }
