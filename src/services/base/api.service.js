@@ -213,6 +213,7 @@ export default class BaseApi {
       authContract: pick('authContract'),
       tokenContract: isSessionProtected() ? TOKEN_CONTRACTS.rotating : pick('tokenContract'),
       rememberDevice: pick('rememberDevice'),
+      locale: pick('locale'),
     };
   }
 

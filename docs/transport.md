@@ -23,8 +23,9 @@ configureVeripass({
 | `tokenContract` | not set | `2`: sends `x-veripass-token-contract: 2`. Sign-ins answer a short access token and a refresh token |
 | `rememberDevice` | not set | `true`: sends `x-veripass-device`, `new` the first time and the token of this browser afterwards |
 | `protectedSession` | not set | `true`: the session leaves `localStorage` and is bound to a key of this browser. Implies `tokenContract: 2`. See [session.md](session.md) |
+| `locale` | not set | `'es'` or `'en'`: sends `x-veripass-locale`, so codes and notices by email come in the language of the screens. Without it the service reads `Accept-Language` |
 
-With none of the four set, the SDK sends exactly the requests it sent before. Each can also be set
+With none of these set, the SDK sends exactly the requests it sent before. Each can also be set
 on one service (`new XService({ settings: { authContract: 'v2' } })`) or one call.
 
 ## What changes under the auth contract v2

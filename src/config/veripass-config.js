@@ -28,6 +28,7 @@ const EMPTY_CONFIG = Object.freeze({
   tokenContract: undefined,
   rememberDevice: undefined,
   protectedSession: undefined,
+  locale: undefined,
 });
 
 let globalConfig = { ...EMPTY_CONFIG };
@@ -48,6 +49,8 @@ let isConfigured = false;
  * @param {boolean} [config.protectedSession] Keeps the session out of `localStorage`: the access
  *   token in memory, renewed with a refresh token bound to a key this browser cannot export.
  *   Implies the token contract 2. See `docs/session.md`.
+ * @param {string} [config.locale] The language of the host's screens (`en`, `es`): sent as
+ *   `x-veripass-locale` so the messages the service sends, such as codes by email, match them.
  * @returns {Object} The resulting global config (read-only copy).
  */
 export function configureVeripass(config = {}) {
@@ -65,6 +68,7 @@ export function configureVeripass(config = {}) {
   if (config.tokenContract !== undefined) next.tokenContract = config.tokenContract;
   if (config.rememberDevice !== undefined) next.rememberDevice = config.rememberDevice;
   if (config.protectedSession !== undefined) next.protectedSession = config.protectedSession;
+  if (config.locale !== undefined) next.locale = config.locale;
 
   globalConfig = next;
   isConfigured = true;

@@ -24,6 +24,10 @@ test('each contract adds its own header and nothing else', () => {
 
 test('a browser asks to be remembered once and then presents its token', () => {
   assert.deepEqual(buildContractHeaders({ config: { rememberDevice: true } }), { 'x-veripass-device': 'new' });
+  assert.deepEqual(buildContractHeaders({ config: { locale: 'es-CO' } }), { 'x-veripass-locale': 'es' });
+  assert.deepEqual(buildContractHeaders({ config: { locale: ' EN ' } }), { 'x-veripass-locale': 'en' });
+  assert.deepEqual(buildContractHeaders({ config: { locale: '1\n2' } }), {});
+  assert.deepEqual(buildContractHeaders({ config: { locale: { code: 'es' } } }), {});
   assert.deepEqual(buildContractHeaders({ config: { rememberDevice: true }, deviceToken: 'vdv_abc' }), {
     'x-veripass-device': 'vdv_abc',
   });

@@ -7,6 +7,7 @@ export const VERIPASS_HEADERS = Object.freeze({
   tokenContract: 'x-veripass-token-contract',
   ticket: 'x-veripass-ticket',
   device: 'x-veripass-device',
+  locale: 'x-veripass-locale',
 });
 
 export const AUTH_CONTRACTS = Object.freeze({ legacy: null, v2: 'v2' });
@@ -49,7 +50,7 @@ export function carriesThePerson({ session, config = {} } = {}) {
  * empty object: the request is the one the SDK always sent.
  *
  * @param {Object} input
- * @param {Object} input.config What `configureVeripass` holds (`authContract`, `tokenContract`, `rememberDevice`).
+ * @param {Object} input.config What `configureVeripass` holds (`authContract`, `tokenContract`, `rememberDevice`, `locale`).
  * @param {string|null} input.ticket The access ticket waiting to be spent, if any.
  * @param {string|null} input.deviceToken The token of this browser, if the service gave one before.
  * @param {boolean} input.isSession True when the request carries the person's session.
@@ -75,6 +76,12 @@ export function buildContractHeaders({
 
   if (config.rememberDevice) {
     headers[VERIPASS_HEADERS.device] = deviceToken || NEW_DEVICE;
+  }
+
+  const locale = typeof config.locale === 'string' ? config.locale.trim().slice(0, 2).toLowerCase() : '';
+
+  if (/^[a-z]{2}$/.test(locale)) {
+    headers[VERIPASS_HEADERS.locale] = locale;
   }
 
   // A ticket stands in for the session a person does not have yet. With a session it is not sent.
