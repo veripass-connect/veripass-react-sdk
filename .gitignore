@@ -134,3 +134,8 @@ dist
 dist
 *storybook.log
 /storybook-static
+
+# Every environment file except the templates: they carry real addresses and keys.
+.env.*
+!.env.sample
+!.env.example

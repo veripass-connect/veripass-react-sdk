@@ -1,0 +1,24 @@
+# Blocks a pull request that adds a dependency with a known vulnerability.
+# Free on public repositories; a private one needs GitHub Advanced Security.
+# Action pins were written offline: run `node .github/scripts/verify-action-pins.mjs` before enabling.
+name: Dependency review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Review the dependency changes of this pull request
+        uses: actions/dependency-review-action@3b139cfc5fae8b618d3eae3675e383bb1769c019 # v4.5.0
+        with:
+          fail-on-severity: low
+          comment-summary-in-pr: never

@@ -1,21 +1,126 @@
 # @veripass/react-sdk
 
-## Description
+The React components and hooks of Veripass. A product mounts them to sign people in, manage their
+organization and verify who they are, and they talk to the Veripass service for it.
 
-The @veripass/react-sdk is a collection of React-based UI components designed to aid in the development of web applications. This library includes a variety of user interface elements ranging from simple alerts and spinners to more complex components like document viewers and data grids, providing developers with essential tools to create intuitive and engaging user interfaces.
+## How it fits in Veripass
 
-## Installation
+Veripass is an identity service: one identity per person, across organizations, with access decided
+by context, role and risk. It is split into pieces:
 
-Install the library in your project with the following command:
+| Piece | What it does |
+|---|---|
+| Veripass service (backend) | Issues and checks identities, sessions, permissions and verifications. It decides what a person may do, route by route |
+| **This SDK** | The screens a product mounts: access, organization, account security, verification of people and companies, teams, applications, audit, vault |
+| veripass.me | The personal app of a person: their public profile, Present, their security and their vault. Built on this SDK |
+| Client portal | The corporate app: organizations, teams, members, roles, connectors, policies, audit. Built on this SDK |
+| Browser extension | Fills and saves passwords of the vault on other sites. Reuses the vault cryptography of this SDK |
 
-> npm install @veripass/react-sdk
+The SDK holds no tenant, domain or key: the host gives them. Nothing in it is a security boundary;
+the service decides, and the SDK shows what the service answers.
 
-## Components
+## Install
 
-- **VeripassStandardSignin**: A React component designed to handle user authentication via email and password to create an intuitive sign-in experience.
+```bash
+npm install @veripass/react-sdk
+```
 
+Peer dependencies, installed by the host:
 
-For more details on each component, including usage and configuration options, please refer to the full documentation.
+| Package | Versions |
+|---|---|
+| `react` | 17, 18 or 19 |
+| `react-dom` | 17, 18 or 19 |
+| `react-router-dom` | 5, 6 or 7 (optional) |
+
+The SDK brings its own MUI 6, Bootstrap styles namespaced to the SDK, and `@link-loom/react-sdk`.
+
+## Minimal integration
+
+Point the SDK at the service once, wrap the routes that need a session in `AuthProvider`, and mount
+a screen:
+
+```jsx
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider, VeripassAccessSignIn, configureVeripass, useAuth } from '@veripass/react-sdk';
+
+configureVeripass({
+  baseUrl: import.meta.env.VITE_APP_SERVICE_VERIPASS_URL, // the Veripass service
+  apiKey: import.meta.env.VITE_APP_VERIPASS_API_KEY, // the publishable key of your product
+  authContract: 'v2', // every call carries the person; needed once the service enforces its routes
+});
+
+function Home() {
+  const { logout } = useAuth();
+  return <button onClick={() => logout()}>Sign out</button>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/auth/login" element={<VeripassAccessSignIn redirectUrl="/home" />} />
+          <Route path="/home" element={<Home />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+```
+
+`AuthProvider` sends a visitor without a session to `/auth/login` (`loginPath`). It lets a few
+default paths through (`/auth/login`, `/auth/signup`, `/auth/logout`, `/auth/callback`,
+`/setup/workspace`); add the others a visitor must reach, such as a recover-password page, with
+`publicPaths`. `VeripassAccessSignIn` shows only the ways of signing in that the
+person's organization allows, then calls `useAuth().login` and goes to `redirectUrl`. The
+configuration keys and what each one changes are in [docs/transport.md](docs/transport.md); where
+the session lives in the browser is in [docs/session.md](docs/session.md).
+
+## Storybook
+
+```bash
+npm run storybook          # http://localhost:6006
+npm run build-storybook    # static build in storybook-static/
+```
+
+The stories live in `src/stories/` and run every screen against stand-in services, without a
+backend. Many stories have a `play` function that drives the screen; they run when the story is
+opened. There is no headless runner for them in this repository yet.
+
+## Tests
+
+```bash
+npm ci
+node --test tests/
+```
+
+The unit tests use the Node test runner, with no browser. On Node 26 all of them run; on Node 20, 5
+cross-checks against the native ML-KEM and Argon2id of Node 26 are skipped. (`npm test` passes a
+glob that Node 20 does not expand, so call `node --test tests/` directly.)
+
+## Build
+
+```bash
+npm run build   # namespaced Bootstrap CSS, then rollup into dist/
+```
+
+`rollup.config.cjs` reads `.env` and writes three service addresses into the bundle
+(`VERIPASS_PRODUCTION_SERVICE_URL`, `VERIPASS_DEVELOPMENT_SERVICE_URL`, `VERIPASS_LOCAL_SERVICE_URL`).
+They are addresses, not secrets; nothing else from `.env` reaches `dist/`.
+
+## Documentation
+
+| Where | What |
+|---|---|
+| [docs/README.md](docs/README.md) | Index of the SDK documentation: one document per family of components, plus transport, session, passkeys and styles |
+| [docs/transport.md](docs/transport.md) | Configuration, contracts, what the SDK keeps in the browser, failures |
+| [docs/vault.md](docs/vault.md) | The vault, its cryptography and its audit status |
+| [docs/security/rotation-before-opening.md](docs/security/rotation-before-opening.md) | What was checked for secrets before opening the repository |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to work on the SDK, the checks a change must pass, and CI |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+
+## Component notes
 
 ## Tenancy onboarding
 
@@ -164,34 +269,14 @@ Common props: `locale` (`en`, `es`), `ui.theme.brandPrimary`, `ui.copy`, `apiKey
 
 Details in `docs/teams-and-users.md`.
 
-## Development
+## Contributing and security
 
-### Requirements
-
-> npm install -g sass
-
-### Compile
-
-> sass src/styles/_bootstrap-namespaced.scss src/styles/bootstrap-namespaced.css;npm run build
-
-### Debug with Storybook
-
-> npm run storybook
-
-### Publish
-
-⚠️ Compile first!
-
-> npm version patch;npm publish
-
-## Documentation
-
-For detailed information on each component, including the props they accept and the events they emit, refer to the comprehensive documentation provided with the library.
-
-## Contributions
-
-Contributions to the library are welcome. If you wish to contribute, please review the contribution guidelines provided in the repository.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report vulnerabilities
+privately, as [SECURITY.md](SECURITY.md) explains, never in a public issue. Everyone taking part
+follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-This project is licensed under the Apache License. For more details, see the LICENSE file in the repository.
+`package.json` declares **Apache-2.0** and [LICENSE](LICENSE) holds the Apache License 2.0 text.
+**This is a draft:** the license of the open repository is pending the review of the maintainers'
+lawyer and may change before the repository is opened.

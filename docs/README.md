@@ -23,6 +23,7 @@ is planned. What is not built yet is listed at the end of each document.
 | [consent-screens.md](consent-screens.md) | The OAuth consent screen: the model it reads, props, views, what it posts |
 | [organization-switcher.md](organization-switcher.md) | The organization switcher: props, states, the rules of the list and of what the browser remembers, what the service answers about deleted organizations, what changes for a host |
 | [styles.md](styles.md) | What the SDK styles and what it takes from the host: the namespaced Bootstrap, the territory of the SDK, the leaks that were closed, and the classes that still depend on the host |
+| [security/rotation-before-opening.md](security/rotation-before-opening.md) | What was checked for secrets and vulnerable dependencies before opening the repository, what was found and what is left |
 
 The laboratory where these pieces run against a local backend lives in the client portal:
 `reversebytes.veripass.client.webapp/docs/lab.md`. It says how to bring it up, what was seen on
