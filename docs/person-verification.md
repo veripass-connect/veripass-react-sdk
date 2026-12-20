@@ -221,11 +221,40 @@ expired says so (410) and sends the person back to the first device.
 ## The voice
 
 `useVoiceCapture` opens the microphone, asks for a challenge (three phrases to enrol, one to
-confirm) and records each phrase with `MediaRecorder` (Opus at 32 kbps, at most 12 seconds, under
-600 KB). The wave is drawn from an `AnalyserNode` while the person speaks. A browser without
-`MediaRecorder` is told as a device without a microphone. After a failure with tries left the
-phrases are said again from the first; the reasons of the service (`quality`, `phrase`,
-`different_voices`, `replayed`, `synthetic`) each have their sentence.
+confirm) and records each phrase, at most 12 seconds. The wave is drawn from an `AnalyserNode`
+while the person speaks. A browser without Web Audio (`AudioContext`) is told as a device without a
+microphone. After a failure with tries left the phrases are said again from the first; the reasons
+of the service (`quality`, `phrase`, `different_voices`, `replayed`, `synthetic`) each have their
+sentence. A recording in which nothing was heard is not sent: it says "We did not hear anything"
+(`silent`) and the next tap on "Record again" tries again.
+
+### What is sent: WAV, 16 kHz, mono, 16-bit
+
+Each recording in `recordings` of `completeVoice` is the base64 of a WAV file (`audio/wav`): RIFF,
+one channel, 16 000 Hz, 16-bit PCM little-endian, a 44-byte header and nothing after the data. It
+is what the inference service reads (`bsh.veripass.inference.svc`, `docs/contract.md` and
+`engines/onnx/audio.js` there): it decodes no compressed audio, so the WebM/Opus of Chrome or the
+MP4/AAC of Safari that `MediaRecorder` made before were answered 503. It is recorded with the
+browser's own Web Audio, no library, the same in Chrome, Edge, Firefox and Safari:
+
+- One `AudioContext` per open microphone (`shared/voice-recorder.js`), made inside the tap that opens
+  the microphone and resumed there (Safari only lets a context run when it starts in a gesture),
+  and resumed again on each "Record". The recorder and the meter of the wave hang from the same
+  `MediaStreamAudioSourceNode`. Closing the microphone (accepted, out of tries, cancel, voices not
+  offered, unmount) stops the tracks and closes the context.
+- The samples are taken at the rate of the context (44.1 or 48 kHz) by an `AudioWorklet`, averaged
+  to one channel, passed through a windowed-sinc low-pass below 8 kHz and resampled to 16 kHz
+  (no sample is just dropped, so nothing above 8 kHz folds into the voice), then written as WAV.
+  The pure part (`downmixToMono`, `resampleTo`, `encodeWav`, `voiceWavOf`) is
+  `shared/voice-recording.js`, tested in Node.
+- **Content-Security-Policy.** The worklet module is a Blob URL made by the SDK: nothing is
+  fetched. A host with a CSP lets it load with `blob:` in `script-src` (worklets follow
+  `script-src`, not `worker-src`). Without it, or in a browser without `AudioWorklet`, the SDK takes
+  the same samples with a `ScriptProcessorNode` on the main thread: same WAV, the console shows the
+  refused script and the deprecation warning. The microphone itself needs the page to be allowed to
+  use it (`Permissions-Policy: microphone=(self)` or no policy) and HTTPS.
+- Weight: 32 000 bytes a second plus 44. The 12 seconds of a phrase are 384 044 bytes; 18 seconds
+  are 576 044 bytes (562.5 KB), under the 600 KB (614 400 bytes) the service takes per recording.
 
 The enrolment asks for the consent before the first phrase and for a recent proof when the service
 wants one.
@@ -292,7 +321,8 @@ and "Not now".
 `release(stream)`, `grabFrame(video, { maxSide, maxBytes })`, `brightnessOf(video)`,
 `imageOfFile(file, { maxSide, maxBytes })`, `record(stream)` and `listen(stream, onLevel)`. The
 default is `browserMedia` (`shared/media.js`), the only place of the family that touches
-`navigator.mediaDevices`.
+`navigator.mediaDevices`. A stand-in's `record(stream).stop()` answers the base64 of a WAV as above,
+or `''` when nothing was heard.
 
 ## The names that were already exported
 
@@ -347,12 +377,19 @@ prefix, because the verification of organizations already exports
 - `tests/person-verification-flow.test.js`: the readers of the answers, the parts and the screens,
   the form, the outcomes of a document, the limits of weight, the challenges, the ring, the wave,
   the link (fragment, never the query string), the signature and the events.
+- `tests/voice-recording.test.js`: the WAV header byte by byte, the 16-bit values and their clamping,
+  the downmix, the length after resampling from 48 and 44.1 kHz, a 1 kHz and a 3.4 kHz sine kept at
+  their frequency and level, an 11 kHz sine removed instead of folded, and that 18 seconds fit the
+  600 KB of the service.
 - `tests/person-verification-copy.test.js`: the same keys and placeholders in both languages, no
   empty sentence, no "·", the fall of a locale, the overrides of a host, and that every sentence a
   screen asks for exists.
 - `src/stories/identity/person-verification/`: a stand-in service
   (`verificationServicesOf(scenario)`) and stand-in devices (`storyMediaOf(devices)`), with a
-  `play` function per state of the boards, at 1140 px and at 375 px.
+  `play` function per state of the boards, at 1140 px and at 375 px. The stand-in microphone
+  records a short WAV and the stand-in service answers 503 to any recording that is not a WAV, as
+  the inference service does; `devices: { microphone: 'silent' }` records nothing
+  (`VeripassVoiceEnrolment` / `NothingHeard`).
 
 Run the tests with `node --test tests/`.
 
@@ -365,8 +402,14 @@ Run the tests with `node --test tests/`.
   microphone. Nine of them were looked at by eye against the boards, at 1140 and 375 px: the
   assistant (document, face, link to the phone, result), the card, the account panel and the
   phone page. The other stories were not looked at.
-- No real camera, microphone, `MediaRecorder` or pointer was used. The capture code runs in the
-  stories only against the stand-ins.
+- No real camera, microphone or pointer was used; the stories run against the stand-ins.
+- The WAV recorder (2026-12-20) ran in Chromium only: with an oscillator as microphone (worklet,
+  and `ScriptProcessorNode` under a CSP without `blob:`; a 700 Hz tone came out at 700 Hz, 16 kHz
+  mono, the context closed after release; 18 s gave 575 362 bytes) and with the fake microphone of
+  headless Chrome through `browserMedia` (`getUserMedia`, WAV, tracks ended and context closed on
+  release). A WAV it writes was read by `decodeAudio` of the inference service. Not run in Firefox
+  or Safari, not with a real microphone, and not against the backend: the start of the context
+  outside a tap in Safari (the challenge records as soon as it opens) is the open point.
 - Nothing was run against the backend. The shapes of the answers come from the contract; the
   routes of the link to the phone exist in the backend with their own tests
   (`tests/security/person-verification-handoff.test.js`), and the two sides have not met.

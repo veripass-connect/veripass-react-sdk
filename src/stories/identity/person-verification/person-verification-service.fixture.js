@@ -3,6 +3,8 @@
  * kept in memory that answers what the real services answer, and a camera and a microphone that
  * need no hardware, so a story reaches any state and its changes stay. Stories only.
  */
+import { base64OfBytes, encodeWav } from '@components/identity/person-verification/shared/voice-recording';
+
 import { securityServicesOf } from '../../security/account/security-service.fixture';
 
 const MINUTE = 60 * 1000;
@@ -21,13 +23,23 @@ export const PERSON = {
 
 /** A picture of one pixel: enough for a preview, and base64 the hooks accept as a sample. */
 const PICTURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const RECORDING = 'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYEC';
+/** A fifth of a second of a 220 Hz tone as the browser sends it: a 16 kHz mono 16-bit WAV. */
+const RECORDING = base64OfBytes(
+  encodeWav(Float32Array.from({ length: 3200 }, (unused, index) => 0.3 * Math.sin((2 * Math.PI * 220 * index) / 16000))),
+);
 const LEVELS = [0.2, 0.55, 0.8, 0.4, 0.65, 0.9, 0.3, 0.5];
 const DARK = 20;
 const BRIGHT = 180;
 const FILE_LIMIT = 20 * 1024 * 1024;
 const FOREVER = 24 * 60 * MINUTE;
 const STREAM = Object.freeze({ getTracks: () => [] });
+
+/** Whether a recording is a WAV, the only kind the inference service reads. Anything else answers 503 there. */
+const isWav = (base64) => {
+  const head = atob(String(base64 || '').slice(0, 16));
+
+  return head.slice(0, 4) === 'RIFF' && head.slice(8, 12) === 'WAVE';
+};
 
 const dayAt = (year, month, day) => new Date(year, month - 1, day, 10, 0, 0).getTime();
 const ok = (result) => ({ success: true, status: 200, result, transport: {} });
@@ -388,11 +400,13 @@ export function verificationServicesOf({
             store.hasFace = true;
           }),
         ),
-      completeVoice: () =>
+      completeVoice: ({ recordings = [] } = {}) =>
         run('voice', () =>
-          decide(store.voiceTries, () => {
-            store.hasVoice = true;
-          }),
+          recordings.length && recordings.every(isWav)
+            ? decide(store.voiceTries, () => {
+                store.hasVoice = true;
+              })
+            : refused(503),
         ),
       remove: ({ modality }) =>
         guarded('remove', () => {
@@ -411,7 +425,7 @@ export function verificationServicesOf({
  *
  * @param {Object} [devices]
  * @param {string} [devices.camera='ok'] `ok`, `none` (no camera) or `denied` (the browser blocked it).
- * @param {string} [devices.microphone='ok'] The same for the microphone.
+ * @param {string} [devices.microphone='ok'] The same for the microphone, or `silent`: it opens but records nothing.
  * @param {boolean} [devices.isDark=false] Whether the camera sees too little light.
  */
 export function storyMediaOf({ camera = 'ok', microphone = 'ok', isDark = false } = {}) {
@@ -425,7 +439,7 @@ export function storyMediaOf({ camera = 'ok', microphone = 'ok', isDark = false 
 
   return {
     openCamera: () => opened(camera),
-    openMicrophone: () => opened(microphone),
+    openMicrophone: () => opened(microphone === 'silent' ? 'ok' : microphone),
     attach: () => {},
     release: () => {},
     grabFrame: () => ({ base64: PICTURE, luminance }),
@@ -439,7 +453,7 @@ export function storyMediaOf({ camera = 'ok', microphone = 'ok', isDark = false 
         ? { ok: true, base64: PICTURE, preview: `data:image/png;base64,${PICTURE}`, problem: '' }
         : { ok: false, problem: 'not_image' };
     },
-    record: () => ({ stop: async () => RECORDING }),
+    record: () => ({ stop: async () => (microphone === 'silent' ? '' : RECORDING) }),
     listen: (stream, onLevel) => {
       let heard = 0;
       const timer = setInterval(() => {

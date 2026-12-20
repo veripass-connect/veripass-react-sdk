@@ -145,6 +145,18 @@ export const OutOfTries = {
   },
 };
 
+export const NothingHeard = {
+  parameters: { devices: { microphone: 'silent' } },
+  play: async ({ canvasElement }) => {
+    const { dialog } = await begin(canvasElement);
+
+    await say(dialog);
+    await see(dialog, 'No escuchamos nada. Revisa que el micrófono esté encendido y graba de nuevo');
+    await see(dialog, 'Frase 1 de 3');
+    await expect(await dialog.findByRole('button', { name: 'Grabar de nuevo' })).toBeEnabled();
+  },
+};
+
 export const WithoutAMicrophone = {
   parameters: { devices: { microphone: 'none' } },
   play: async ({ canvasElement }) => {
