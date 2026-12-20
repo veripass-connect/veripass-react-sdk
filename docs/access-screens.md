@@ -47,6 +47,7 @@ screens without changing a line; it must look at them once.
 | `ui.heroImage` | `{ src, alt, title, subtitle }`. Without it the screen is the form alone, narrower |
 | `ui.logo.src`, `organization.logoSrc` | Logo of the host. The Veripass logo when there is none |
 | `ui.copy` | Any text, by the same keys as `ACCESS_COPY.en`. Merged over the locale; unknown keys are ignored |
+| `ui.applicationName` | The name of the product, said to a person it does not know yet. Without it: "this application" |
 | `locale` | `en` (default) or `es`. A regional tag (`es-CO`) falls to its base, then to `en` |
 | `onNavigate(target, event)` | Called instead of following a link. Targets: `sign-up`, `recover`, `sign-in`. Without it the link follows its `href` (`registerUrl`, `recoverUrl`, `signInUrl`, `loginUrl`) |
 | `apiKey`, `environment` | As in every component of the SDK. Without `apiKey` the one of `configureVeripass` is used |
@@ -66,6 +67,7 @@ outcome (`readSignInAnswer`, `readSignUpAnswer`, `readNewPasswordAnswer`, `readA
 |---|---|
 | 461, 462, 464 | "The email or the password do not match", under the password |
 | 463, 466, 467 | Signed in; the host routes the onboarding |
+| 467 (`needs_app_registration`) when the screen cannot register | "Your account does not have access to {application} yet": the organization to ask, the email, back to the sign-in. Drawn when the host gives no `onSignedIn` and no `registersInApp`, or the registration was refused (KI-89, boards 458 and 459) |
 | 468 | The second step, with the first way the person has and the others listed |
 | 469 | "That code is not right", under the boxes |
 | 470 | A screen that says the organization does not allow it, with no detail |

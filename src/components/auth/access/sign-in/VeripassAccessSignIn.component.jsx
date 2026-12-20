@@ -4,6 +4,7 @@ import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import PasswordOutlinedIcon from '@mui/icons-material/PasswordOutlined';
 import PhonelinkLockOutlinedIcon from '@mui/icons-material/PhonelinkLockOutlined';
@@ -75,7 +76,7 @@ const providerMarkOf = (provider) =>
  *
  * @component
  * @param {Object} props
- * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showRegister`, `showForgotPass`, `providers`. Merged over the defaults.
+ * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showRegister`, `showForgotPass`, `providers`, `applicationName` (the name of the product, for a person it does not know). Merged over the defaults.
  * @param {string} [props.locale='en'] Language of the texts (`en`, `es`).
  * @param {{ name?: string, logoSrc?: string, slogan?: string }} [props.organization]
  * @param {string} [props.organizationSlug] When the product already knows the organization.
@@ -133,6 +134,7 @@ export const VeripassAccessSignIn = ({
     redirectUrl,
     opensWithCode,
     registersInApp,
+    hostRoutesOnboarding: Boolean(onSignedIn),
     onFederatedRedirect,
     approvalService,
     onSignedIn: (session) => (onSignedIn ? onSignedIn(session) : authProvider?.login({ user: session || {}, redirectUrl })),
@@ -147,6 +149,7 @@ export const VeripassAccessSignIn = ({
   const isDirectoryDown = error?.key === 'directoryUnreachable';
   const hasDirectoryError = isDirectoryPassword && error?.where === 'password' && error.key === 'badDirectoryCredential';
   const organizationName = options.organizationName || organization?.name || copy.signIn.yourOrganization;
+  const applicationName = ui?.applicationName || copy.notRegistered.thisApplication;
   const showPasskey = options.methods.passkey && !isDirectoryDown;
   const asksDirectoryUser = isDirectoryPassword && Boolean(directory?.asksUsername);
   // The first field of the form takes the focus, unless what is wrong is in the second.
@@ -730,6 +733,25 @@ export const VeripassAccessSignIn = ({
             {copy.providerOnly.hint}
           </AccessHint>
         </AccessStack>
+      </AccessStack>
+    ),
+
+    [ACCESS_VIEWS.notRegistered]: () => (
+      <AccessStack gap={20} ref={formRef}>
+        <AccessMark tone="info" glyph={LockOutlinedIcon} />
+        <AccessHeading
+          title={fill(copy.notRegistered.title, { application: applicationName })}
+          lead={copy.notRegistered.lead}
+          colors={colors}
+          headingRef={headingRef}
+        />
+        <AccessHint colors={colors}>
+          {fill(copy.notRegistered.hint, { organization: organizationName, application: applicationName })}
+        </AccessHint>
+        <AccessIdentityChip email={flow.email} changeLabel={copy.common.change} onChange={actions.restart} colors={colors} />
+        <AccessSecondaryButton colors={colors} onClick={actions.restart}>
+          {copy.common.backToSignIn}
+        </AccessSecondaryButton>
       </AccessStack>
     ),
 

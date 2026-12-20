@@ -361,3 +361,47 @@ test('the texts of the directory name the organization and end in one full stop'
     'Acme inicia sesión con la contraseña de su directorio.',
   );
 });
+
+test('a person the product does not know: register, let the host route, or say so (KI-89)', async () => {
+  const { APP_REGISTRATION_STEPS, appRegistrationStepOf } = await import('../src/components/auth/access/shared/access-flow.js');
+  const unknown = readSignInAnswer({
+    success: true,
+    status: 200,
+    result: { token: null, identity: 'user-1', authorization: { decision: 'needs_app_registration' } },
+  });
+  const joining = readSignInAnswer({
+    success: true,
+    status: 200,
+    result: { token: null, identity: 'user-1', authorization: { decision: 'needs_organization_join' } },
+  });
+  const refused = readSignInAnswer({ success: false, status: 403 });
+
+  assert.equal(appRegistrationStepOf({ read: unknown, registersInApp: true }), APP_REGISTRATION_STEPS.register);
+  assert.equal(appRegistrationStepOf({ read: unknown, hostRoutesOnboarding: true }), APP_REGISTRATION_STEPS.host);
+  assert.equal(appRegistrationStepOf({ read: unknown }), APP_REGISTRATION_STEPS.notRegistered);
+  assert.equal(
+    appRegistrationStepOf({ read: unknown, registersInApp: true, isRegistered: true, hostRoutesOnboarding: true }),
+    APP_REGISTRATION_STEPS.notRegistered,
+  );
+  assert.equal(
+    appRegistrationStepOf({ read: refused, registersInApp: true, isRegistered: true }),
+    APP_REGISTRATION_STEPS.notRegistered,
+  );
+  assert.equal(appRegistrationStepOf({ read: refused }), null);
+  assert.equal(appRegistrationStepOf({ read: joining }), null);
+  assert.equal(appRegistrationStepOf({ read: readSignInAnswer(null), registersInApp: true, isRegistered: true }), null);
+});
+
+test('the screen of a person the product does not know has its texts in both languages (KI-89)', () => {
+  for (const locale of ['en', 'es']) {
+    const copy = accessCopyOf({ locale });
+
+    assert.ok(copy.notRegistered.title.includes('{application}'));
+    assert.ok(copy.notRegistered.hint.includes('{organization}'));
+    assert.ok(copy.notRegistered.lead && copy.notRegistered.thisApplication);
+  }
+  assert.equal(
+    fill(accessCopyOf({ locale: 'es' }).notRegistered.title, { application: 'Acme Nómina' }),
+    'Tu cuenta todavía no tiene acceso a Acme Nómina',
+  );
+});

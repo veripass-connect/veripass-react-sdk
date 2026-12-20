@@ -4,9 +4,11 @@ import { PASSKEY_ERRORS, getPasskey, isPasskeySupported } from '@/utils/webauthn
 
 import {
   ACCESS_VIEWS,
+  APP_REGISTRATION_STEPS,
   PASSWORD_SOURCES,
   SECOND_METHODS,
   SIGN_IN_OUTCOMES,
+  appRegistrationStepOf,
   domainOf,
   isDirectoryUnavailable,
   isEmail,
@@ -34,8 +36,6 @@ const absoluteUrlOf = (address) => {
   return `${window.location.origin}${address || ''}`;
 };
 
-const isAppRegistration = (session) => session?.authorization?.decision === 'needs_app_registration' && Boolean(session.identity);
-
 /**
  * The sign-in of a person, as a state the screen draws: which view, what is being done, what went
  * wrong and where. It owns every request; the screen owns nothing but what is typed.
@@ -60,6 +60,7 @@ export const useAccessSignIn = ({
   redirectUrl = '',
   opensWithCode = false,
   registersInApp = false,
+  hostRoutesOnboarding = false,
   onSignedIn,
   onFederatedRedirect = null,
   approvalService = null,
@@ -187,13 +188,20 @@ export const useAccessSignIn = ({
         [SIGN_IN_OUTCOMES.failed]: { key: 'failed', where: 'form' },
       };
 
-      if (read.outcome === SIGN_IN_OUTCOMES.onboarding && registersInApp && !isRegistered && isAppRegistration(read.session)) {
+      const registration = appRegistrationStepOf({ read, registersInApp, isRegistered, hostRoutesOnboarding });
+
+      if (registration === APP_REGISTRATION_STEPS.register) {
         const registered = await standard()
           .registerApp({ identity: read.session.identity })
           .catch(() => null);
 
         // Registered, the answer is a sign-in like any other: it may still owe a second step.
         return settle(registered, { where, isRegistered: true });
+      }
+
+      if (registration === APP_REGISTRATION_STEPS.notRegistered) {
+        setView(ACCESS_VIEWS.notRegistered);
+        return read;
       }
 
       if (read.outcome === SIGN_IN_OUTCOMES.signedIn || read.outcome === SIGN_IN_OUTCOMES.onboarding) {
@@ -220,7 +228,7 @@ export const useAccessSignIn = ({
       setError(failures[read.outcome] || failures[SIGN_IN_OUTCOMES.failed]);
       return read;
     },
-    [onSignedIn, openSecond, lock, registersInApp, standard],
+    [onSignedIn, openSecond, lock, registersInApp, hostRoutesOnboarding, standard],
   );
 
   /** Sends the sign-in code to an address and moves to the view that takes it. */

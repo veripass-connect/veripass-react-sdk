@@ -106,6 +106,12 @@ export const ACCESS_COPY = {
       noticeUnnamed: 'Your organization signs in with its own identity provider.',
       hint: 'We take you to the sign-in page of your organization.',
     },
+    notRegistered: {
+      title: 'Your account does not have access to {application} yet',
+      lead: 'You signed in well with your Veripass account, but this application only takes the people its organization registers. Nothing changed in your account.',
+      hint: 'Ask whoever administers {organization} to give you access to {application} with this email:',
+      thisApplication: 'this application',
+    },
     denied: {
       title: 'You cannot sign in from here',
       lead: 'Your email and your password are right, but the access rules of your organization do not allow this sign-in.',
@@ -305,6 +311,12 @@ export const ACCESS_COPY = {
       notice: '{organization} inicia sesión con su propio proveedor de identidad.',
       noticeUnnamed: 'Tu organización inicia sesión con su propio proveedor de identidad.',
       hint: 'Te llevamos a la página de acceso de tu organización.',
+    },
+    notRegistered: {
+      title: 'Tu cuenta todavía no tiene acceso a {application}',
+      lead: 'Entraste bien con tu cuenta de Veripass, pero esta aplicación solo recibe a las personas que su organización registra. No se cambió nada en tu cuenta.',
+      hint: 'Pide a quien administra {organization} que te dé acceso a {application} con este correo:',
+      thisApplication: 'esta aplicación',
     },
     denied: {
       title: 'No puedes entrar desde aquí',

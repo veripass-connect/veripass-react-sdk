@@ -10,6 +10,7 @@ export const ACCESS_VIEWS = Object.freeze({
   proveEmail: 'prove-email',
   providerOnly: 'provider-only',
   denied: 'denied',
+  notRegistered: 'not-registered',
 });
 
 export const SIGN_IN_OUTCOMES = Object.freeze({
@@ -129,6 +130,43 @@ export function readSignInAnswer(answer) {
   }
 
   return { outcome: SIGN_IN_OUTCOMES.failed, status };
+}
+
+export const APP_REGISTRATION_STEPS = Object.freeze({ register: 'register', notRegistered: 'not-registered', host: 'host' });
+
+const isAppRegistrationRead = (read) =>
+  read?.outcome === SIGN_IN_OUTCOMES.onboarding &&
+  read.session?.authorization?.decision === 'needs_app_registration' &&
+  Boolean(read.session.identity);
+
+/**
+ * What follows an answer that says the person is not registered in the product (KI-89), or `null`
+ * when the answer is about something else.
+ *
+ * - `register`: the screen registers the person (`registersInApp`) and reads the new answer.
+ * - `host`: the host routes it (`onSignedIn` given, and the screen does not register).
+ * - `notRegistered`: the screen says the application does not know the account. Also after a
+ *   registration the service refused (403: the organization admits people by invitation) or that
+ *   left the person still unregistered.
+ */
+export function appRegistrationStepOf({ read, registersInApp = false, isRegistered = false, hostRoutesOnboarding = false }) {
+  if (isRegistered && read?.outcome === SIGN_IN_OUTCOMES.failed && read.status === 403) {
+    return APP_REGISTRATION_STEPS.notRegistered;
+  }
+
+  if (!isAppRegistrationRead(read)) {
+    return null;
+  }
+
+  if (registersInApp && !isRegistered) {
+    return APP_REGISTRATION_STEPS.register;
+  }
+
+  if (hostRoutesOnboarding && !registersInApp) {
+    return APP_REGISTRATION_STEPS.host;
+  }
+
+  return APP_REGISTRATION_STEPS.notRegistered;
 }
 
 /**
