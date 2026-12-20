@@ -1,0 +1,204 @@
+import React, { useMemo, useRef } from 'react';
+import { expect, fn, userEvent } from '@storybook/test';
+import { VeripassSignInApprovalWait } from '@components/auth/access/sign-in/approval/VeripassSignInApprovalWait.component';
+import { APPROVAL_WAIT_STATES } from '@components/auth/access/sign-in/approval/useSignInApprovalWait.hook';
+import { accessCopyOf } from '@components/auth/access/shared/access.copy';
+import { accessThemeOf } from '@components/auth/access/shared/access-theme';
+import { VeripassSignInApprovalRequest } from '@components/security/sign-in-approval/VeripassSignInApprovalRequest.component';
+import { SIGN_IN_APPROVAL_PHONE_EVENTS } from '@services';
+
+import { securityDecorator } from '../security/account/security-story.helpers';
+import { securityServicesOf } from '../security/account/security-service.fixture';
+import { NARROW, WIDE, atWidth, click, dialogOf, pageOf, see } from './vault-story.helpers';
+
+const RIGHT = 47;
+const ok = (result) => ({ success: true, status: 200, result });
+
+/* The sign-in screen that waits */
+
+const Wait = ({ status, locale = 'es', ...props }) => {
+  const copy = useMemo(() => accessCopyOf({ locale }), [locale]);
+  const colors = useMemo(() => accessThemeOf(), []);
+  const headingRef = useRef(null);
+
+  return (
+    <div
+      className="veripass"
+      style={{ maxWidth: 420, margin: '40px auto', padding: 24, background: '#ffffff', borderRadius: 16 }}
+    >
+      <VeripassSignInApprovalWait
+        approval={{ status, number: String(RIGHT), secondsLeft: 112, total: 120 }}
+        email="laura.gomez@acme.co"
+        copy={copy}
+        colors={colors}
+        headingRef={headingRef}
+        hasOtherMethods
+        {...props}
+      />
+    </div>
+  );
+};
+
+export default {
+  title: 'Vault/SignInApproval',
+  parameters: { layout: 'fullscreen', width: WIDE },
+  decorators: [securityDecorator],
+};
+
+const waitStory = (status, check) => ({
+  render: (args) => (
+    <Wait status={status} onAgain={args.onAgain} onOtherMethod={args.onOtherMethod} onChangeEmail={args.onChangeEmail} />
+  ),
+  args: { onAgain: fn(), onOtherMethod: fn(), onChangeEmail: fn() },
+  play: async ({ canvasElement, args }) => check(pageOf(canvasElement), args),
+});
+
+const waiting = waitStory(APPROVAL_WAIT_STATES.waiting, async (page, args) => {
+  await see(page, 'Aprueba en tu celular');
+  await expect(page.getByRole('img', { name: `Número ${RIGHT}` })).toBeVisible();
+  await see(page, 'Esperando tu respuesta. Vence en 1:52');
+  await userEvent.click(page.getByText('Usar otro método'));
+  await expect(args.onOtherMethod).toHaveBeenCalled();
+});
+export const WaitScreen = atWidth(waiting, WIDE);
+export const WaitScreenPhone = atWidth(waiting, NARROW);
+
+const denied = waitStory(APPROVAL_WAIT_STATES.denied, async (page, args) => {
+  await see(page, 'No se aprobó');
+  await see(page, 'No entraste. Si fuiste tú, vuelve a pedir la aprobación o usa otro método.');
+  await click(page, 'Pedir otra aprobación');
+  await expect(args.onAgain).toHaveBeenCalled();
+});
+export const WaitDenied = atWidth(denied, WIDE);
+export const WaitDeniedPhone = atWidth(denied, NARROW);
+
+const expired = waitStory(APPROVAL_WAIT_STATES.expired, async (page) => {
+  await see(page, 'La solicitud venció');
+  await see(page, 'Pasaron 2 minutos sin respuesta en veripass.me.');
+});
+export const WaitExpired = atWidth(expired, WIDE);
+export const WaitExpiredPhone = atWidth(expired, NARROW);
+
+/* veripass.me: the request on the phone */
+
+const requestOf = (seconds = 100) => ({
+  id: 'sap-0001',
+  choices: [12, RIGHT, 85],
+  expires_at: new Date(Date.now() + seconds * 1000).toISOString(),
+  application_name: 'Portal de Veripass',
+  organization_name: 'Acme S.A.S.',
+  requester: { user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', country: 'CO' },
+});
+
+/** The approval service of veripass.me over one request; a wrong number cancels it, as the server does. */
+const phoneServiceOf = ({ seconds = 100, isLive = false } = {}) => ({
+  get: async () => ok({ items: isLive ? [] : [requestOf(seconds)] }),
+  watchRequests: ({ signal, onEvent }) =>
+    new Promise((resolve) => {
+      if (isLive) {
+        setTimeout(() => onEvent({ name: SIGN_IN_APPROVAL_PHONE_EVENTS.requested, data: requestOf(seconds) }), 300);
+      }
+
+      signal.addEventListener('abort', () => resolve({ success: true }));
+    }),
+  decide: async ({ decision, number }) => {
+    if (decision === 'deny') {
+      return ok({ id: 'sap-0001', status: 'denied' });
+    }
+
+    return number === RIGHT ? ok({ id: 'sap-0001', status: 'approved' }) : { success: false, status: 400, result: null };
+  },
+});
+
+const Phone = ({ scenario, ...args }) => {
+  const service = useMemo(() => phoneServiceOf(scenario), [scenario]);
+  const services = useMemo(() => securityServicesOf({ isProofFresh: true }), []);
+
+  return (
+    <div style={{ minHeight: 700 }}>
+      <VeripassSignInApprovalRequest locale="es" service={service} services={services} {...args} />
+    </div>
+  );
+};
+
+const phoneStory = (scenario, check) => ({
+  render: (args) => <Phone scenario={scenario} {...args} />,
+  args: { onShowSessions: fn(), onReviewSecurity: fn(), onChangePassword: fn() },
+  play: async ({ canvasElement, args }) => check(pageOf(canvasElement), args),
+});
+
+const openRequest = async (page) => {
+  await see(page, 'Alguien intenta entrar con tu cuenta desde Chrome en Windows.');
+  await click(page, 'Revisar');
+
+  return dialogOf(page, 'Solicitud de inicio de sesión');
+};
+
+const toast = phoneStory({ isLive: true }, async (page) => {
+  await see(page, 'Alguien intenta entrar con tu cuenta desde Chrome en Windows.');
+  await expect(page.getByRole('button', { name: 'Revisar' })).toBeVisible();
+});
+export const Toast = atWidth(toast, WIDE);
+export const ToastPhone = atWidth(toast, NARROW);
+
+const request = phoneStory({}, async (page) => {
+  const dialog = await openRequest(page);
+
+  await see(dialog, '¿Eres tú quien está entrando?');
+  await see(dialog, 'Portal de Veripass, Acme S.A.S.');
+  await see(dialog, 'Colombia');
+  await expect(dialog.getAllByRole('button', { pressed: false }).length).toBe(3);
+  await expect(dialog.queryByText(/\d+\.\d+\.\d+\.\d+/)).toBeNull();
+});
+export const Request = atWidth(request, WIDE);
+export const RequestPhone = atWidth(request, NARROW);
+
+const chosen = phoneStory({}, async (page) => {
+  const dialog = await openRequest(page);
+
+  await userEvent.click(dialog.getByRole('button', { name: String(RIGHT) }));
+  await see(dialog, 'Confirma con tu huella, tu rostro o el PIN de este celular.');
+  await expect(dialog.getByRole('button', { name: String(RIGHT) })).toHaveAttribute('aria-pressed', 'true');
+});
+export const Chosen = atWidth(chosen, WIDE);
+export const ChosenPhone = atWidth(chosen, NARROW);
+
+const approved = phoneStory({}, async (page, args) => {
+  const dialog = await openRequest(page);
+
+  await userEvent.click(dialog.getByRole('button', { name: String(RIGHT) }));
+  await click(dialog, 'Aprobar con passkey');
+  await see(dialog, 'Aprobado');
+  await click(dialog, 'Ver mis sesiones');
+  await expect(args.onShowSessions).toHaveBeenCalled();
+});
+export const Approved = atWidth(approved, WIDE);
+export const ApprovedPhone = atWidth(approved, NARROW);
+
+const wrongNumber = phoneStory({}, async (page) => {
+  const dialog = await openRequest(page);
+
+  await userEvent.click(dialog.getByRole('button', { name: '12' }));
+  await click(dialog, 'Aprobar con passkey');
+  await see(dialog, 'Ese no era el número');
+});
+export const WrongNumber = atWidth(wrongNumber, WIDE);
+export const WrongNumberPhone = atWidth(wrongNumber, NARROW);
+
+const deniedOnPhone = phoneStory({}, async (page) => {
+  const dialog = await openRequest(page);
+
+  await click(dialog, 'No soy yo');
+  await see(dialog, 'Nadie entró');
+  await see(dialog, /Negaste el inicio de sesión desde Chrome en Windows, en Colombia/);
+});
+export const Denied = atWidth(deniedOnPhone, WIDE);
+export const DeniedPhone = atWidth(deniedOnPhone, NARROW);
+
+const expiredOnPhone = phoneStory({ seconds: 3 }, async (page) => {
+  const dialog = await openRequest(page);
+
+  await see(dialog, 'Esta solicitud venció');
+});
+export const Expired = atWidth(expiredOnPhone, WIDE);
+export const ExpiredPhone = atWidth(expiredOnPhone, NARROW);

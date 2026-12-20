@@ -300,6 +300,29 @@ export {
   securityBiometricsCopyOf,
 } from './components/security/account/biometrics/security-biometrics.copy.js';
 
+/* Vault: personal (veripass.me), organization and team vaults (portal), encrypted on the device */
+export { VeripassVault } from './components/vault/personal/VeripassVault.component.jsx';
+export { useVault } from './components/vault/personal/useVault.hook.jsx';
+export { VeripassOrganizationVaults } from './components/vault/organization/VeripassOrganizationVaults.component.jsx';
+export { useOrganizationVaults } from './components/vault/organization/useOrganizationVaults.hook.jsx';
+export { useVaultServices, useVaultBase, useVaultLook } from './components/vault/shared/useVaultServices.hook.jsx';
+export { VAULT_COPY, vaultCopyOf } from './components/vault/shared/vault.copy.js';
+export { VAULT_EVENTS, VAULT_STAGES, VAULT_KINDS } from './components/vault/shared/vault-flow.js';
+export * as vaultCrypto from './utils/vault-crypto/index.js';
+
+/* Approving a sign-in from veripass.me: the wait of the sign-in screen and the request on the phone */
+export { VeripassSignInApprovalWait } from './components/auth/access/sign-in/approval/VeripassSignInApprovalWait.component.jsx';
+export {
+  useSignInApprovalWait,
+  APPROVAL_WAIT_STATES,
+} from './components/auth/access/sign-in/approval/useSignInApprovalWait.hook.jsx';
+export { VeripassSignInApprovalRequest } from './components/security/sign-in-approval/VeripassSignInApprovalRequest.component.jsx';
+export {
+  useSignInApprovalRequests,
+  APPROVAL_REQUEST_STATES,
+} from './components/security/sign-in-approval/useSignInApprovalRequests.hook.jsx';
+export { SIGN_IN_APPROVAL_COPY, signInApprovalCopyOf } from './components/security/sign-in-approval/sign-in-approval.copy.js';
+
 import './styles/fonts.css';
 import './styles/styles.css';
 import './styles/bootstrap-namespaced.css';

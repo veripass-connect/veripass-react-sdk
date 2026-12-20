@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
+import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import PasswordOutlinedIcon from '@mui/icons-material/PasswordOutlined';
@@ -9,6 +10,7 @@ import PhonelinkLockOutlinedIcon from '@mui/icons-material/PhonelinkLockOutlined
 import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 import { useAuth } from '@hooks/useAuth.hook';
 
+import { VeripassSignInApprovalWait } from './approval/VeripassSignInApprovalWait.component';
 import { ACCESS_VIEWS, PASSWORD_SOURCES, SECOND_METHODS, formatCountdown, initialsOf, isSentCode } from '../shared/access-flow';
 import { accessCopyOf, fill } from '../shared/access.copy';
 import { accessThemeOf } from '../shared/access-theme';
@@ -35,6 +37,7 @@ import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.compone
 import { useAccessSignIn } from './useAccessSignIn.hook';
 
 const SECOND_ICONS = {
+  [SECOND_METHODS.approval]: PhoneIphoneOutlinedIcon,
   [SECOND_METHODS.authenticator]: PhonelinkLockOutlinedIcon,
   [SECOND_METHODS.passkey]: FingerprintOutlinedIcon,
   [SECOND_METHODS.emailCode]: MailOutlineOutlinedIcon,
@@ -89,6 +92,7 @@ const providerMarkOf = (provider) =>
  * @param {function(Object): void} [props.onSignedIn] Replaces the default, which is `useAuth().login`.
  * @param {boolean} [props.registersInApp=false] Registers in this product, with the least privilege, a person the service says is not registered yet.
  * @param {{ person: { name?: string, email: string }, onUseAnotherAccount?: function(): void }} [props.unlock] Draws the screen for a person already known, who proves it again. Used by `VeripassAccessUnlock`.
+ * @param {Object} [props.approvalService] A stand-in of `SignInApprovalService` for approving the second step in veripass.me (tests, stories).
  */
 export const VeripassAccessSignIn = ({
   ui = null,
@@ -109,6 +113,7 @@ export const VeripassAccessSignIn = ({
   onSignedIn = null,
   registersInApp = false,
   unlock = null,
+  approvalService = null,
 }) => {
   const authProvider = useAuth();
   const copy = useMemo(() => accessCopyOf({ locale, copy: ui?.copy }), [locale, ui?.copy]);
@@ -129,6 +134,7 @@ export const VeripassAccessSignIn = ({
     opensWithCode,
     registersInApp,
     onFederatedRedirect,
+    approvalService,
     onSignedIn: (session) => (onSignedIn ? onSignedIn(session) : authProvider?.login({ user: session || {}, redirectUrl })),
   });
   const { view, actions, error, lock, resend, second, options } = flow;
@@ -590,6 +596,22 @@ export const VeripassAccessSignIn = ({
     ),
 
     [ACCESS_VIEWS.second]: () => {
+      if (second.method === SECOND_METHODS.approval) {
+        return (
+          <VeripassSignInApprovalWait
+            approval={flow.approval}
+            email={flow.email}
+            copy={copy}
+            colors={colors}
+            headingRef={headingRef}
+            hasOtherMethods={otherSecondMethods.length > 0}
+            onChangeEmail={useAnotherAccount}
+            onAgain={actions.requestApproval}
+            onOtherMethod={() => actions.chooseSecondMethod(otherSecondMethods[0]?.method)}
+          />
+        );
+      }
+
       const isPasskey = second.method === SECOND_METHODS.passkey;
       const isTyped = second.method === SECOND_METHODS.recoveryCode || second.method === SECOND_METHODS.password;
       const isPassword = second.method === SECOND_METHODS.password;

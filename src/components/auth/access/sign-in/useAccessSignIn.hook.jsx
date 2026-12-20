@@ -17,6 +17,7 @@ import {
 } from '../shared/access-flow';
 import { markFederatedStart } from '../shared/federated-start';
 import { useCountdown } from '../shared/useCountdown.hook';
+import { useSignInApprovalWait } from './approval/useSignInApprovalWait.hook';
 
 const RESEND_WAIT_SECONDS = 60;
 const CODE_LENGTH = 6;
@@ -61,6 +62,7 @@ export const useAccessSignIn = ({
   registersInApp = false,
   onSignedIn,
   onFederatedRedirect = null,
+  approvalService = null,
 }) => {
   const [view, setView] = useState(ACCESS_VIEWS.identify);
   const [email, setEmail] = useState(initialEmail || '');
@@ -78,6 +80,14 @@ export const useAccessSignIn = ({
 
   const standard = useCallback(() => new AuthStandardService({ apiKey, settings: { environment } }), [apiKey, environment]);
   const federated = useCallback(() => new AuthFederatedService({ apiKey, settings: { environment } }), [apiKey, environment]);
+  const settleRef = useRef(null);
+  // The phone approved: the stream carries the answer of the finished sign-in, read like a correct code.
+  const approval = useSignInApprovalWait({
+    apiKey,
+    environment,
+    service: approvalService,
+    onApproved: (answer) => settleRef.current?.(standard().rememberConnection(answer), { where: 'form' }),
+  });
 
   // Back to true on every mount: React in strict mode mounts twice, and a flag left false would keep
   // the screen busy for good.
@@ -155,11 +165,16 @@ export const useAccessSignIn = ({
       setSecond({ ticket: secondFactor.ticket, methods: secondFactor.methods, method: entry?.method || null, challengeId: null });
       setView(isEmailProof ? ACCESS_VIEWS.proveEmail : ACCESS_VIEWS.second);
 
+      if (entry?.method === SECOND_METHODS.approval && !isEmailProof) {
+        approval.request(secondFactor.ticket);
+        return;
+      }
+
       if (entry && isSentCode(entry.method)) {
         await sendSecondCode({ ticket: secondFactor.ticket, entry });
       }
     },
-    [sendSecondCode],
+    [sendSecondCode, approval.request],
   );
 
   const settle = useCallback(
@@ -409,13 +424,19 @@ export const useAccessSignIn = ({
       setError(null);
       setSecond((current) => ({ ...current, method, challengeId: null }));
 
+      if (method === SECOND_METHODS.approval) {
+        return approval.request(second.ticket);
+      }
+
+      approval.reset();
+
       if (!isSentCode(method)) {
         return null;
       }
 
       return run('send-code', () => sendSecondCode({ ticket: second.ticket, entry }));
     },
-    [second, run, sendSecondCode],
+    [second, run, sendSecondCode, approval.request, approval.reset],
   );
 
   const resendCode = useCallback(() => {
@@ -487,17 +508,21 @@ export const useAccessSignIn = ({
   );
 
   const backToMethods = useCallback(() => {
+    approval.reset();
     setError(null);
     setView(methodsViewOf(options));
-  }, [options]);
+  }, [options, approval.reset]);
 
   const restart = useCallback(() => {
+    approval.reset();
     setError(null);
     setChallengeId(null);
     setSecond({ ticket: null, methods: [], method: null, challengeId: null });
     setChosenSource(null);
     setView(ACCESS_VIEWS.identify);
-  }, []);
+  }, [approval.reset]);
+
+  settleRef.current = settle;
 
   return {
     view,
@@ -510,6 +535,7 @@ export const useAccessSignIn = ({
     lock,
     resend,
     second,
+    approval,
     clearError: useCallback(() => setError(null), []),
     actions: {
       identify,
@@ -523,6 +549,7 @@ export const useAccessSignIn = ({
       chooseSecondMethod,
       verifySecond,
       confirmSecondPasskey,
+      requestApproval: () => approval.request(second.ticket),
       backToMethods,
       restart,
     },

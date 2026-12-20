@@ -26,6 +26,7 @@ export const SIGN_IN_OUTCOMES = Object.freeze({
 });
 
 export const SECOND_METHODS = Object.freeze({
+  approval: 'approval',
   authenticator: 'authenticator',
   passkey: 'passkey',
   emailCode: 'email_code',
@@ -40,6 +41,7 @@ const DIRECTORY_IDENTIFIERS = Object.freeze({ email: 'email', username: 'usernam
 const DIRECTORY_UNAVAILABLE = 502;
 
 const SECOND_METHOD_ORDER = [
+  SECOND_METHODS.approval,
   SECOND_METHODS.authenticator,
   SECOND_METHODS.passkey,
   SECOND_METHODS.emailCode,

@@ -29,6 +29,12 @@ export { default as MemberSessionService } from './security/member-session/membe
 export { default as TokenService } from './security/token/token.service';
 export { default as FactorService } from './security/factor/factor.service';
 export { default as PasskeyService } from './security/passkey/passkey.service';
+export {
+  default as SignInApprovalService,
+  SIGN_IN_APPROVAL_EVENTS,
+  SIGN_IN_APPROVAL_PHONE_EVENTS,
+  SIGN_IN_APPROVAL_CANCEL_REASONS,
+} from './security/sign-in-approval/sign-in-approval.service';
 export { default as RecoveryCodeService } from './security/recovery-code/recovery-code.service';
 export { default as KnownDeviceService } from './security/known-device/known-device.service';
 export { default as PersonalApiKeyService } from './security/personal-api-key/personal-api-key.service';
@@ -72,3 +78,6 @@ export { default as UserMetadataService } from './user/sub-entities/user-metadat
 export { default as OrganizationMembershipService } from './user/relationships/organization-membership/organization-membership.service';
 export { default as UserSecurityService } from './user/sub-entities/user-security/user-security.service';
 export { default as UserSettingsService } from './user/sub-entities/user-settings/user-settings.service';
+export { default as VaultKeyService } from './vault/vault-key/vault-key.service';
+export { default as VaultService } from './vault/vault/vault.service';
+export { default as VaultItemService } from './vault/vault-item/vault-item.service';
