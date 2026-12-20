@@ -117,8 +117,24 @@ the backend flow ran against a real service (`tests/integration/sessions/key-bou
 
 ## Not verified
 
-- **No browser ran it.** The key in IndexedDB, a reload, two tabs renewing, the timer and the
-  return of a tab are untested outside Node. `AuthProvider` has no test: it needs a browser.
+- **Seen in a browser on 2026-12-20** (veripass.me in the laboratory, with the setting turned on
+  only for the run, against a local backend): the first load signed the person out once and
+  removed the token from `localStorage`; after signing in, no token was in `localStorage` or
+  `sessionStorage`, IndexedDB held the refresh token and an ECDSA key with `extractable: false`,
+  and the session of the service was bound to that key. A reload restored the session with one
+  renewal before anything rendered. Two tabs loading at the same time both renewed (200). With the
+  access token set to 120 seconds, the timer renewed at 61 seconds. The refresh token read out of
+  IndexedDB and posted without a proof was refused (401), and the session went on working.
+- **Not seen:** the renewal when a tab returns, a computer that slept, and a browser without
+  IndexedDB or WebCrypto. `AuthProvider` still has no automated test.
+- **veripass.me is not ready to turn it on.** Seen in the same run: its own readers (the table
+  above) find no token, so the header offers "Sign in" and the owner menu of the profile is not
+  drawn, although the session is open. Its public pages are outside `AuthProvider`
+  (`LayoutSession` wraps only the session routes), so nothing renews there and the token in
+  memory is empty. And `signOutOnThisDevice` removes only the stored person: the refresh token
+  would stay in IndexedDB. Before turning it on, veripass.me needs `AuthProvider` over every page
+  that acts as the person, its readers on `useAuth()` or `has_session`, and its sign-out through
+  `useAuth().logout`.
 - **No host has it on.** Hosts reach the session through the SDK, so most need only the setting
   and a look at their own requests (step 2). The few readers of their own are listed above.
 - **A refused request is not retried by the SDK's own services.** They rely on the renewal ahead
