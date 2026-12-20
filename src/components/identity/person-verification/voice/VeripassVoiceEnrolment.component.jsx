@@ -40,6 +40,7 @@ function troubleTextOf({ trouble, copy }) {
   const texts = {
     [VOICE_TROUBLES.rejected]: copy.voice.reasons[trouble.reason] || copy.voice.reasons.fallback,
     [VOICE_TROUBLES.tooLong]: copy.voice.tooLong,
+    [VOICE_TROUBLES.silent]: copy.voice.silent,
     [VOICE_TROUBLES.expired]: copy.voice.expired,
     [VOICE_TROUBLES.unavailable]: copy.voice.unavailable,
     [VOICE_TROUBLES.limited]: copy.common.tooMany,

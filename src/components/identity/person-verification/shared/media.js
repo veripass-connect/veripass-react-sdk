@@ -1,4 +1,13 @@
 import { MEDIA_PROBLEMS, SAMPLE_LIMITS, fitsSample, luminanceOf, scaleToFit, stripDataUrl } from './verification-flow';
+import {
+  adoptMicrophone,
+  canRecordVoice,
+  closeAudioContext,
+  forgetMicrophone,
+  listenToVoice,
+  openAudioContext,
+  recordVoice,
+} from './voice-recorder';
 
 /**
  * The camera, the microphone and the files of the browser, behind the few calls the capture screens
@@ -11,9 +20,6 @@ const DOCUMENT_SIDE = 1600;
 const SAMPLE_WIDTH = 32;
 const SAMPLE_HEIGHT = 24;
 const JPEG_QUALITIES = [0.85, 0.7, 0.55, 0.4];
-const VOICE_BITS_PER_SECOND = 32000;
-const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
-const METER_MILLISECONDS = 80;
 const DENIED = ['NotAllowedError', 'SecurityError', 'PermissionDeniedError'];
 const MISSING = ['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'];
 
@@ -74,24 +80,33 @@ function pictureOf(file) {
   });
 }
 
-const base64OfBlob = (blob) =>
-  new Promise((resolve) => {
-    const reader = new FileReader();
-
-    reader.onloadend = () => resolve(typeof reader.result === 'string' ? stripDataUrl(reader.result) : '');
-    reader.readAsDataURL(blob);
-  });
-
 export const browserMedia = Object.freeze({
   /** `{ ok, stream, problem }`: the camera that faces the person (`user`) or the one behind the device (`environment`). */
   openCamera: ({ facing = 'user' } = {}) =>
     openDevice({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } }),
 
-  /** `{ ok, stream, problem }`. A browser that cannot record answers as if it had no microphone. */
-  openMicrophone: () =>
-    typeof globalThis.MediaRecorder === 'undefined'
-      ? Promise.resolve({ ok: false, stream: null, problem: MEDIA_PROBLEMS.none })
-      : openDevice({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }),
+  /**
+   * `{ ok, stream, problem }`. A browser without Web Audio answers as if it had no microphone. The
+   * audio context is made before the permission is asked, still inside the tap: Safari only lets a
+   * context run when it starts in a gesture.
+   */
+  async openMicrophone() {
+    if (!canRecordVoice()) {
+      return { ok: false, stream: null, problem: MEDIA_PROBLEMS.none };
+    }
+
+    const context = openAudioContext();
+    const opened = await openDevice({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+
+    if (!opened.ok) {
+      closeAudioContext(context);
+      return opened;
+    }
+
+    adoptMicrophone(opened.stream, context);
+
+    return opened;
+  },
 
   /** Shows a camera in a `<video>`. */
   attach(video, stream) {
@@ -105,7 +120,9 @@ export const browserMedia = Object.freeze({
     video.play().catch(() => {});
   },
 
+  /** Stops the tracks of a camera or a microphone and closes the audio context of a microphone. */
   release(stream) {
+    forgetMicrophone(stream);
     stream?.getTracks?.().forEach((track) => track.stop());
   },
 
@@ -162,52 +179,15 @@ export const browserMedia = Object.freeze({
       : { ok: false, problem: MEDIA_PROBLEMS.tooLarge };
   },
 
-  /** Records a microphone. `stop()` answers the recording as base64, '' when nothing was recorded. */
-  record(stream) {
-    const type = VOICE_TYPES.find((candidate) => MediaRecorder.isTypeSupported?.(candidate));
-    const recorder = new MediaRecorder(stream, {
-      audioBitsPerSecond: VOICE_BITS_PER_SECOND,
-      ...(type ? { mimeType: type } : {}),
-    });
-    const pieces = [];
+  /**
+   * Records a microphone. `stop()` answers the recording as base64, '' when nothing was recorded:
+   * a WAV of one channel at 16 kHz, 16-bit PCM (`audio/wav`), what the inference service reads.
+   */
+  record: (stream) => recordVoice(stream),
 
-    recorder.ondataavailable = (event) => pieces.push(event.data);
-    recorder.start();
-
-    return {
-      stop: () =>
-        new Promise((resolve) => {
-          recorder.onstop = () => resolve(base64OfBlob(new Blob(pieces, { type: recorder.mimeType })));
-          recorder.stop();
-        }),
-    };
-  },
-
-  /** Calls `onLevel` with how loud a microphone is, from 0 to 1, until the answered function is called. */
-  listen(stream, onLevel) {
-    const AudioContextOf = globalThis.AudioContext || globalThis.webkitAudioContext;
-
-    if (!AudioContextOf || !stream) {
-      return () => {};
-    }
-
-    const context = new AudioContextOf();
-    const analyser = context.createAnalyser();
-    const samples = new Uint8Array(analyser.fftSize);
-
-    context.createMediaStreamSource(stream).connect(analyser);
-
-    const timer = setInterval(() => {
-      analyser.getByteTimeDomainData(samples);
-
-      const energy = samples.reduce((total, sample) => total + ((sample - 128) / 128) ** 2, 0) / samples.length;
-
-      onLevel(Math.min(1, Math.sqrt(energy) * 4));
-    }, METER_MILLISECONDS);
-
-    return () => {
-      clearInterval(timer);
-      context.close().catch(() => {});
-    };
-  },
+  /**
+   * Calls `onLevel` with how loud a microphone is, from 0 to 1, until the answered function is called.
+   * It hangs from the same audio graph as `record`.
+   */
+  listen: (stream, onLevel) => listenToVoice(stream, onLevel),
 });

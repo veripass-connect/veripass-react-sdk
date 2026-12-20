@@ -30,6 +30,7 @@ export const VOICE_PHASES = Object.freeze({
 export const VOICE_TROUBLES = Object.freeze({
   rejected: 'rejected',
   tooLong: 'too_long',
+  silent: 'silent',
   expired: 'expired',
   unavailable: 'unavailable',
   limited: 'limited',
@@ -241,6 +242,13 @@ export function useVoiceCapture({
     }
 
     setLevels([]);
+
+    // Nothing was heard (an audio context that never ran): the next tap on "Record again" starts it.
+    if (!recording) {
+      setTrouble({ ...CALM, kind: VOICE_TROUBLES.silent });
+      setPhase(VOICE_PHASES.ready);
+      return;
+    }
 
     // Nothing heavier than the service takes leaves the browser.
     if (!fitsSample(recording, SAMPLE_LIMITS.recordingBytes)) {
