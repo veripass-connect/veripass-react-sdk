@@ -1,12 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Dialog } from '@mui/material';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
+import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
+import PasswordOutlinedIcon from '@mui/icons-material/PasswordOutlined';
 import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
+import PhonelinkLockOutlinedIcon from '@mui/icons-material/PhonelinkLockOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
+import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 
 import { SignInApprovalService } from '@services';
 import { fill } from '@components/auth/access/shared/access.copy';
@@ -14,15 +18,18 @@ import { formatCountdown } from '@components/auth/access/shared/access-flow';
 import { accessThemeOf } from '@components/auth/access/shared/access-theme';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { VeripassSecurityProof } from '@components/security/account/proof/VeripassSecurityProof.component';
-import { useSecurityProof } from '@components/security/account/proof/useSecurityProof.hook';
-import { countryOf, deviceOf } from '@components/security/account/shared/security-flow';
+import { loadProofMethodsOf, useSecurityProof } from '@components/security/account/proof/useSecurityProof.hook';
+import { PROOF_METHODS, countryOf } from '@components/security/account/shared/security-flow';
 import { useSecurityLook } from '@components/security/account/shared/useSecurityBase.hook';
 import { useSecurityServices } from '@components/security/account/shared/useSecurityServices.hook';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 import { PeopleFacts } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
+import { approvalProofOf, approveCopyOf, requestDeviceOf, requestFactsOf } from './sign-in-approval-flow';
 import { signInApprovalCopyOf } from './sign-in-approval.copy';
 import { APPROVAL_REQUEST_STATES, useSignInApprovalRequests } from './useSignInApprovalRequests.hook';
+
+export { requestDeviceOf };
 
 const TONES = {
   done: { background: '#ecfdf3', foreground: '#067647' },
@@ -31,15 +38,41 @@ const TONES = {
   warn: { background: '#fffaeb', foreground: '#b54708' },
 };
 
-/** The device of a request in words: «Chrome on Windows». Never its address. */
-export function requestDeviceOf(request, copy) {
-  const { browser, system } = deviceOf(request?.requester?.user_agent);
+const PROOF_ICONS = Object.freeze({
+  [PROOF_METHODS.passkey]: FingerprintOutlinedIcon,
+  [PROOF_METHODS.authenticator]: PhonelinkLockOutlinedIcon,
+  [PROOF_METHODS.emailCode]: MailOutlineOutlinedIcon,
+  [PROOF_METHODS.phoneCode]: SmsOutlinedIcon,
+  [PROOF_METHODS.password]: PasswordOutlinedIcon,
+  [PROOF_METHODS.directory]: PasswordOutlinedIcon,
+});
 
-  if (browser && system) {
-    return fill(copy.device, { browser, system });
-  }
+/**
+ * The way approving will ask the person to prove it is them, read when a request opens: the button says it
+ * and the proof asks exactly that one. `null` while it is read, or when it could not be.
+ */
+function useApprovalProof({ services, isEnabled }) {
+  const [proof, setProof] = useState(null);
 
-  return browser || system || copy.unknownDevice;
+  useEffect(() => {
+    if (!isEnabled) {
+      return undefined;
+    }
+
+    let isCurrent = true;
+
+    loadProofMethodsOf(services).then((read) => {
+      if (isCurrent) {
+        setProof(read.ok ? approvalProofOf(read.items) : null);
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [services, isEnabled]);
+
+  return proof;
 }
 
 const Mark = ({ icon: Icon, tone }) => (
@@ -136,13 +169,25 @@ export const SignInApprovalToast = ({ request, copy, colors, onReview }) => (
 
 /**
  * A sign-in request in veripass.me: where it comes from, three numbers (one is on the other screen),
- * approve with a recent proof or «It is not me», and what happened after.
+ * approve with the proof its button names (`proof`, from `approvalProofOf`) or «It is not me», and what
+ * happened after.
  */
-export const SignInApprovalCard = ({ flow, copy, colors, locale, onShowSessions, onReviewSecurity, onChangePassword }) => {
+export const SignInApprovalCard = ({
+  flow,
+  copy,
+  colors,
+  locale,
+  proof = null,
+  onShowSessions,
+  onReviewSecurity,
+  onChangePassword,
+}) => {
   const request = flow.open;
   const device = requestDeviceOf(request, copy);
   const country = countryOf(request?.requester?.country, locale);
   const application = [request?.application_name, request?.organization_name].filter(Boolean).join(', ');
+  const approval = approveCopyOf(copy, proof);
+  const ProofIcon = PROOF_ICONS[proof?.method] || ShieldOutlinedIcon;
   const isSending = flow.state === APPROVAL_REQUEST_STATES.sending;
   const action = (label, onClick, kind = 'plain') =>
     onClick && (
@@ -200,16 +245,7 @@ export const SignInApprovalCard = ({ flow, copy, colors, locale, onShowSessions,
         <Mark icon={PhoneIphoneOutlinedIcon} tone="info" />
         <Title colors={colors}>{copy.title}</Title>
       </Box>
-      <PeopleFacts
-        colors={colors}
-        emptyText=""
-        facts={[
-          { key: 'where', label: copy.facts.where, value: device },
-          { key: 'from', label: copy.facts.from, value: country },
-          { key: 'into', label: copy.facts.into, value: application },
-          { key: 'when', label: copy.facts.when, value: copy.justNow },
-        ]}
-      />
+      <PeopleFacts colors={colors} emptyText="" facts={requestFactsOf({ request, copy, locale })} />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
         <Small colors={colors}>{copy.tapNumber}</Small>
         <Box role="group" aria-label={copy.numbers} className="veripass-d-flex" sx={{ gap: '10px' }}>
@@ -251,12 +287,12 @@ export const SignInApprovalCard = ({ flow, copy, colors, locale, onShowSessions,
             colors={colors}
             isBusy={isSending}
             onClick={flow.approve}
-            lead={<FingerprintOutlinedIcon sx={{ fontSize: 20 }} />}
+            lead={<ProofIcon sx={{ fontSize: 20 }} />}
             sx={{ width: '100%' }}
           >
-            {copy.approve}
+            {approval.label}
           </SecurityButton>
-          <Small colors={colors}>{copy.approveHint}</Small>
+          <Small colors={colors}>{approval.hint}</Small>
         </Box>
       ) : (
         <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
@@ -279,7 +315,8 @@ export const SignInApprovalCard = ({ flow, copy, colors, locale, onShowSessions,
 /**
  * Approving a sign-in from veripass.me. Mount it once in veripass.me: it reads the requests waiting,
  * listens to the stream of the person, shows a toast while one lives and opens it in a dialog of a
- * fixed size. Approving and denying ask for a recent proof of identity.
+ * fixed size. Approving asks for a proof given for that request, by the way its button names (a passkey
+ * this phone can use, else the authenticator app, a code or the password); denying asks for a recent one.
  *
  * @param {Object} [props.service] A stand-in of `SignInApprovalService` (tests, stories).
  * @param {string} [props.approvalId] A request to open on arrival, such as the one a tapped notification
@@ -315,7 +352,15 @@ export const VeripassSignInApprovalRequest = ({
       new SignInApprovalService({ apiKey, settings: environment ? { environment } : {} }),
     [service, services, apiKey, environment],
   );
-  const flow = useSignInApprovalRequests({ service: approvalService, guard: proof.guard, isEnabled, approvalId });
+  const [openId, setOpenId] = useState(null);
+  const approvalProof = useApprovalProof({ services: resolved, isEnabled: Boolean(openId) });
+  const { guardWith } = proof;
+  const approveGuard = useCallback((action) => guardWith(action, approvalProof), [guardWith, approvalProof]);
+  const flow = useSignInApprovalRequests({ service: approvalService, guard: proof.guard, approveGuard, isEnabled, approvalId });
+
+  useEffect(() => {
+    setOpenId(flow.open?.id || null);
+  }, [flow.open?.id]);
   const dismiss = () => {
     flow.dismiss();
     onDismiss?.();
@@ -378,6 +423,7 @@ export const VeripassSignInApprovalRequest = ({
             copy={copy}
             colors={colors}
             locale={locale}
+            proof={approvalProof}
             onShowSessions={then(onShowSessions)}
             onReviewSecurity={then(onReviewSecurity)}
             onChangePassword={then(onChangePassword)}

@@ -7,12 +7,14 @@ import { accessThemeOf } from '@components/auth/access/shared/access-theme';
 import { VeripassSignInApprovalRequest } from '@components/security/sign-in-approval/VeripassSignInApprovalRequest.component';
 import { SIGN_IN_APPROVAL_PHONE_EVENTS } from '@services';
 
-import { securityDecorator } from '../security/account/security-story.helpers';
+import { pasteCode, securityDecorator } from '../security/account/security-story.helpers';
 import { securityServicesOf } from '../security/account/security-service.fixture';
 import { NARROW, WIDE, atWidth, click, dialogOf, pageOf, see } from './vault-story.helpers';
 
 const RIGHT = 47;
 const ok = (result) => ({ success: true, status: 200, result });
+const proofNeeded = () => ({ success: false, status: 401, result: null, transport: { stepUp: { maxAgeSeconds: 300 } } });
+const CHROME_ON_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0';
 
 /* The sign-in screen that waits */
 
@@ -81,32 +83,35 @@ export const WaitExpiredPhone = atWidth(expired, NARROW);
 
 /* veripass.me: the request on the phone */
 
-const requestOf = (seconds = 100) => ({
+const requestOf = (seconds = 100, { country = 'CO', applicationName = 'Portal de Veripass' } = {}) => ({
   id: 'sap-0001',
   choices: [12, RIGHT, 85],
   expires_at: new Date(Date.now() + seconds * 1000).toISOString(),
-  application_name: 'Portal de Veripass',
+  application_name: applicationName,
   organization_name: 'Acme S.A.S.',
-  requester: { user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', country: 'CO' },
+  requester: { user_agent: CHROME_ON_WINDOWS, country },
 });
 
-/** The approval service of veripass.me over one request; a wrong number cancels it, as the server does. */
-const phoneServiceOf = ({ seconds = 100, isLive = false, byId = null } = {}) => ({
+/**
+ * The approval service of veripass.me over one request, as the server answers: approving asks for a proof
+ * given after the request arrived (`proofs.since`), and a wrong number cancels it.
+ */
+const phoneServiceOf = ({ seconds = 100, isLive = false, byId = null, request = {} } = {}, proofs) => ({
   get: async ({ queryselector, search } = {}) => {
     if (queryselector !== 'id') {
-      return ok({ items: isLive || byId ? [] : [requestOf(seconds)] });
+      return ok({ items: isLive || byId ? [] : [requestOf(seconds, request)] });
     }
 
     if (byId === 'missing' || search !== 'sap-0001') {
       return { success: false, status: 404, result: null };
     }
 
-    return ok({ ...requestOf(seconds), status: { name: byId } });
+    return ok({ ...requestOf(seconds, request), status: { name: byId } });
   },
   watchRequests: ({ signal, onEvent }) =>
     new Promise((resolve) => {
       if (isLive) {
-        setTimeout(() => onEvent({ name: SIGN_IN_APPROVAL_PHONE_EVENTS.requested, data: requestOf(seconds) }), 300);
+        setTimeout(() => onEvent({ name: SIGN_IN_APPROVAL_PHONE_EVENTS.requested, data: requestOf(seconds, request) }), 300);
       }
 
       signal.addEventListener('abort', () => resolve({ success: true }));
@@ -116,13 +121,36 @@ const phoneServiceOf = ({ seconds = 100, isLive = false, byId = null } = {}) => 
       return ok({ id: 'sap-0001', status: 'denied' });
     }
 
+    if (!proofs.methods.length) {
+      return proofNeeded();
+    }
+
     return number === RIGHT ? ok({ id: 'sap-0001', status: 'approved' }) : { success: false, status: 400, result: null };
   },
 });
 
-const Phone = ({ scenario, ...args }) => {
-  const service = useMemo(() => phoneServiceOf(scenario), [scenario]);
-  const services = useMemo(() => securityServicesOf({ isProofFresh: true }), []);
+/** The security services of the phone, recording each proof given while the request is open. */
+const phoneSecurityOf = (account, proofs) => {
+  const services = securityServicesOf({ account, isProofFresh: true });
+  const { stepUp } = services.sessionService;
+
+  services.sessionService.stepUp = async (params) => {
+    const answer = await stepUp(params);
+
+    if (answer?.success) {
+      proofs.methods.push(params.method);
+    }
+
+    return answer;
+  };
+
+  return services;
+};
+
+const Phone = ({ scenario, account = 'full', proofs: shown = null, ...args }) => {
+  const proofs = useMemo(() => shown || { methods: [] }, [shown]);
+  const service = useMemo(() => phoneServiceOf(scenario, proofs), [scenario, proofs]);
+  const services = useMemo(() => phoneSecurityOf(account, proofs), [account, proofs]);
 
   return (
     <div style={{ minHeight: 700 }}>
@@ -131,11 +159,18 @@ const Phone = ({ scenario, ...args }) => {
   );
 };
 
-const phoneStory = (scenario, check) => ({
-  render: (args) => <Phone scenario={scenario} {...args} />,
-  args: { onShowSessions: fn(), onReviewSecurity: fn(), onChangePassword: fn() },
-  play: async ({ canvasElement, args }) => check(pageOf(canvasElement), args),
-});
+const phoneStory = (scenario, check, { account = 'full' } = {}) => {
+  const proofs = { methods: [] };
+
+  return {
+    render: (args) => <Phone scenario={scenario} account={account} proofs={proofs} {...args} />,
+    args: { onShowSessions: fn(), onReviewSecurity: fn(), onChangePassword: fn() },
+    play: async ({ canvasElement, args }) => {
+      proofs.methods.length = 0;
+      await check(pageOf(canvasElement), args, proofs);
+    },
+  };
+};
 
 const openRequest = async (page) => {
   await see(page, 'Alguien intenta entrar con tu cuenta desde Chrome en Windows.');
@@ -173,17 +208,65 @@ const chosen = phoneStory({}, async (page) => {
 export const Chosen = atWidth(chosen, WIDE);
 export const ChosenPhone = atWidth(chosen, NARROW);
 
-const approved = phoneStory({}, async (page, args) => {
+const approved = phoneStory({}, async (page, args, proofs) => {
   const dialog = await openRequest(page);
 
   await userEvent.click(dialog.getByRole('button', { name: String(RIGHT) }));
   await click(dialog, 'Aprobar con passkey');
   await see(dialog, 'Aprobado');
+  await expect(proofs.methods).toEqual(['passkey']);
   await click(dialog, 'Ver mis sesiones');
   await expect(args.onShowSessions).toHaveBeenCalled();
 });
 export const Approved = atWidth(approved, WIDE);
 export const ApprovedPhone = atWidth(approved, NARROW);
+
+/* A person with no passkey: the button says the authenticator app, and that is what it asks */
+const approvedWithAuthenticator = phoneStory(
+  {},
+  async (page, args, proofs) => {
+    const dialog = await openRequest(page);
+
+    await userEvent.click(dialog.getByRole('button', { name: String(RIGHT) }));
+    await see(dialog, 'Confirma con el código de 6 dígitos de tu aplicación autenticadora.');
+    await expect(dialog.queryByText('Aprobar con passkey')).toBeNull();
+    await click(dialog, 'Aprobar con aplicación autenticadora');
+
+    const proof = await dialogOf(page, 'Confirma que eres tú');
+
+    await see(proof, 'Escribe el código de 6 dígitos de tu aplicación autenticadora.');
+    await expect(proof.queryByText('Usar mi passkey')).toBeNull();
+    await pasteCode(proof);
+    await click(proof, 'Confirmar');
+    await see(dialog, 'Aprobado');
+    await expect(proofs.methods).toEqual(['authenticator']);
+  },
+  { account: 'requiredWithOne' },
+);
+export const ApprovedWithAuthenticator = atWidth(approvedWithAuthenticator, WIDE);
+export const ApprovedWithAuthenticatorPhone = atWidth(approvedWithAuthenticator, NARROW);
+
+/* The server did not know the country: the card leaves «Desde» out instead of showing it empty */
+const withoutCountry = phoneStory({ request: { country: null } }, async (page) => {
+  const dialog = await openRequest(page);
+
+  await see(dialog, 'Dónde');
+  await see(dialog, 'Portal de Veripass, Acme S.A.S.');
+  await expect(dialog.queryByText('Desde')).toBeNull();
+});
+export const RequestWithoutCountry = atWidth(withoutCountry, WIDE);
+export const RequestWithoutCountryPhone = atWidth(withoutCountry, NARROW);
+
+/* The application has no display name in the registry: «Entrando a» names the organization only, never a slug */
+const withoutProductName = phoneStory({ request: { applicationName: null } }, async (page) => {
+  const dialog = await openRequest(page);
+
+  await see(dialog, 'Entrando a');
+  await see(dialog, 'Acme S.A.S.');
+  await expect(dialog.queryByText(/webapp|Portal de Veripass/)).toBeNull();
+});
+export const RequestWithoutProductName = atWidth(withoutProductName, WIDE);
+export const RequestWithoutProductNamePhone = atWidth(withoutProductName, NARROW);
 
 const wrongNumber = phoneStory({}, async (page) => {
   const dialog = await openRequest(page);

@@ -23,10 +23,43 @@ export const PROOF_ERRORS = Object.freeze({
 const CLOSED = Object.freeze({ isOpen: false, view: PROOF_VIEWS.choose, method: null, challengeId: null, error: null });
 
 /**
+ * The ways the person proves it is them again, in the order the dialog offers them (a passkey this
+ * device can use first, then the authenticator app, the codes, the recovery code last), or `ok: false`
+ * when they could not be read.
+ *
+ * @param {Object} services What `useSecurityServices` answers.
+ * @returns {Promise<{ ok: boolean, items: Array<{ method: string, factorId?: string, hint?: string }> }>}
+ */
+export async function loadProofMethodsOf(services) {
+  const [factors, passkeys] = await Promise.all([
+    services.factorService.get({ queryselector: 'mine' }),
+    services.passkeyService.get({ queryselector: 'mine' }),
+  ]);
+  const factorList = readList(factors);
+  const passkeyList = readList(passkeys);
+
+  if (!factorList.ok || !passkeyList.ok) {
+    return { ok: false, items: [] };
+  }
+
+  return {
+    ok: true,
+    items: proofMethodsOf({
+      factors: factorList.items,
+      passkeyCount: passkeyList.items.length,
+      recoveryCodesRemaining: Number(factorList.extra.recovery_codes_remaining) || 0,
+      canUsePasskey: services.webauthn.isPasskeySupported(),
+      passwordProof: factorList.extra.password_proof,
+    }),
+  };
+}
+
+/**
  * "Confirm it is you": what a sensitive action asks when the last proof of the person is old.
  * `guard(action)` runs the action; if the service asks for a proof it opens the dialog, and when
  * the person proves who they are it runs the action again. A person who closes the dialog gets
- * `{ success: false, isCancelled: true }` and nothing changes.
+ * `{ success: false, isCancelled: true }` and nothing changes. `guardWith(action, entry)` does the
+ * same but asks only the way `entry` names, at once: the one a button already said it would ask.
  *
  * @param {Object} args
  * @param {Object} args.services What `useSecurityServices` answers.
@@ -47,25 +80,13 @@ export function useSecurityProof({ services }) {
   const loadMethods = useCallback(async () => {
     setMethods({ state: LIST_STATES.loading, items: [] });
 
-    const [factors, passkeys] = await Promise.all([
-      services.factorService.get({ queryselector: 'mine' }),
-      services.passkeyService.get({ queryselector: 'mine' }),
-    ]);
-    const factorList = readList(factors);
-    const passkeyList = readList(passkeys);
+    const { ok, items } = await loadProofMethodsOf(services);
 
-    if (!factorList.ok || !passkeyList.ok) {
+    if (!ok) {
       setMethods({ state: LIST_STATES.failed, items: [] });
       return;
     }
 
-    const items = proofMethodsOf({
-      factors: factorList.items,
-      passkeyCount: passkeyList.items.length,
-      recoveryCodesRemaining: Number(factorList.extra.recovery_codes_remaining) || 0,
-      canUsePasskey: services.webauthn.isPasskeySupported(),
-      passwordProof: factorList.extra.password_proof,
-    });
     const only = items.length === 1 ? items[0] : null;
 
     setMethods({ state: LIST_STATES.ready, items });
@@ -202,6 +223,39 @@ export function useSecurityProof({ services }) {
     [services, state.method, state.challengeId, readProof],
   );
 
+  // The dialog opens on the one way named and offers no other: a passkey asks the device at once.
+  const askWith = useCallback(
+    (entry) => {
+      setState({ ...CLOSED, isOpen: true });
+      setMethods({ state: LIST_STATES.ready, items: [entry] });
+      choose(entry);
+
+      return new Promise((resolve) => {
+        settle.current = resolve;
+      });
+    },
+    [choose],
+  );
+
+  const guardWith = useCallback(
+    async (action, entry) => {
+      if (!entry?.method) {
+        return guard(action);
+      }
+
+      const first = await action();
+
+      if (!needsProof(first)) {
+        return first;
+      }
+
+      const isProved = await askWith(entry);
+
+      return isProved ? action() : { success: false, isCancelled: true };
+    },
+    [guard, askWith],
+  );
+
   const back = useCallback(
     () => setState((current) => ({ ...current, view: PROOF_VIEWS.choose, method: null, error: null })),
     [],
@@ -210,6 +264,7 @@ export function useSecurityProof({ services }) {
 
   return {
     guard,
+    guardWith,
     dialog: { ...state, methods, isBusy, choose, prove, back, cancel, retry: loadMethods },
   };
 }

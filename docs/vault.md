@@ -21,7 +21,8 @@ are not built). Shared contract with the backend:
 Also exported: `useVaultServices`, `useVaultBase`, `useVaultLook`, `VAULT_COPY`, `vaultCopyOf`,
 `VAULT_EVENTS`, `VAULT_STAGES`, `VAULT_KINDS`, `vaultCrypto` (the whole `src/utils/vault-crypto`
 namespace), `APPROVAL_WAIT_STATES`, `APPROVAL_REQUEST_STATES`, `SIGN_IN_APPROVAL_COPY`,
-`signInApprovalCopyOf`, `approvalIdOf`, `focusedEntryOf`, `SIGN_IN_APPROVAL_PUSH_TYPE`, and the services `VaultKeyService`, `VaultService`, `VaultItemService`,
+`signInApprovalCopyOf`, `approvalIdOf`, `focusedEntryOf`, `SIGN_IN_APPROVAL_PUSH_TYPE`, `useSecurityProof` (now with
+`guardWith(action, entry)`, which asks only the way `entry` names), and the services `VaultKeyService`, `VaultService`, `VaultItemService`,
 `SignInApprovalService` with `SIGN_IN_APPROVAL_EVENTS`, `SIGN_IN_APPROVAL_PHONE_EVENTS` and
 `SIGN_IN_APPROVAL_CANCEL_REASONS`.
 
@@ -50,6 +51,23 @@ const approvalId = approvalIdOf(notificationTapped);
 
 <VeripassSignInApprovalRequest locale="es" approvalId={approvalId} onDismiss={() => setTapped(null)} />;
 ```
+
+**The proof that approves.** The server accepts an approval only with a proof given after the request
+arrived (backend KI-115); denying asks only a recent one, so «No soy yo» never waits. When a request
+opens, the component reads the ways of the person (`loadProofMethodsOf`, the same order as «Confirm it
+is you») and takes the first that is not a recovery code (`approvalProofOf`): a passkey this phone can
+use, else the authenticator app, a code by email or text message, the password or the directory
+password. The button names it (`copy.approveWith[method]`: «Aprobar con passkey», «Aprobar con
+aplicación autenticadora», «Aprobar con código por correo», «Aprobar con código por mensaje de
+texto», «Aprobar con contraseña», «Aprobar con contraseña del directorio», each with its line under it;
+«Aprobar» and «Te pediremos confirmar que eres tú.» while the ways are not known) and the approval asks
+exactly that way: a passkey asks the device at once, a code or a password opens the code view of the
+dialog. `useSignInApprovalRequests` takes `approveGuard` for this (by default `guard`).
+
+**The facts of the card** (`requestFactsOf`): «Dónde», «Desde», «Entrando a», «Cuándo», as the boards.
+«Entrando a» is `application_name` (the display name the registry gives, never a slug) and
+`organization_name`, joined by a comma; only the organization when the application has no display
+name. A fact the server did not send (no country, no names) is left out, never shown empty.
 
 `SignInApprovalService.requestApproval({ ticket })` asks for the approval from the sign-in screen
 (it was `request`, which overrode the method `BaseApi` builds every call with).
@@ -81,8 +99,11 @@ Never with a secret, an item name or a value. `vault.created`, `vault.unlocked`,
   vault.
 - Sign-in screen: requesting, waiting (two-digit number, time left, «Use another method»), denied
   (also a wrong number: the screen does not say which), expired, failed.
-- veripass.me: toast, request with three numbers, chosen, sending, approved, wrong number, denied,
-  expired, answered elsewhere.
+- veripass.me: toast, request with three numbers, chosen (the button names the proof), sending,
+  approved, wrong number, denied, expired, answered elsewhere. Stories in
+  `src/stories/vault/VeripassSignInApproval.stories.jsx` (`Vault/SignInApproval`), among them
+  `ApprovedWithAuthenticator`, `RequestWithoutCountry` and `RequestWithoutProductName`, each also at
+  phone width.
 
 ## Crypto format
 

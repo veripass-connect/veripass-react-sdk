@@ -45,13 +45,15 @@ export function decisionOutcomeOf(answer, decision) {
 /**
  * The sign-in requests veripass.me must approve. It reads the ones waiting and keeps the stream of the
  * person open: a request arrives with three numbers (never which is right) and closes when it is
- * decided, expires or is cancelled. Approving or denying asks for a recent proof (`guard`).
+ * decided, expires or is cancelled. Denying asks for a recent proof (`guard`); approving asks for one
+ * given for this request, by the way its button names (`approveGuard`).
  *
  * @param {Object} args.service A `SignInApprovalService` or a stand-in.
  * @param {Function} args.guard Runs a protected call, asking for a recent proof when needed.
+ * @param {Function} [args.approveGuard] Runs the approval, asking for the proof its button names. `guard` when not given.
  * @param {string} [args.approvalId] A request to open as soon as it is read (a notification tapped).
  */
-export function useSignInApprovalRequests({ service, guard, isEnabled = true, approvalId = null }) {
+export function useSignInApprovalRequests({ service, guard, approveGuard = null, isEnabled = true, approvalId = null }) {
   const [requests, setRequests] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [state, setState] = useState(APPROVAL_REQUEST_STATES.choosing);
@@ -192,8 +194,10 @@ export function useSignInApprovalRequests({ service, guard, isEnabled = true, ap
       setState(APPROVAL_REQUEST_STATES.sending);
       setFailure(false);
 
-      const answer = await guard(() =>
-        service.decide({ id: open.id, decision, number: decision === 'approve' ? Number(chosen) : undefined }),
+      const isApproval = decision === 'approve';
+      const protect = isApproval ? approveGuard || guard : guard;
+      const answer = await protect(() =>
+        service.decide({ id: open.id, decision, number: isApproval ? Number(chosen) : undefined }),
       );
       const outcome = decisionOutcomeOf(answer, decision);
 
@@ -210,7 +214,7 @@ export function useSignInApprovalRequests({ service, guard, isEnabled = true, ap
       close(open.id, outcome);
       setState(outcome);
     },
-    [open, state, guard, service, chosen, close],
+    [open, state, guard, approveGuard, service, chosen, close],
   );
 
   return {
