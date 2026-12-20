@@ -175,6 +175,18 @@ export const VaultTile = ({ content, size = 34, colors }) => (
   </Box>
 );
 
+/** A square with an icon, as the rows of the SDK lead: a vault, a team, a lock. */
+export const VaultIconTile = ({ icon: Icon, size = 32, colors }) => (
+  <Box
+    component="span"
+    aria-hidden="true"
+    className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
+    sx={{ width: size, height: size, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+  >
+    <Icon sx={{ fontSize: Math.round(size * 0.55) }} />
+  </Box>
+);
+
 /** The ring of the seconds a code has left. */
 export const VaultCodeRing = ({ remaining, period = 30, label, size = 20, colors }) => {
   const radius = size / 2 - 2.5;

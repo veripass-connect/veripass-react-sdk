@@ -11,8 +11,8 @@ import {
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 /**
- * «Share an item with a team»: an item of the personal vault and a shared vault the person is a
- * member of. An encrypted copy is made with the key of that vault; the personal one stays unless
+ * «Share an item with a team»: an item of the personal vault and a shared vault where the person can
+ * edit (`edit` or `manage`). An encrypted copy is made with the key of that vault; the personal one stays unless
  * the person asks to remove it.
  */
 export const VeripassVaultShare = ({ isOpen, entries, vaults, initialVaultId = '', copy, colors, onClose, onShare }) => {
@@ -23,7 +23,7 @@ export const VeripassVaultShare = ({ isOpen, entries, vaults, initialVaultId = '
   const [failure, setFailure] = useState('');
   const memberVaults = useMemo(() => vaults.filter((option) => option.is_member), [vaults]);
   const reason = entry && vault ? '' : copy.share.reason;
-  const count = Number(vault?.member_count) || 0;
+  const count = (Number(vault?.member_count) || 0) + (Number(vault?.pending_count) || 0);
 
   useEffect(() => {
     if (isOpen) {
@@ -59,8 +59,8 @@ export const VeripassVaultShare = ({ isOpen, entries, vaults, initialVaultId = '
       isOpen={isOpen}
       title={copy.share.title}
       icon={ShareOutlinedIcon}
-      width={520}
-      bodyHeight={360}
+      width={560}
+      bodyHeight={380}
       canClose={!isBusy}
       colors={colors}
       copy={copy}

@@ -3,18 +3,21 @@ import { Box } from '@mui/material';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 
 import { useAuth } from '@hooks/useAuth.hook';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
-import {
-  SecurityButton,
-  SecurityFailure,
-  SecurityLoading,
-} from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { SecurityButton, SecurityLoading } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 import { VeripassSecurityProof } from '@components/security/account/proof/VeripassSecurityProof.component';
 import { emailOf, firstNameOf } from '@components/organization/start/shared/organization-flow';
+import {
+  PeopleEmpty,
+  PeopleSkeleton,
+  PeopleTabs,
+} from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 import { ITEM_KINDS } from '@/utils/vault-crypto';
 
 import {
@@ -24,18 +27,17 @@ import {
   VaultHeading,
   VaultIconButton,
   VaultRoot,
-  VaultSpinner,
   VaultText,
   VaultTitle,
   useVaultClipboard,
 } from '../shared/elements/VeripassVaultElements.component';
 import { useVaultBase, useVaultLook } from '../shared/useVaultServices.hook';
-import { VAULT_EVENTS, VAULT_STAGES, VAULT_VIEWS } from '../shared/vault-flow';
+import { ITEM_TABS, VAULT_EVENTS, VAULT_STAGES, VAULT_SURFACES, VAULT_VIEWS } from '../shared/vault-flow';
 import { useVault } from './useVault.hook';
 import { VeripassVaultCreate } from './create/VeripassVaultCreate.component';
 import { VeripassVaultEdit } from './edit/VeripassVaultEdit.component';
 import { VeripassVaultImport } from './import/VeripassVaultImport.component';
-import { VaultAddButton, VeripassVaultList } from './list/VeripassVaultList.component';
+import { VaultAddButton, VaultSearch, VeripassVaultList } from './list/VeripassVaultList.component';
 import { VeripassVaultItem } from './preview/VeripassVaultItem.component';
 import { VeripassVaultReport } from './report/VeripassVaultReport.component';
 import { VeripassVaultSettings } from './settings/VeripassVaultSettings.component';
@@ -78,6 +80,7 @@ function useVaultNotice() {
  * @param {Object} [props.ui] `{ copy, theme, securityCopy }` to change texts and colours.
  * @param {string} [props.locale='en'] `en` or `es`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
+ * @param {string} [props.surface] Where actions of the device are reported from (`VAULT_SURFACES`).
  * @param {Function} [props.onEvent] Receives `(name, payload)` of `VAULT_EVENTS`; never a secret.
  */
 export const VeripassVault = ({
@@ -87,6 +90,7 @@ export const VeripassVault = ({
   apiKey = '',
   environment = undefined,
   person = null,
+  surface = VAULT_SURFACES.veripassMe,
   onEvent = null,
 }) => {
   // -----------------------------------------------------
@@ -98,6 +102,7 @@ export const VeripassVault = ({
   const vault = useVault({
     services: base.services,
     guard: base.guard,
+    surface,
     onEvent: useCallback((action, payload) => onEvent?.(VAULT_EVENTS[action] || action, payload), [onEvent]),
   });
   const [notice, setNotice] = useVaultNotice();
@@ -160,6 +165,11 @@ export const VeripassVault = ({
     return answer;
   };
 
+  const listOnCopy = ({ id, text, field }) => {
+    copyText(text);
+    vault.reportAction({ itemId: id, action: 'copied', field });
+  };
+
   const reportOnChange = (entry) => {
     const site = entry.content.sites?.[0];
 
@@ -190,6 +200,32 @@ export const VeripassVault = ({
   // 5. UI States
   // -----------------------------------------------------
   const isReady = vault.stage === VAULT_STAGES.ready;
+  const isList = view === VAULT_VIEWS.list || view === VAULT_VIEWS.item;
+  const lockButton = (
+    <VaultIconButton icon={LockOutlinedIcon} label={copy.heading.lock} colors={colors} onClick={() => vault.lock()} />
+  );
+  const settingsButton = (
+    <VaultIconButton
+      icon={SettingsOutlinedIcon}
+      label={copy.heading.settings}
+      colors={colors}
+      onClick={() => setView(VAULT_VIEWS.settings)}
+    />
+  );
+  const addButton = (withImport) => (
+    <VaultAddButton
+      copy={copy}
+      colors={colors}
+      onAdd={(kind) => setEditing({ kind })}
+      onImport={withImport ? () => setIsImporting(true) : null}
+    />
+  );
+  const importButton = (
+    <SecurityButton colors={colors} lead={<FileUploadOutlinedIcon sx={{ fontSize: 16 }} />} onClick={() => setIsImporting(true)}>
+      {copy.common.import}
+    </SecurityButton>
+  );
+  const isEmpty = isReady && !vault.entries.length;
   const heading = (
     <VaultHeading
       title={copy.heading.title}
@@ -198,37 +234,45 @@ export const VeripassVault = ({
       actions={
         isReady ? (
           <>
-            <VaultIconButton
-              icon={FileUploadOutlinedIcon}
-              label={copy.common.import}
-              colors={colors}
-              onClick={() => setIsImporting(true)}
-            />
-            <VaultIconButton
-              icon={SettingsOutlinedIcon}
-              label={copy.heading.settings}
-              colors={colors}
-              onClick={() => setView(VAULT_VIEWS.settings)}
-            />
-            <VaultIconButton icon={LockOutlinedIcon} label={copy.heading.lock} colors={colors} onClick={() => vault.lock()} />
+            {!isEmpty && (
+              <Box sx={{ gap: '8px', display: 'none', [VAULT_WIDE]: { display: 'flex' } }}>
+                {importButton}
+                {addButton(false)}
+              </Box>
+            )}
+            {settingsButton}
+            {lockButton}
           </>
         ) : null
       }
     />
   );
+  const decrypting = (
+    <>
+      <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px' }}>
+        <VaultSearch label={copy.list.search} value="" onChange={() => {}} colors={colors} />
+        <SecurityButton kind="main" colors={colors} disabled lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}>
+          {copy.list.add}
+        </SecurityButton>
+      </Box>
+      <PeopleTabs
+        label={copy.list.label}
+        idPrefix="veripass-vault-loading"
+        colors={colors}
+        current={ITEM_TABS.all}
+        onChange={() => {}}
+        tabs={Object.values(ITEM_TABS).map((key) => ({ key, label: copy.list.tabs[key] }))}
+      />
+      <VaultText colors={colors} size={13}>
+        {copy.loading.text}
+      </VaultText>
+      <PeopleSkeleton label={copy.loading.label} rows={6} height={50} colors={colors} />
+    </>
+  );
 
   const stages = {
     [VAULT_STAGES.checking]: () => <SecurityLoading label={copy.loading.label} colors={colors} rows={3} />,
-    [VAULT_STAGES.opening]: () => (
-      <VaultCard colors={colors} padding={28} aria-busy="true">
-        <VaultCentre>
-          <VaultSpinner colors={colors} label={copy.loading.label} />
-          <VaultText colors={colors} align="center">
-            {copy.loading.text}
-          </VaultText>
-        </VaultCentre>
-      </VaultCard>
-    ),
+    [VAULT_STAGES.opening]: () => decrypting,
     [VAULT_STAGES.unsupported]: () => (
       <VaultCard colors={colors} padding={24}>
         <VaultCentre>
@@ -241,17 +285,23 @@ export const VeripassVault = ({
       </VaultCard>
     ),
     [VAULT_STAGES.failed]: () => (
-      <VaultCard colors={colors} padding={20}>
-        <VaultTitle colors={colors}>{copy.failed.title}</VaultTitle>
-        <SecurityFailure message={copy.failed.text} retryLabel={copy.common.retry} onRetry={vault.retry} colors={colors} />
+      <VaultCard colors={colors} padding={28}>
+        <PeopleEmpty
+          icon={ReportProblemOutlinedIcon}
+          title={copy.failed.title}
+          text={copy.failed.text}
+          colors={colors}
+          action={
+            <SecurityButton kind="main" colors={colors} onClick={vault.retry}>
+              {copy.common.retry}
+            </SecurityButton>
+          }
+        />
       </VaultCard>
     ),
     [VAULT_STAGES.none]: () => (
       <Column width={720}>
         <VeripassVaultCreate copy={copy} colors={colors} locale={locale} person={owner} onCreate={vault.create} />
-        <VaultText colors={colors} size={13}>
-          {copy.device}
-        </VaultText>
       </Column>
     ),
     [VAULT_STAGES.recovering]: () => (
@@ -285,66 +335,69 @@ export const VeripassVault = ({
             onRecover={() => setIsRecovering(true)}
           />
         )}
-        <VaultText colors={colors} size={13} align="center">
-          {copy.device}
-        </VaultText>
       </Column>
     ),
   };
 
-  const list = (
+  const listOf = (isWide) => (
     <VeripassVaultList
       entries={vault.entries}
       report={vault.report}
       copy={copy}
       colors={colors}
       lockMinutes={vault.lockMinutes}
-      selectedId={openId}
+      selectedId={isWide ? shownId : null}
+      showAdd={!isWide}
       onAdd={(kind) => setEditing({ kind })}
+      onImport={() => setIsImporting(true)}
       onOpen={openItem}
-      onCopy={({ text }) => copyText(text)}
+      onCopy={listOnCopy}
       onReport={() => setView(VAULT_VIEWS.report)}
     />
   );
 
   const empty = (
-    <VaultCard colors={colors} padding={24}>
-      <VaultCentre>
-        <VaultTitle colors={colors}>{copy.empty.title}</VaultTitle>
-        <VaultText colors={colors} align="center" sx={{ maxWidth: 380 }}>
-          {copy.empty.text}
-        </VaultText>
-        <Box className="veripass-d-flex veripass-flex-wrap veripass-justify-content-center" sx={{ gap: '8px' }}>
-          <VaultAddButton copy={copy} colors={colors} onAdd={(kind) => setEditing({ kind })} />
-          <SecurityButton
-            colors={colors}
-            lead={<FileUploadOutlinedIcon sx={{ fontSize: 16 }} />}
-            onClick={() => setIsImporting(true)}
-          >
-            {copy.common.import}
-          </SecurityButton>
-        </Box>
-      </VaultCentre>
-    </VaultCard>
+    <>
+      <VaultCard colors={colors} padding={28}>
+        <PeopleEmpty
+          icon={LockOutlinedIcon}
+          title={copy.empty.title}
+          text={copy.empty.text}
+          colors={colors}
+          action={
+            <Box className="veripass-d-flex veripass-flex-wrap veripass-justify-content-center" sx={{ gap: '8px' }}>
+              {addButton(false)}
+              {importButton}
+            </Box>
+          }
+        />
+      </VaultCard>
+      <VaultText colors={colors} size={13}>
+        {copy.device}
+      </VaultText>
+    </>
   );
 
-  const detailOf = (isWide) => {
+  const itemOf = (entry, isWide) =>
+    entry && (
+      <VeripassVaultItem
+        entry={entry}
+        copy={copy}
+        colors={colors}
+        locale={locale}
+        notice={itemNotice}
+        showBack={!isWide}
+        onBack={showList}
+        onEdit={() => setEditing({ entry })}
+        onDelete={itemOnDelete}
+        onCopy={({ text }) => copyText(text)}
+        onReport={vault.reportAction}
+      />
+    );
+
+  const pageOf = (isWide) => {
     const back = { showBack: !isWide, onBack: showList };
-    const details = {
-      [VAULT_VIEWS.item]: () =>
-        openEntry && (
-          <VeripassVaultItem
-            entry={openEntry}
-            copy={copy}
-            colors={colors}
-            locale={locale}
-            notice={itemNotice}
-            {...back}
-            onEdit={() => setEditing({ entry: openEntry })}
-            onDelete={itemOnDelete}
-            onCopy={({ text }) => copyText(text)}
-          />
-        ),
+    const pages = {
       [VAULT_VIEWS.report]: () => (
         <VeripassVaultReport
           entries={vault.entries}
@@ -368,46 +421,55 @@ export const VeripassVault = ({
       ),
     };
 
-    return details[view]?.() || null;
+    return pages[view]?.() || null;
   };
 
+  const shownEntry = openEntry || vault.entries[0] || null;
+  const shownId = shownEntry?.id || null;
+
   const ready = () => {
-    if (!vault.entries.length && view === VAULT_VIEWS.list) {
+    if (isEmpty && isList) {
       return empty;
     }
 
-    const detail = detailOf(true);
-
     return (
       <>
-        <Box
-          sx={{
-            display: 'none',
-            [VAULT_WIDE]: { display: 'grid' },
-            gridTemplateColumns: '400px minmax(0, 1fr)',
-            gap: '24px',
-            alignItems: 'start',
-          }}
-        >
-          <VaultCard colors={colors} gap={12} padding={14}>
-            {vault.entries.length ? list : empty}
-          </VaultCard>
-          {detail ? (
-            <VaultCard colors={colors} gap={12} padding={18}>
-              {detail}
-            </VaultCard>
+        <Box sx={{ display: 'none', [VAULT_WIDE]: { display: 'block' } }}>
+          {isList ? (
+            <Box sx={{ display: 'grid', gridTemplateColumns: '400px minmax(0, 1fr)', gap: '24px', alignItems: 'start' }}>
+              {listOf(true)}
+              <VaultCard colors={colors} gap={14} padding={20}>
+                {itemOf(shownEntry, true)}
+              </VaultCard>
+            </Box>
           ) : (
-            <VaultCard colors={colors} padding={24}>
-              <VaultText colors={colors} align="center">
-                {copy.device}
-              </VaultText>
+            <Column width={720}>
+              {view === VAULT_VIEWS.settings ? (
+                pageOf(true)
+              ) : (
+                <VaultCard colors={colors} gap={16} padding={24}>
+                  {pageOf(true)}
+                </VaultCard>
+              )}
+            </Column>
+          )}
+        </Box>
+        <Box sx={{ [VAULT_WIDE]: { display: 'none' } }}>
+          {view === VAULT_VIEWS.list ? (
+            listOf(false)
+          ) : view === VAULT_VIEWS.settings ? (
+            pageOf(false)
+          ) : (
+            <VaultCard colors={colors} gap={14} padding={16}>
+              {view === VAULT_VIEWS.item ? itemOf(openEntry, false) : pageOf(false)}
             </VaultCard>
           )}
         </Box>
-        <Box sx={{ [VAULT_WIDE]: { display: 'none' } }}>{view === VAULT_VIEWS.list ? list : detailOf(false)}</Box>
       </>
     );
   };
+
+  const isPhoneDetail = isReady && view !== VAULT_VIEWS.list;
 
   // -----------------------------------------------------
   // 6. Render
@@ -418,7 +480,7 @@ export const VeripassVault = ({
         className="veripass-d-flex veripass-flex-column"
         sx={{ gap: '18px', padding: '20px 16px', [VAULT_WIDE]: { padding: '28px 32px' } }}
       >
-        {heading}
+        <Box sx={isPhoneDetail ? { display: 'none', [VAULT_WIDE]: { display: 'block' } } : null}>{heading}</Box>
         {vault.secondsToLock !== null && isReady && (
           <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '10px' }}>
             <Box sx={{ flex: 1, minWidth: 220 }}>

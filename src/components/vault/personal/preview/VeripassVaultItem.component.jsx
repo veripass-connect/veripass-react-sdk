@@ -9,12 +9,12 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 import { PeopleButton, PeopleDialog } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 import { ITEM_KINDS, domainOf, hasCode } from '@/utils/vault-crypto';
 
 import {
   VaultBack,
-  VaultCard,
   VaultDetailLine,
   VaultIconButton,
   VaultLiveCode,
@@ -22,10 +22,9 @@ import {
   VaultTile,
   useTotpCode,
 } from '../../shared/elements/VeripassVaultElements.component';
-import { dayText, subdomainExampleOf } from '../../shared/vault-flow';
+import { DEVICE_ACTIONS, DEVICE_FIELDS, dayText, subdomainExampleOf } from '../../shared/vault-flow';
 
-const MASK = '••••••••••••';
-const NOTE_PREVIEW_LINES = 6;
+const MASK = '●●●●●●●●●●●●●●';
 
 const siteUrlOf = (site) => (/^https?:\/\//i.test(site) ? site : `https://${site}`);
 
@@ -70,9 +69,20 @@ export const VaultDeleteItemDialog = ({ isOpen, name, copy, colors, onClose, onC
   );
 };
 
+/** Lines of a note that look like a secret («Clave: …»), masked until «Mostrar todo». */
+const SECRET_LINE = /^(\s*(?:clave|contraseña|password|passcode|pin|key|code|código|token|secret|secreto)\s*[:=]\s*)(.+)$/i;
+
+export const maskedNoteOf = (text = '') =>
+  String(text)
+    .split('\n')
+    .map((line) => line.replace(SECRET_LINE, (match, lead, value) => `${lead}${'●'.repeat(Math.min(12, value.length))}`))
+    .join('\n');
+
 /**
- * An open item: each value on its line with its actions. The password is shown only on «Mostrar»
- * and is hidden again when another item opens.
+ * An open item, in the page itself (no drawer): each value on its line with its actions, where it is
+ * filled, the notes, its history, then «Eliminar» and «Editar». The password is shown only on
+ * «Mostrar» and hidden again when another item opens. What the device shows or copies is reported
+ * through `onReport({ itemId, action, field })`, never with the value.
  */
 export const VeripassVaultItem = ({
   entry,
@@ -83,10 +93,12 @@ export const VeripassVaultItem = ({
   notice = '',
   showBack = true,
   canEdit = true,
+  readOnlyReason = '',
   onBack,
   onEdit,
   onDelete,
   onCopy,
+  onReport = null,
 }) => {
   const [isShown, setIsShown] = useState(false);
   const [isNoteOpen, setIsNoteOpen] = useState(false);
@@ -96,40 +108,65 @@ export const VeripassVaultItem = ({
   const where = vaultName ? fill(copy.item.whereShared, { kind, vault: vaultName }) : fill(copy.item.where, { kind });
   const site = content.sites?.[0] || '';
   const domain = domainOf(site);
-  const noteLines = String(content.text || '').split('\n');
-  const isLongNote = noteLines.length > NOTE_PREVIEW_LINES;
-  const history = content.created_at
-    ? fill(copy.item.history, {
-        changed: dayText(content.changed_at || content.created_at, locale),
-        created: dayText(content.created_at, locale),
-      })
-    : content.changed_at
-      ? fill(copy.item.changed, { changed: dayText(content.changed_at, locale) })
-      : '';
+  const isNote = content.kind === ITEM_KINDS.note;
+  const changedAt = content.changed_at || content.created_at;
+  const history =
+    content.created_at && !isNote
+      ? fill(copy.item.history, { changed: dayText(changedAt, locale), created: dayText(content.created_at, locale) })
+      : changedAt
+        ? fill(copy.item.changed, { changed: dayText(changedAt, locale) })
+        : '';
+  const report = (action, field) => onReport?.({ itemId: id, action, field });
 
   useEffect(() => {
     setIsShown(false);
     setIsNoteOpen(false);
+
+    if (hasCode(content)) {
+      onReport?.({ itemId: id, action: DEVICE_ACTIONS.shown, field: DEVICE_FIELDS.code });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const copyButton = (label, text) => (
+  const copyOf = (text, field) => {
+    onCopy({ id, text });
+    report(DEVICE_ACTIONS.copied, field);
+  };
+
+  const copyButton = (label, text, field) => (
     <VaultIconButton
       icon={ContentCopyOutlinedIcon}
       label={label}
       tone="quiet"
       size={34}
       colors={colors}
-      onClick={() => onCopy({ id, text })}
+      onClick={() => copyOf(text, field)}
     />
   );
 
-  const revealOnClick = () => setIsShown(!isShown);
+  const revealOnClick = () => {
+    if (!isShown) {
+      report(DEVICE_ACTIONS.shown, DEVICE_FIELDS.password);
+    }
+
+    setIsShown(!isShown);
+  };
+
+  const noteOnToggle = () => {
+    if (!isNoteOpen) {
+      report(DEVICE_ACTIONS.shown, DEVICE_FIELDS.note);
+    }
+
+    setIsNoteOpen(!isNoteOpen);
+  };
+
+  const editReason = canEdit ? '' : readOnlyReason;
 
   return (
     <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '14px', minWidth: 0 }}>
       {showBack && (
         <VaultBack colors={colors} onClick={onBack}>
-          {copy.item.back}
+          {vaultName || copy.item.back}
         </VaultBack>
       )}
       <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
@@ -137,81 +174,66 @@ export const VeripassVaultItem = ({
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box
             component="h2"
-            sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}
+            sx={{ margin: 0, fontSize: 18, lineHeight: '24px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}
           >
             {content.name}
           </Box>
-          <VaultText colors={colors} size={13}>
+          <VaultText colors={colors} size={13} sx={{ marginTop: '2px' }}>
             {where}
           </VaultText>
         </Box>
-        {canEdit && (
-          <Box className="veripass-d-flex" sx={{ gap: '6px', flex: 'none' }}>
-            <VaultIconButton icon={EditOutlinedIcon} label={copy.common.edit} colors={colors} onClick={() => onEdit(id)} />
-            <VaultIconButton
-              icon={DeleteOutlineOutlinedIcon}
-              label={copy.common.delete}
-              colors={colors}
-              onClick={() => setIsDeleting(true)}
-            />
-          </Box>
-        )}
       </Box>
       {notice && <AccessNotice tone={notice.tone || 'done'}>{notice.text || notice}</AccessNotice>}
-      <VaultCard colors={colors} gap={8} padding={12}>
-        {content.kind === ITEM_KINDS.note ? (
+      {isNote ? (
+        <>
           <Box
-            className="veripass-d-flex veripass-flex-column"
-            sx={{ gap: '6px', padding: '8px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+            component="p"
+            sx={{
+              margin: 0,
+              padding: '12px',
+              borderRadius: '8px',
+              backgroundColor: colors.subtle,
+              fontSize: 15,
+              lineHeight: '23px',
+              color: colors.ink,
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'anywhere',
+            }}
           >
-            <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px' }}>
-              <Box component="span" sx={{ flex: 1, fontSize: 12, lineHeight: '16px', color: colors.soft }}>
-                {copy.edit.text}
-              </Box>
-              {copyButton(copy.list.copyNote, content.text)}
-            </Box>
-            <Box
-              component="p"
-              sx={{
-                margin: 0,
-                fontSize: 15,
-                lineHeight: '22px',
-                color: colors.ink,
-                whiteSpace: 'pre-wrap',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {isLongNote && !isNoteOpen ? noteLines.slice(0, NOTE_PREVIEW_LINES).join('\n') : content.text}
-            </Box>
-            {isLongNote && (
-              <Box
-                component="button"
-                type="button"
-                onClick={() => setIsNoteOpen(!isNoteOpen)}
-                sx={{
-                  alignSelf: 'flex-start',
-                  padding: 0,
-                  border: 0,
-                  background: 'none',
-                  font: 'inherit',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: colors.link,
-                  cursor: 'pointer',
-                }}
-              >
-                {isNoteOpen ? copy.item.hideAll : copy.item.showAll}
-              </Box>
-            )}
+            {isNoteOpen ? content.text : maskedNoteOf(content.text)}
           </Box>
-        ) : (
-          <>
+          <Box className="veripass-d-flex veripass-flex-wrap veripass-justify-content-between" sx={{ gap: '12px' }}>
+            <SecurityButton
+              colors={colors}
+              lead={
+                isNoteOpen ? (
+                  <VisibilityOffOutlinedIcon sx={{ fontSize: 16 }} />
+                ) : (
+                  <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
+                )
+              }
+              onClick={noteOnToggle}
+            >
+              {isNoteOpen ? copy.item.hideAll : copy.item.showAll}
+            </SecurityButton>
+            <SecurityButton
+              colors={colors}
+              lead={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
+              onClick={() => copyOf(content.text, DEVICE_FIELDS.note)}
+            >
+              {copy.common.copy}
+            </SecurityButton>
+          </Box>
+        </>
+      ) : (
+        <>
+          <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
             {content.username && (
               <VaultDetailLine
                 label={copy.item.username}
                 value={content.username}
                 colors={colors}
-                actions={copyButton(copy.common.copy, content.username)}
+                actions={copyButton(copy.common.copy, content.username, DEVICE_FIELDS.username)}
               />
             )}
             {content.kind === ITEM_KINDS.password && (
@@ -230,7 +252,7 @@ export const VeripassVaultItem = ({
                       colors={colors}
                       onClick={revealOnClick}
                     />
-                    {copyButton(copy.list.copyPassword, content.password)}
+                    {copyButton(copy.common.copy, content.password, DEVICE_FIELDS.password)}
                   </>
                 }
               />
@@ -238,14 +260,14 @@ export const VeripassVaultItem = ({
             {hasCode(content) && (
               <VaultDetailLine
                 label={copy.item.code}
-                value={<VaultLiveCode totp={content.totp} copy={copy} colors={colors} />}
+                value={<VaultLiveCode totp={content.totp} copy={copy} colors={colors} size={15} />}
                 colors={colors}
                 actions={
                   <VaultLiveCodeCopy
                     totp={content.totp}
                     copy={copy}
                     colors={colors}
-                    onCopy={(code) => onCopy({ id, text: code })}
+                    onCopy={(code) => copyOf(code, DEVICE_FIELDS.code)}
                   />
                 }
               />
@@ -256,34 +278,51 @@ export const VeripassVaultItem = ({
                 value={site}
                 colors={colors}
                 actions={
-                  <>
-                    <VaultIconButton
-                      icon={OpenInNewOutlinedIcon}
-                      label={copy.item.openSite}
-                      tone="quiet"
-                      size={34}
-                      colors={colors}
-                      onClick={() => globalThis.open?.(siteUrlOf(site), '_blank', 'noopener,noreferrer')}
-                    />
-                    {copyButton(copy.common.copy, site)}
-                  </>
+                  <VaultIconButton
+                    icon={OpenInNewOutlinedIcon}
+                    label={copy.item.openSite}
+                    tone="quiet"
+                    size={34}
+                    colors={colors}
+                    onClick={() => globalThis.open?.(siteUrlOf(site), '_blank', 'noopener,noreferrer')}
+                  />
                 }
               />
             )}
-            {domain && content.kind === ITEM_KINDS.password && (
-              <VaultText colors={colors} size={13} sx={{ padding: '0 4px' }}>
-                {fill(copy.item.fills, { domain, example: subdomainExampleOf(content.sites) })}
-              </VaultText>
-            )}
-            {content.notes && <VaultDetailLine label={copy.item.notes} value={content.notes} colors={colors} />}
-          </>
-        )}
-      </VaultCard>
+          </Box>
+          {domain && (
+            <VaultText colors={colors} size={13}>
+              {fill(copy.item.fills, { domain, example: subdomainExampleOf(content.sites) })}
+            </VaultText>
+          )}
+          {content.notes && <VaultDetailLine label={copy.item.notes} value={content.notes} colors={colors} />}
+        </>
+      )}
       {history && (
         <VaultText colors={colors} size={13}>
           {history}
         </VaultText>
       )}
+      <Box className="veripass-d-flex veripass-flex-wrap veripass-justify-content-between" sx={{ gap: '12px' }}>
+        <PeopleButton
+          kind="danger"
+          colors={colors}
+          reason={editReason}
+          lead={<DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />}
+          onClick={() => setIsDeleting(true)}
+        >
+          {copy.common.delete}
+        </PeopleButton>
+        <PeopleButton
+          kind="main"
+          colors={colors}
+          reason={editReason}
+          lead={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
+          onClick={() => onEdit(id)}
+        >
+          {copy.common.edit}
+        </PeopleButton>
+      </Box>
       <VaultDeleteItemDialog
         isOpen={isDeleting}
         name={content.name}

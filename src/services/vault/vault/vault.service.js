@@ -16,6 +16,9 @@ export default class VaultService extends BaseApi {
       get: '/vault/vaults/',
       vaults: '/vault/vaults',
       members: '/vault/vaults/members',
+      pendingMembers: '/vault/vaults/pending-members',
+      grants: '/vault/vaults/grants',
+      deviceEvents: '/vault/device-events',
     };
     this.settings = args?.settings || {};
   }
@@ -27,25 +30,76 @@ export default class VaultService extends BaseApi {
   /**
    * Selectors: `mine` (the vaults of the person, each with her envelope of the key in force);
    * `organization-id` with `search`; `id` with `search`; `members`, `envelope` and `activity` with
-   * `vault_id` (`activity` also with `page`); `catalogs`.
+   * `vault_id` (`activity` also with `days` and `page`); `used-by` with `vault_id`, `user_id` and
+   * `days`; `catalogs`.
    */
   async get({ queryselector = 'mine', ...query } = {}) {
     return super.getByParameters({ queryselector, ...query }, this.#session(this.serviceEndpoints.get));
   }
 
-  /** `{ kind, envelope, organization_id?, team_id?, name? }`: a vault with the envelope of its creator at version 1. */
+  /**
+   * `{ kind, envelope, organization_id?, team_id?, name?, description?, grants?, access_level? }`: a
+   * vault with the envelope of its creator at version 1. `grants` are `[{ kind: 'team' | 'organization',
+   * id, access_level }]`; a team vault takes the `access_level` of its team.
+   */
   async create(payload = {}) {
     return super.create(payload, this.#session(this.serviceEndpoints.vaults));
   }
 
-  /** `{ id, name }`: the name of a vault of an organization or a team. */
+  /** `{ id, name?, description? }`. */
   async update(payload = {}) {
     return super.update(payload, this.#session(this.serviceEndpoints.vaults));
   }
 
-  /** `{ id, user_id, key_version, envelope }`: a member added with an envelope of the key in force. */
+  /** `{ id }`. Asks for a recent proof; the typed confirmation is of the screen. */
+  async delete(payload = {}) {
+    return super.delete(payload, this.#session(this.serviceEndpoints.vaults));
+  }
+
+  /**
+   * `{ id, user_id, key_version, envelope, access_level? }`: a member added with an envelope of the key
+   * in force. For a pending person the level already decided stays.
+   */
   async addMember(payload = {}) {
     return super.post(payload, this.#session(this.serviceEndpoints.members));
+  }
+
+  /** `{ id, user_id, access_level }` of a member or a pending person added by name. */
+  async updateMember(payload = {}) {
+    return super.update(payload, this.#session(this.serviceEndpoints.members));
+  }
+
+  /** `{ id, user_id, access_level? }`: a person who receives the key when a member with it opens the vault. */
+  async addPendingMember(payload = {}) {
+    return super.post(payload, this.#session(this.serviceEndpoints.pendingMembers));
+  }
+
+  /** `{ id, user_id }`. */
+  async removePendingMember(payload = {}) {
+    return super.delete(payload, this.#session(this.serviceEndpoints.pendingMembers));
+  }
+
+  /** `{ id, kind: 'team' | 'organization', subject_id?, access_level? }`. */
+  async addGrant(payload = {}) {
+    return super.post(payload, this.#session(this.serviceEndpoints.grants));
+  }
+
+  /** `{ id, kind, subject_id, access_level }`. */
+  async updateGrant(payload = {}) {
+    return super.update(payload, this.#session(this.serviceEndpoints.grants));
+  }
+
+  /** `{ id, kind, subject_id }`. */
+  async removeGrant(payload = {}) {
+    return super.delete(payload, this.#session(this.serviceEndpoints.grants));
+  }
+
+  /**
+   * What only the device knows: `{ vault_id, item_id, action: 'shown' | 'copied' | 'filled', field:
+   * 'password' | 'code' | 'username' | 'note', surface? }`. Never a value or a name.
+   */
+  async reportDeviceEvent(payload = {}) {
+    return super.post(payload, this.#session(this.serviceEndpoints.deviceEvents));
   }
 
   /**

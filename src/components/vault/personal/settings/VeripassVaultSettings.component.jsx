@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Switch } from '@mui/material';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import PinOutlinedIcon from '@mui/icons-material/PinOutlined';
@@ -18,11 +19,18 @@ import {
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 import { newRecoveryKey } from '@/utils/vault-crypto';
 
-import { VaultBack, VaultField, VaultText, VaultTitle, saveFile } from '../../shared/elements/VeripassVaultElements.component';
+import {
+  VaultBack,
+  VaultDanger,
+  VaultField,
+  VaultText,
+  VaultTitle,
+  saveFile,
+} from '../../shared/elements/VeripassVaultElements.component';
 import { LOCK_MINUTE_OPTIONS, dayText } from '../../shared/vault-flow';
 import { VaultConfirmStep, VaultKitStep, VaultPhraseStep } from '../create/VeripassVaultCreate.component';
 
-export const SETTINGS_DIALOGS = Object.freeze({ phrase: 'phrase', kit: 'kit', export: 'export' });
+export const SETTINGS_DIALOGS = Object.freeze({ phrase: 'phrase', kit: 'kit', export: 'export', delete: 'delete' });
 const EXPORT_FORMATS = Object.freeze({ encrypted: 'encrypted', csv: 'csv' });
 
 /** When the phrase (and the kit with it) was last set: the last change, or the creation of the keys. */
@@ -341,6 +349,71 @@ const VaultExportDialog = ({ isOpen, copy, colors, onClose, onExport }) => {
   );
 };
 
+/** Deleting the vault: the consequence in red and a word to type. It asks for a recent proof. */
+const VaultDeleteDialog = ({ isOpen, copy, colors, onClose, onDelete }) => {
+  const [typed, setTyped] = useState('');
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState('');
+  const word = copy.settings.deleteWord;
+
+  useEffect(() => {
+    setTyped('');
+    setError('');
+  }, [isOpen]);
+
+  const confirm = async () => {
+    if (typed.trim().toLowerCase() !== word) {
+      return;
+    }
+
+    setIsBusy(true);
+
+    const answer = await onDelete();
+
+    setIsBusy(false);
+    setError(failureOf(answer, copy));
+  };
+
+  return (
+    <PeopleDialog
+      isOpen={isOpen}
+      title={copy.settings.deleteTitle}
+      icon={DeleteForeverOutlinedIcon}
+      width={560}
+      colors={colors}
+      copy={copy}
+      onClose={onClose}
+      onSubmit={confirm}
+      actions={
+        <>
+          <PeopleButton colors={colors} onClick={onClose}>
+            {copy.common.cancel}
+          </PeopleButton>
+          <PeopleButton
+            kind="danger"
+            type="submit"
+            colors={colors}
+            isBusy={isBusy}
+            reason={typed.trim().toLowerCase() === word ? '' : fill(copy.settings.deleteType, { word })}
+          >
+            {copy.settings.deleteVault}
+          </PeopleButton>
+        </>
+      }
+    >
+      <VaultDanger colors={colors}>{copy.settings.deleteLead}</VaultDanger>
+      <VaultField
+        id="veripass-vault-delete-word"
+        label={fill(copy.settings.deleteType, { word })}
+        value={typed}
+        error={error}
+        colors={colors}
+        onChange={(event) => setTyped(event.target.value)}
+      />
+    </PeopleDialog>
+  );
+};
+
 /**
  * The settings of the vault: how it opens, when it locks and the data. Changing the phrase, a new
  * kit, turning the passkey on or off and deleting ask for a recent proof (step-up).
@@ -356,11 +429,7 @@ export const VeripassVaultSettings = ({ vault, copy, colors, locale, person = {}
     onNotice?.(text);
   };
   const minuteOptions = LOCK_MINUTE_OPTIONS.map((minutes) => ({ minutes, label: minutesLabelOf(copy, minutes) }));
-  const passkeyReason = !vault.isPasskeyStored
-    ? copy.settings.passkeyNotStored
-    : !vault.canEnrolPasskey
-      ? copy.settings.passkeyUnsupported
-      : '';
+  const passkeyReason = vault.canEnrolPasskey ? '' : copy.settings.passkeyUnsupported;
   const passkeySummary = passkeyReason
     ? passkeyReason
     : vault.hasPasskeyUnlock
@@ -484,9 +553,9 @@ export const VeripassVaultSettings = ({ vault, copy, colors, locale, person = {}
             summary={copy.settings.deleteHint}
             colors={colors}
             action={
-              <PeopleButton kind="danger" colors={colors} reason={copy.settings.deleteUnavailable}>
+              <SecurityButton kind="danger" colors={colors} onClick={() => setDialog(SETTINGS_DIALOGS.delete)}>
                 {copy.common.delete}
-              </PeopleButton>
+              </SecurityButton>
             }
           />
         </li>
@@ -494,6 +563,13 @@ export const VeripassVaultSettings = ({ vault, copy, colors, locale, person = {}
       <VaultText colors={colors} size={13}>
         {copy.device}
       </VaultText>
+      <VaultDeleteDialog
+        isOpen={dialog === SETTINGS_DIALOGS.delete}
+        copy={copy}
+        colors={colors}
+        onClose={close}
+        onDelete={vault.deleteVault}
+      />
       <VaultPhraseDialog
         isOpen={dialog === SETTINGS_DIALOGS.phrase}
         copy={copy}

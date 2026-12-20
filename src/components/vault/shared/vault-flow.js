@@ -3,7 +3,7 @@
  * tabs, counts, dates and the texts of the organization vaults. Relative imports with `.js` so the
  * node tests load it.
  */
-import { domainOf, hasCode, ITEM_KINDS } from '../../../utils/vault-crypto/vault-items.js';
+import { domainOf, ITEM_KINDS } from '../../../utils/vault-crypto/vault-items.js';
 
 /** Where the personal vault is. */
 export const VAULT_STAGES = Object.freeze({
@@ -34,6 +34,23 @@ export const UNLOCK_WAIT_SECONDS = 60;
 export const LOCK_MINUTES_STORAGE_KEY = 'veripass.vault.lockMinutes';
 
 /** The events a host receives through `onEvent`, with `namespace: 'veripass'`. Never with a secret. */
+/** Where an action of the device happened, as `POST /vault/device-events` takes it. */
+export const VAULT_SURFACES = Object.freeze({ portal: 'portal', veripassMe: 'veripass_me', extension: 'extension' });
+
+/** What the device reports: the action and the part of the item. */
+export const DEVICE_ACTIONS = Object.freeze({ shown: 'shown', copied: 'copied', filled: 'filled' });
+export const DEVICE_FIELDS = Object.freeze({ password: 'password', code: 'code', username: 'username', note: 'note' });
+
+/** The levels of a shared vault, from the least to the most. */
+export const ACCESS_LEVELS = Object.freeze({ use: 'use', edit: 'edit', manage: 'manage' });
+export const ACCESS_LEVEL_ORDER = Object.freeze([ACCESS_LEVELS.use, ACCESS_LEVELS.edit, ACCESS_LEVELS.manage]);
+
+/** Who a grant covers. */
+export const GRANT_KINDS = Object.freeze({ team: 'team', organization: 'organization' });
+
+/** Whether a level writes items (`edit`, `manage`). A level the server does not name is `edit`. */
+export const canEditAt = (level) => (level || ACCESS_LEVELS.edit) !== ACCESS_LEVELS.use;
+
 export const VAULT_EVENTS = Object.freeze({
   created: 'vault.created',
   unlocked: 'vault.unlocked',
@@ -45,8 +62,10 @@ export const VAULT_EVENTS = Object.freeze({
   phraseChanged: 'vault.phrase.changed',
   kitChanged: 'vault.kit.changed',
   passkeyChanged: 'vault.passkey.changed',
+  deleted: 'vault.deleted',
   orgCreated: 'vault.organization.created',
   orgChanged: 'vault.organization.changed',
+  orgDeleted: 'vault.organization.deleted',
   accessChanged: 'vault.access.changed',
   rotated: 'vault.rotated',
   shared: 'vault.item.shared',
@@ -123,7 +142,10 @@ export function timeText(moment, locale = 'en') {
 }
 
 /** When something happened, short: «Hoy, 9:14 a. m.», «Ayer», or the day. */
-export function momentText(moment, { now = Date.now(), locale = 'en', today = 'Today', yesterday = 'Yesterday' } = {}) {
+export function momentText(
+  moment,
+  { now = Date.now(), locale = 'en', today = 'Today', yesterday = 'Yesterday', isPrecise = false } = {},
+) {
   const milliseconds = millisecondsOf(moment);
 
   if (!milliseconds) {
@@ -138,19 +160,27 @@ export function momentText(moment, { now = Date.now(), locale = 'en', today = 'T
   }
 
   if (milliseconds >= startOfToday - dayLength) {
-    return yesterday;
+    return isPrecise ? `${yesterday}, ${timeText(milliseconds, locale)}` : yesterday;
+  }
+
+  if (isPrecise) {
+    const day = new Intl.DateTimeFormat(languageOf(locale), { day: 'numeric', month: 'short', year: 'numeric' })
+      .format(new Date(milliseconds))
+      .replace(/ de /g, ' ');
+
+    return `${day}, ${timeText(milliseconds, locale)}`;
   }
 
   return dayText(milliseconds, locale);
 }
 
-/** The count of items on each tab. A password with a seed also counts under codes. */
+/** The count of items on each tab: by kind, as the tabs name them. A password keeps its seed under Contraseñas. */
 export function tabCountsOf(entries = []) {
   return {
     [ITEM_TABS.all]: entries.length,
     [ITEM_TABS.passwords]: entries.filter(({ content }) => content.kind === ITEM_KINDS.password).length,
     [ITEM_TABS.notes]: entries.filter(({ content }) => content.kind === ITEM_KINDS.note).length,
-    [ITEM_TABS.codes]: entries.filter(({ content }) => hasCode(content)).length,
+    [ITEM_TABS.codes]: entries.filter(({ content }) => content.kind === ITEM_KINDS.code).length,
   };
 }
 
@@ -159,16 +189,26 @@ export function entriesOfTab(entries = [], tab = ITEM_TABS.all) {
     [ITEM_TABS.all]: () => true,
     [ITEM_TABS.passwords]: ({ content }) => content.kind === ITEM_KINDS.password,
     [ITEM_TABS.notes]: ({ content }) => content.kind === ITEM_KINDS.note,
-    [ITEM_TABS.codes]: ({ content }) => hasCode(content),
+    [ITEM_TABS.codes]: ({ content }) => content.kind === ITEM_KINDS.code,
   }[tab];
 
   return entries.filter(keep || (() => true));
 }
 
-/** The items in the order the list shows them: by name, as a person reads it. */
+const changedOf = (entry) =>
+  millisecondsOf(entry.content?.changed_at) ||
+  millisecondsOf(entry.item?.modified) ||
+  millisecondsOf(entry.content?.created_at) ||
+  0;
+
+/** The items in the order the list shows them: the last one changed first, then by name. */
 export const sortedEntries = (entries = [], locale = 'en') =>
-  [...entries].sort((left, right) =>
-    String(left.content.name || '').localeCompare(String(right.content.name || ''), languageOf(locale), { sensitivity: 'base' }),
+  [...entries].sort(
+    (left, right) =>
+      changedOf(right) - changedOf(left) ||
+      String(left.content.name || '').localeCompare(String(right.content.name || ''), languageOf(locale), {
+        sensitivity: 'base',
+      }),
   );
 
 /** A subdomain to say «and its subdomains, such as …»: the one stored, or `app.` before the domain. */
@@ -208,47 +248,149 @@ export const ACTIVITY_OPERATIONS = Object.freeze({
   'vault.create': 'created',
   'vault.rename': 'renamed',
   'member.add': 'access_added',
+  'member.invite': 'access_added',
+  'member.invite_cancel': 'access_removed',
+  'member.level': 'access_changed',
   'member.remove': 'access_removed',
+  'grant.add': 'access_added',
+  'grant.level': 'access_changed',
+  'grant.remove': 'access_removed',
   'item.create': 'item_added',
   'item.update': 'item_changed',
   'item.delete': 'item_deleted',
   'key.rotate': 'rotated',
+  'item.shown': 'shown',
+  'item.copied': 'copied',
+  'item.filled': 'filled',
 });
 
+/** The words of an action reported by a device: what it did and with which part of the item. */
+const DEVICE_ACTION_WORDS = Object.freeze({ shown: 'shown', copied: 'copied', filled: 'filled' });
+
+/** The key of the copy of an activity entry, as `copy.record.actions` names it. */
+export function activityActionOf(entry) {
+  const action = ACTIVITY_OPERATIONS[entry?.operation];
+
+  if (!DEVICE_ACTION_WORDS[action]) {
+    return action || '';
+  }
+
+  return action === 'filled' ? 'filled' : `${action}_${entry.field || 'password'}`;
+}
+
+/** A list of names as a person writes it: «A», «A y B», «A, B y C». */
+export function namesText(names = [], and = 'and') {
+  if (names.length < 2) {
+    return names[0] || '';
+  }
+
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`;
+}
+
 /**
- * Who has access to a vault of the organization, in the words of the table: «Team Finance, 4 people»
- * for a team vault, «3 people» otherwise. The members are the people who hold an envelope.
+ * Who has access to a vault of the organization, in the words of the table: «Team Finance, 12
+ * people» for a team vault, «Whole organization, 86 people», «Finance and 2 people» for groups with
+ * people added by name, «3 people» otherwise. `sizeOf(grant)` answers how many a group covers and
+ * `coveredOf(grants)` how many different people the groups cover.
  */
-export function accessSummaryOf({ vault, teamName = '', copy, fill }) {
-  const count = Number(vault?.member_count) || 0;
+export function accessSummaryOf({ vault, teamName = '', grantNames = [], sizeOf = () => 0, coveredCount = 0, copy, fill }) {
+  const grants = vault?.access_grants || [];
+  const total = (Number(vault?.member_count) || 0) + (Number(vault?.pending_count) || 0);
 
   if (kindOf(vault) === VAULT_KINDS.team && teamName) {
+    const count = grants[0] ? sizeOf(grants[0]) : total;
+
     return fill(count === 1 ? copy.teamOne : copy.team, { name: teamName, count });
   }
 
-  return fill(count === 1 ? copy.person : copy.people, { count });
+  const whole = grants.find((grant) => grant.kind === GRANT_KINDS.organization);
+
+  if (whole) {
+    return fill(copy.everyone, { count: sizeOf(whole) });
+  }
+
+  const byName = Math.max(0, total - coveredCount);
+
+  if (grantNames.length) {
+    const name = namesText(grantNames, copy.and);
+
+    return byName ? fill(byName === 1 ? copy.teamAndPerson : copy.teamAndPeople, { name, count: byName }) : name;
+  }
+
+  return fill(total === 1 ? copy.person : copy.people, { count: total });
 }
 
-/** The members who stay after removing `removedUserId`: the people who get the new key. */
-export const remainingMembersOf = ({ members = [], removedUserId }) =>
-  members.filter((member) => member.user_id !== removedUserId);
+/**
+ * The rows of the Access tab, in the order of the board: the groups, the people added by name, then
+ * whoever still waits for the key (by name or through a group).
+ */
+export function accessRowsOf({ grants = [], members = [], pending = [] }) {
+  const groups = grants.map((grant) => ({
+    key: `grant-${grant.kind}-${grant.id}`,
+    grant: { kind: grant.kind, id: grant.id },
+    level: grant.access_level,
+  }));
+  const named = members
+    .filter((member) => !member.grant)
+    .map((member) => ({ key: `member-${member.user_id}`, userId: member.user_id, level: member.access_level, isMember: true }));
+  const waiting = pending.map((entry) => ({
+    key: `pending-${entry.user_id}`,
+    userId: entry.user_id,
+    level: entry.access_level,
+    via: entry.grant || null,
+    isPending: true,
+  }));
+
+  return [...groups, ...named, ...waiting];
+}
+
+const MERGE_WINDOW = 120000;
 
 /**
  * The rows of the activity: newest first, with the words of the operation, the name of the item when
  * this browser could decrypt it, and where it happened as device and country (never an address).
+ * Removing a person and the change of key that follows from the same actor read as one row.
  */
 export function activityRowsOf({ activity = [], itemNames = new Map(), describeWhere = () => '' }) {
-  return [...activity]
+  const known = [...activity]
     .filter((entry) => ACTIVITY_OPERATIONS[entry?.operation])
-    .sort((left, right) => millisecondsOf(right.occurred_at) - millisecondsOf(left.occurred_at))
-    .map((entry) => ({
+    .sort((left, right) => millisecondsOf(right.occurred_at) - millisecondsOf(left.occurred_at));
+  const merged = new Set();
+  const rotationOf = (entry) =>
+    known.find(
+      (other) =>
+        other.operation === 'key.rotate' &&
+        !merged.has(other.id) &&
+        other.actor?.user_id === entry.actor?.user_id &&
+        Math.abs(millisecondsOf(other.occurred_at) - millisecondsOf(entry.occurred_at)) <= MERGE_WINDOW,
+    );
+
+  return known
+    .map((entry) => {
+      const subjectId = entry.target?.type === 'user' ? entry.target.id : '';
+      const rotation = entry.operation === 'member.remove' && subjectId ? rotationOf(entry) : null;
+
+      if (rotation) {
+        merged.add(rotation.id);
+      }
+
+      return {
+        entry,
+        subjectId,
+        action: rotation ? 'removed_and_rotated' : subjectId ? `${activityActionOf(entry)}_person` : activityActionOf(entry),
+      };
+    })
+    .filter(({ entry }) => !merged.has(entry.id))
+    .map(({ entry, subjectId, action }) => ({
       id: entry.id,
       userId: entry.actor?.user_id || '',
-      action: ACTIVITY_OPERATIONS[entry.operation],
+      subjectId,
+      action,
       itemId: entry.target?.type === 'item' ? entry.target.id : '',
       itemName: entry.target?.type === 'item' ? itemNames.get(entry.target.id) || '' : '',
       where: describeWhere(entry),
       when: entry.occurred_at,
       outcome: entry.outcome,
+      isReported: entry.reported_by === 'device',
     }));
 }

@@ -16,6 +16,7 @@ import {
   sealItem,
   sealVaultKey,
   VAULT_CRYPTO_ERRORS,
+  VAULT_FORMAT_VERSION,
   wipe,
   wrapIdentityForPasskey,
   writeCsv,
@@ -28,6 +29,7 @@ import {
   UNLOCK_WAIT_SECONDS,
   VAULT_KINDS,
   VAULT_STAGES,
+  VAULT_SURFACES,
   answerOf,
   isCoarsePointer,
   kindOf,
@@ -52,16 +54,6 @@ const personalVaultOf = (answer) => (listOf(answer) || []).find((vault) => kindO
 
 /** An open identity with the public key as the server keeps it, to seal envelopes for oneself. */
 const withPublicText = (identity, keys) => ({ ...identity, publicKeyText: keys.public_key });
-
-/**
- * A change of the passkey copies. `PATCH /vault/user-key` always takes the phrase copy and its
- * derivation, so they travel unchanged.
- */
-const passkeyChangesOf = (keys, unlocks) => ({
-  private_key_wrapped: keys.private_key_wrapped,
-  kdf: keys.kdf,
-  passkey_unlocks: unlocks,
-});
 
 /** Every page of a list the services answer in pages, up to `ceiling` pages. */
 export async function allPagesOf(read, ceiling = 50) {
@@ -96,9 +88,10 @@ export async function allPagesOf(read, ceiling = 50) {
  * @param {Object} args
  * @param {Object} args.services What `useVaultBase` answers.
  * @param {Function} args.guard Runs a sensitive write and asks for a recent proof when the service wants one.
+ * @param {string} [args.surface] Where actions are reported from (`VAULT_SURFACES`).
  * @param {Function} [args.onEvent] Receives `(action, payload)` of `VAULT_EVENTS`; never a secret.
  */
-export function useVault({ services, guard, onEvent = null }) {
+export function useVault({ services, guard, surface = VAULT_SURFACES.veripassMe, onEvent = null }) {
   // -----------------------------------------------------
   // 1. Models / State
   // -----------------------------------------------------
@@ -373,7 +366,6 @@ export function useVault({ services, guard, onEvent = null }) {
   );
 
   const passkeyUnlocks = keys?.passkey_unlocks || [];
-  const isPasskeyStored = Array.isArray(keys?.passkey_unlocks);
 
   const unlockWithPasskey = useCallback(async () => {
     const answer = await services.vaultPlatform.evaluatePasskeyPrf({ unlocks: passkeyUnlocks });
@@ -398,6 +390,8 @@ export function useVault({ services, guard, onEvent = null }) {
     } finally {
       wipe(answer.secret);
     }
+
+    services.vaultKeyService.markPasskeyUnlockUsed({ id: unlockEntry.id }).catch(() => null);
 
     return { ok: await openVault() };
   }, [services, passkeyUnlocks, keys, openVault]);
@@ -651,20 +645,50 @@ export function useVault({ services, guard, onEvent = null }) {
 
     wipe(answer.secret);
 
-    const unlocks = [
-      ...passkeyUnlocks.filter((entry) => entry.credential_id !== answer.credentialId),
-      {
-        credential_id: answer.credentialId,
-        prf_salt: answer.salt,
-        private_key_wrapped: wrapped,
-        created: new Date().toISOString(),
-      },
-    ];
+    const saved = outcomeOf(
+      await guard(() =>
+        services.vaultKeyService.addPasskeyUnlock({
+          credential_id: answer.credentialId,
+          prf_salt: answer.salt,
+          private_key_wrapped: wrapped,
+          format_version: VAULT_FORMAT_VERSION,
+        }),
+      ),
+    );
 
-    return saveKeys(passkeyChangesOf(keys, unlocks), 'passkeyChanged');
-  }, [services, keys, passkeyUnlocks, saveKeys]);
+    if (saved.ok) {
+      setKeys((current) => ({
+        ...current,
+        passkey_unlocks: [
+          ...(current?.passkey_unlocks || []).filter((entry) => entry.credential_id !== answer.credentialId),
+          saved.result,
+        ],
+      }));
+      announce('passkeyChanged', {});
+    }
 
-  const disablePasskey = useCallback(() => saveKeys(passkeyChangesOf(keys, []), 'passkeyChanged'), [keys, saveKeys]);
+    return saved;
+  }, [services, guard, announce]);
+
+  /** Removes every passkey copy: the vault opens again only with the phrase or the kit. */
+  const disablePasskey = useCallback(async () => {
+    for (const entry of passkeyUnlocks) {
+      const removed = outcomeOf(await guard(() => services.vaultKeyService.removePasskeyUnlock({ id: entry.id })));
+
+      if (!removed.ok) {
+        return removed;
+      }
+
+      setKeys((current) => ({
+        ...current,
+        passkey_unlocks: (current?.passkey_unlocks || []).filter((unlock) => unlock.id !== entry.id),
+      }));
+    }
+
+    announce('passkeyChanged', {});
+
+    return { ok: true };
+  }, [services, guard, passkeyUnlocks, announce]);
 
   const setLockMinutes = useCallback((minutes) => {
     storeLockMinutes(minutes);
@@ -711,6 +735,47 @@ export function useVault({ services, guard, onEvent = null }) {
       return null;
     }
   }, []);
+
+  /**
+   * Deletes the personal vault: every item on every device. The keys of the person stay, so a new
+   * personal vault can be made. Asks for a recent proof; the typed word is of the screen.
+   */
+  const deleteVault = useCallback(async () => {
+    if (!vault) {
+      return { ok: false };
+    }
+
+    const outcome = outcomeOf(await guard(() => services.vaultService.delete({ id: vault.id })));
+
+    if (!outcome.ok) {
+      return outcome;
+    }
+
+    forget();
+    setVault(null);
+    setLockReason(null);
+    setStage(VAULT_STAGES.locked);
+    announce('deleted', { vaultId: vault.id });
+
+    return outcome;
+  }, [vault, guard, services, forget, announce]);
+
+  /**
+   * What only this device knows: a value shown, copied or filled. Never the value or the name; a
+   * failed report changes nothing on the screen.
+   */
+  const reportAction = useCallback(
+    ({ vaultId = vault?.id, itemId, action, field }) => {
+      if (!vaultId || !itemId || !action || !field) {
+        return;
+      }
+
+      Promise.resolve(
+        services.vaultService.reportDeviceEvent({ vault_id: vaultId, item_id: itemId, action, field, surface }),
+      ).catch(() => null);
+    },
+    [services, vault, surface],
+  );
 
   const keepOpen = useCallback(() => {
     lastActivity.current = Date.now();
@@ -783,8 +848,7 @@ export function useVault({ services, guard, onEvent = null }) {
     secondsToLock,
     waitSeconds,
     canUsePasskey: canUsePasskey && passkeyUnlocks.length > 0,
-    canEnrolPasskey: canUsePasskey && isPasskeyStored,
-    isPasskeyStored,
+    canEnrolPasskey: canUsePasskey,
     hasPasskeyUnlock: passkeyUnlocks.length > 0,
     itemCount: stage === VAULT_STAGES.ready ? entries.length : Number(vault?.item_count) || 0,
     retry,
@@ -807,5 +871,7 @@ export function useVault({ services, guard, onEvent = null }) {
     exportVault,
     checkPhrase,
     openEnvelope,
+    deleteVault,
+    reportAction,
   };
 }

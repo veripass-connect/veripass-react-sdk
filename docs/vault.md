@@ -99,24 +99,35 @@ when the Node in use lacks the native API (Node 20 skips 5; `/opt/homebrew/bin/n
 
 ## What is provisional or differs from the boards
 
-- Opening with a passkey (PRF) needs a field in `PATCH /vault/user-key` that the backend does not take
-  yet (`passkey_unlocks`). The setting keeps its slot, disabled with its reason; the unlock screen
-  offers it only when the keys carry that field.
-- The backend does not record device actions (shown, copied, filled), so after removing a member the
-  screen cannot list «passwords they used in the last 90 days»; it says to change the ones that
-  matter.
-- There are no roles in a shared vault: members are the people holding an envelope. The «What they
-  can do» field and the role column are not shown. A team vault takes only people of its team.
-- There is no «What it is for» field and no endpoint to delete a vault (personal or shared): delete
-  keeps its slot with its reason.
-- A person without keys in veripass.me cannot be added (an envelope needs their public key): the
-  screen says how many were left out.
+Everything the backend lacked in the first round is now drawn as the boards show it: opening with a
+passkey (`/vault/passkey-unlocks`), what a device showed, copied or filled (`/vault/device-events`,
+and «used in the last 90 days» from `/vault/vaults/used-by`), deleting a vault, the levels
+«Usar», «Usar y editar» and «Administrar», «Para qué es», groups (a team or the whole organization),
+editable shared items (read-only only with «Usar»), and people waiting for their key, whose envelope
+any member who holds the key writes when opening the vault. What still differs:
+
+- On the phone the heading carries the settings gear next to the lock (board 404 draws only the lock,
+  and no board gives settings another entry), and «Importar de otro gestor» is the last option of
+  «Agregar» (board 412 does not draw where it opens from).
+- After someone leaves a team, only whoever manages the vault changes the key (the backend allows
+  nothing else). A member who does not manage sees «La llave cambia cuando quien administra la bóveda
+  la abra.»; a manager changes it on opening the vault.
+- People who came in through a group keep the level of their group: their picker and «Quitar» keep
+  their slot, disabled with the reason (the backend answers 409).
+- The number of people who keep the key counts envelopes: a person still waiting for her key is not
+  counted (boards 445 and 447 count her).
+- «Códigos» lists the 6-digit codes of other accounts (kind `code`); a password with a seed stays under
+  «Contraseñas», as the counts of board 404 add up.
+- The list is ordered by last change, newest first, as the boards order it.
+- In the activity, removing a person and the change of key that follows from the same actor read as
+  one row («Quitó a Diego Mora y cambió la llave»).
+- The browser extension (boards 450 to 457) is not part of this package.
 - Creating the personal vault is two writes (keys, then the vault). If the second fails, opening the
-  vault later creates it.
-- Items of a shared vault open read-only here; editing happens where they were shared from.
+  vault later creates it. Importing writes items one by one.
 
 ## Stories and tests
 
 Stories in `src/stories/vault/` run on an in-memory backend with real encryption
-(`vault-service.fixture.js`; the phrase of the stories is `STORY_PHRASE`), each state at 1140 and
-390. `node --test tests/` covers the crypto, the cross-checks, the tools and `vault-flow`.
+(`vault-service.fixture.js`; the phrase of the stories is `STORY_PHRASE`), one story per board
+(394 to 449, named by its number) with the data of the boards: 24 personal items, Acme S.A.S. with
+86 people and five vaults. `node --test tests/` covers the crypto, the cross-checks, the tools and `vault-flow`.

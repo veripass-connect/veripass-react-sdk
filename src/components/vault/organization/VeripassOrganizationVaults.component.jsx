@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Box } from '@mui/material';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
@@ -12,15 +12,28 @@ import { VeripassSecurityProof } from '@components/security/account/proof/Veripa
 import {
   PeopleButton,
   PeopleCard,
-  PeopleCardHeading,
   PeopleEmpty,
   PeopleSkeleton,
   PeopleTable,
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
-import { VaultRoot, VaultText, useVaultClipboard } from '../shared/elements/VeripassVaultElements.component';
+import {
+  VaultHeading,
+  VaultIconTile,
+  VaultRoot,
+  VaultText,
+  useVaultClipboard,
+} from '../shared/elements/VeripassVaultElements.component';
 import { useVaultBase, useVaultLook } from '../shared/useVaultServices.hook';
-import { VAULT_EVENTS, accessSummaryOf, kindOf, momentText, VAULT_KINDS } from '../shared/vault-flow';
+import {
+  GRANT_KINDS,
+  VAULT_EVENTS,
+  VAULT_KINDS,
+  VAULT_SURFACES,
+  accessSummaryOf,
+  kindOf,
+  momentText,
+} from '../shared/vault-flow';
 import { useVault } from '../personal/useVault.hook';
 import { VaultSearch } from '../personal/list/VeripassVaultList.component';
 import { VeripassOrganizationVaultCreate } from './create/VeripassOrganizationVaultCreate.component';
@@ -57,7 +70,7 @@ export const VeripassOrganizationVaults = ({
   const { copy, colors, securityCopy } = useVaultLook({ ui, locale });
   const base = useVaultBase({ services, apiKey, environment });
   const emit = useCallback((action, payload) => onEvent?.(VAULT_EVENTS[action] || action, payload), [onEvent]);
-  const personal = useVault({ services: base.services, guard: base.guard, onEvent: emit });
+  const personal = useVault({ services: base.services, guard: base.guard, surface: VAULT_SURFACES.portal, onEvent: emit });
   const organizationOf = organizationId || auth?.user?.memberships?.active?.organization_id || '';
   const person = userId || auth?.user?.identity || '';
   const vaults = useOrganizationVaults({
@@ -77,7 +90,6 @@ export const VeripassOrganizationVaults = ({
   const [search, setSearch] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [sharing, setSharing] = useState(null);
-  const organization = useMemo(() => ({ ...vaults, locale }), [vaults, locale]);
   const shown = vaults.vaults.filter((vault) => !search || vault.name?.toLowerCase().includes(search.toLowerCase()));
   const canCreate = vaults.isAdministrator && Boolean(personal.keys);
   const createReason = !vaults.isAdministrator ? copy.organization.refused : !personal.keys ? copy.organization.noKeysText : '';
@@ -88,27 +100,41 @@ export const VeripassOrganizationVaults = ({
   const createOnClose = (answer, name) => {
     setIsCreating(false);
 
-    if (!answer) {
-      return;
+    if (answer) {
+      setNotice(fill(copy.orgCreate.created, { name }));
     }
-
-    const missing = answer.withoutKeys?.length || 0;
-    const created = fill(copy.orgCreate.created, { name });
-
-    setNotice(
-      missing
-        ? `${created} ${fill(missing === 1 ? copy.record.withoutKeysOne : copy.record.withoutKeys, { count: missing })}`
-        : created,
-    );
   };
 
-  const summaryOf = (vault) =>
-    accessSummaryOf({
+  const summaryOf = (vault) => {
+    const teamGrants = (vault.access_grants || []).filter((grant) => grant.kind === GRANT_KINDS.team);
+    const covered = new Set(teamGrants.flatMap((grant) => vaults.teamMembersOf(grant.id)));
+
+    return accessSummaryOf({
       vault,
       teamName: kindOf(vault) === VAULT_KINDS.team ? vaults.teamOf(vault.team_id)?.name || '' : '',
+      grantNames: teamGrants.map((grant) => vaults.teamOf(grant.id)?.name).filter(Boolean),
+      sizeOf: vaults.grantSizeOf,
+      coveredCount: covered.size,
       copy: copy.organization,
       fill,
     });
+  };
+
+  const organization = { ...vaults, locale, summaryOf };
+
+  const itemsText = (count) => (count === 1 ? copy.organization.itemsOne : fill(copy.organization.items, { count }));
+
+  const createButton = (
+    <PeopleButton
+      kind="main"
+      colors={colors}
+      reason={canCreate ? '' : createReason}
+      lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
+      onClick={() => setIsCreating(true)}
+    >
+      {copy.organization.create}
+    </PeopleButton>
+  );
 
   // -----------------------------------------------------
   // 4. UI States
@@ -142,31 +168,18 @@ export const VeripassOrganizationVaults = ({
             title={copy.organization.emptyTitle}
             text={copy.organization.emptyText}
             colors={colors}
-            action={
-              <PeopleButton
-                kind="main"
-                colors={colors}
-                reason={createReason}
-                lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
-                onClick={() => setIsCreating(true)}
-              >
-                {copy.organization.create}
-              </PeopleButton>
-            }
+            action={createButton}
           />
         );
       }
 
       return (
         <>
-          <Box
-            className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-flex-wrap"
-            sx={{ gap: '10px' }}
-          >
-            <Box sx={{ flex: 1, minWidth: 220, maxWidth: 360 }}>
+          <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px' }}>
+            <Box sx={{ flex: 1, minWidth: 220, maxWidth: 320 }}>
               <VaultSearch label={copy.organization.search} value={search} onChange={setSearch} colors={colors} />
             </Box>
-            <VaultText colors={colors} size={13}>
+            <VaultText colors={colors} size={13} role="status">
               {shown.length === 1 ? copy.organization.countOne : fill(copy.organization.count, { count: shown.length })}
             </VaultText>
           </Box>
@@ -175,23 +188,28 @@ export const VeripassOrganizationVaults = ({
             columns={[
               { key: 'vault', title: copy.organization.columns.vault },
               { key: 'access', title: copy.organization.columns.access },
+              { key: 'content', title: copy.organization.columns.content, isHiddenNarrow: true },
               { key: 'changed', title: copy.organization.columns.changed, isHiddenNarrow: true },
               { key: 'open', hiddenTitle: copy.organization.columns.open },
             ]}
-            template="minmax(0, 1.2fr) minmax(0, 1.4fr) 140px 90px"
+            template="minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr) 72px"
             rows={shown.map((vault) => ({
               key: vault.id,
               cells: [
-                <Box key="vault" component="span" sx={{ fontWeight: 600 }}>
-                  {vault.name}
+                <Box key="vault" component="span" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
+                  <VaultIconTile icon={LockOutlinedIcon} colors={colors} />
+                  <Box component="span" sx={{ fontWeight: 600 }}>
+                    {vault.name}
+                  </Box>
                 </Box>,
                 summaryOf(vault),
-                momentText(vault.modified || vault.rotated_at || vault.created, {
+                itemsText(Number(vault.item_count) || 0),
+                momentText(vault.last_changed_at || vault.modified || vault.created, {
                   locale,
                   today: copy.common.today,
                   yesterday: copy.common.yesterday,
                 }),
-                <PeopleButton key="open" kind="quiet" colors={colors} onClick={() => vaults.openRecord(vault.id)}>
+                <PeopleButton key="open" colors={colors} onClick={() => vaults.openRecord(vault.id)}>
                   {copy.common.open}
                 </PeopleButton>,
               ],
@@ -213,39 +231,25 @@ export const VeripassOrganizationVaults = ({
         className="veripass-d-flex veripass-flex-column"
         sx={{ gap: '16px', padding: '20px 16px', '@container veripass-vault (min-width: 1040px)': { padding: '28px 32px' } }}
       >
-        <PeopleCard colors={colors}>
-          <PeopleCardHeading
-            as="h1"
-            title={copy.organization.title}
-            lead={
-              organizationName
-                ? fill(copy.organization.lead, { organization: organizationName })
-                : copy.organization.leadNoOrganization
-            }
-            colors={colors}
-            action={
-              vaults.state === ORG_LIST_STATES.ready && vaults.vaults.length ? (
-                <PeopleButton
-                  kind="main"
-                  colors={colors}
-                  reason={canCreate ? '' : createReason}
-                  lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
-                  onClick={() => setIsCreating(true)}
-                >
-                  {copy.organization.create}
-                </PeopleButton>
-              ) : null
-            }
-          />
-          {notice && <AccessNotice tone="done">{notice}</AccessNotice>}
-          {states[vaults.state]?.()}
-        </PeopleCard>
+        <VaultHeading
+          title={copy.organization.title}
+          lead={
+            organizationName
+              ? fill(copy.organization.lead, { organization: organizationName })
+              : copy.organization.leadNoOrganization
+          }
+          colors={colors}
+          actions={vaults.state === ORG_LIST_STATES.ready && vaults.vaults.length ? createButton : null}
+        />
+        {notice && <AccessNotice tone="done">{notice}</AccessNotice>}
+        <PeopleCard colors={colors}>{states[vaults.state]?.()}</PeopleCard>
       </Box>
       <VeripassOrganizationVaultCreate
         isOpen={isCreating}
         teams={vaults.teams}
         people={vaults.people.filter((entry) => entry.id !== person)}
         teamMembersOf={vaults.teamMembersOf}
+        organizationSize={vaults.people.length}
         copy={copy}
         colors={colors}
         onClose={createOnClose}
@@ -260,13 +264,14 @@ export const VeripassOrganizationVaults = ({
           userId={person}
           onClose={vaults.closeRecord}
           onCopy={({ text }) => copyText(text)}
+          onNotice={setNotice}
           onShare={() => setSharing({ vaultId: vaults.record.vault.id })}
         />
       )}
       <VeripassVaultShare
         isOpen={Boolean(sharing)}
         entries={personal.entries}
-        vaults={vaults.vaults}
+        vaults={vaults.editableVaults}
         initialVaultId={sharing?.vaultId || ''}
         copy={copy}
         colors={colors}

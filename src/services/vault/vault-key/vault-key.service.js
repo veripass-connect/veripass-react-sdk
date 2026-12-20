@@ -15,6 +15,7 @@ export default class VaultKeyService extends BaseApi {
       baseUrlLocal: process.env.VERIPASS_LOCAL_SERVICE_URL,
       get: '/vault/user-key/',
       keys: '/vault/user-key',
+      passkeyUnlocks: '/vault/passkey-unlocks',
     };
     this.settings = args?.settings || {};
   }
@@ -39,6 +40,25 @@ export default class VaultKeyService extends BaseApi {
   /** `{ public_key, private_key_wrapped, private_key_recovery_wrapped, kdf, format_version }`, once per person. */
   async create(payload = {}) {
     return super.create(payload, this.#session(this.serviceEndpoints.keys));
+  }
+
+  /**
+   * A copy of the private key wrapped with the PRF output of a passkey of the person:
+   * `{ credential_id, label?, prf_salt, private_key_wrapped, format_version }`. One per passkey, at
+   * most 10. Asks for a recent proof. The server never sees the PRF output.
+   */
+  async addPasskeyUnlock(payload = {}) {
+    return super.post(payload, this.#session(this.serviceEndpoints.passkeyUnlocks));
+  }
+
+  /** `{ id }` or `{ credential_id }`. Asks for a recent proof. */
+  async removePasskeyUnlock(payload = {}) {
+    return super.delete(payload, this.#session(this.serviceEndpoints.passkeyUnlocks));
+  }
+
+  /** `{ id }`: the device opened the vault with this copy. */
+  async markPasskeyUnlockUsed({ id }) {
+    return super.post({ id }, this.#session(`${this.serviceEndpoints.passkeyUnlocks}/used`));
   }
 
   /** A new phrase or a new kit: `{ private_key_wrapped, kdf, private_key_recovery_wrapped? }`. Asks for a recent proof. */

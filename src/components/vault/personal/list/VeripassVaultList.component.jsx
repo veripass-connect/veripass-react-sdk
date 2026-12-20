@@ -18,7 +18,7 @@ import {
   VaultRow,
   VaultText,
 } from '../../shared/elements/VeripassVaultElements.component';
-import { ITEM_TABS, entriesOfTab, tabCountsOf } from '../../shared/vault-flow';
+import { DEVICE_FIELDS, ITEM_TABS, entriesOfTab, tabCountsOf } from '../../shared/vault-flow';
 
 /** What a row says under the name and what it warns about. */
 export function rowTextsOf({ content, id, report, copy }) {
@@ -29,8 +29,8 @@ export function rowTextsOf({ content, id, report, copy }) {
   return { sub: content.kind === ITEM_KINDS.note ? copy.list.secureNote : content.username || content.sites?.[0] || '', warn };
 }
 
-/** «Agregar» and its menu: a password, a secure note or a 6-digit code. */
-export const VaultAddButton = ({ copy, colors, onAdd, sx = null }) => {
+/** «Agregar» and its menu: a password, a secure note or a 6-digit code; with `onImport`, also importing. */
+export const VaultAddButton = ({ copy, colors, onAdd, onImport = null, sx = null }) => {
   const [anchor, setAnchor] = useState(null);
   const choose = (kind) => {
     setAnchor(null);
@@ -63,8 +63,56 @@ export const VaultAddButton = ({ copy, colors, onAdd, sx = null }) => {
         <MenuItem onClick={() => choose(ITEM_KINDS.password)}>{copy.list.addPassword}</MenuItem>
         <MenuItem onClick={() => choose(ITEM_KINDS.note)}>{copy.list.addNote}</MenuItem>
         <MenuItem onClick={() => choose(ITEM_KINDS.code)}>{copy.list.addCode}</MenuItem>
+        {onImport && (
+          <MenuItem
+            onClick={() => {
+              setAnchor(null);
+              onImport();
+            }}
+          >
+            {copy.list.addImport}
+          </MenuItem>
+        )}
       </Menu>
     </>
+  );
+};
+
+/**
+ * The right end of a row: a code item shows its code live (tapping copies it); a password or a note
+ * has its copy button. `onCopy({ id, text, field })` gets which part was copied, never more.
+ */
+export const VaultEntryTail = ({ entry, copy, colors, onCopy }) => {
+  const { id, content } = entry;
+
+  if (content.kind === ITEM_KINDS.code && hasCode(content)) {
+    return (
+      <VaultLiveCode
+        totp={content.totp}
+        copy={copy}
+        colors={colors}
+        onCopy={(code) => onCopy({ id, text: code, field: DEVICE_FIELDS.code })}
+      />
+    );
+  }
+
+  const isNote = content.kind === ITEM_KINDS.note;
+
+  return (
+    <VaultIconButton
+      icon={ContentCopyOutlinedIcon}
+      label={isNote ? copy.list.copyNote : copy.list.copyPassword}
+      tone="quiet"
+      size={34}
+      colors={colors}
+      onClick={() =>
+        onCopy({
+          id,
+          text: isNote ? content.text : content.password,
+          field: isNote ? DEVICE_FIELDS.note : DEVICE_FIELDS.password,
+        })
+      }
+    />
   );
 };
 
@@ -103,6 +151,7 @@ export const VeripassVaultList = ({
   selectedId = null,
   showAdd = true,
   onAdd,
+  onImport = null,
   onOpen,
   onCopy,
   onReport,
@@ -120,39 +169,13 @@ export const VeripassVaultList = ({
     minutes: lockMinutes,
   });
 
-  const tailOf = ({ id, content }) => {
-    const showsCode = hasCode(content) && (content.kind === ITEM_KINDS.code || tab === ITEM_TABS.codes);
-
-    if (showsCode) {
-      return (
-        <VaultLiveCode
-          totp={content.totp}
-          copy={copy}
-          colors={colors}
-          onCopy={(code) => onCopy({ id, text: code, isCode: true })}
-        />
-      );
-    }
-
-    const isNote = content.kind === ITEM_KINDS.note;
-
-    return (
-      <VaultIconButton
-        icon={ContentCopyOutlinedIcon}
-        label={isNote ? copy.list.copyNote : copy.list.copyPassword}
-        tone="quiet"
-        size={34}
-        colors={colors}
-        onClick={() => onCopy({ id, text: isNote ? content.text : content.password })}
-      />
-    );
-  };
+  const tailOf = (entry) => <VaultEntryTail entry={entry} copy={copy} colors={colors} onCopy={onCopy} />;
 
   return (
     <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '12px', minWidth: 0 }}>
       <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px' }}>
         <VaultSearch label={copy.list.search} value={search} onChange={setSearch} colors={colors} />
-        {showAdd && <VaultAddButton copy={copy} colors={colors} onAdd={onAdd} />}
+        {showAdd && <VaultAddButton copy={copy} colors={colors} onAdd={onAdd} onImport={onImport} />}
       </Box>
       <PeopleTabs
         label={copy.list.label}

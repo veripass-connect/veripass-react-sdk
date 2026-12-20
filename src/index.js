@@ -307,7 +307,16 @@ export { VeripassOrganizationVaults } from './components/vault/organization/Veri
 export { useOrganizationVaults } from './components/vault/organization/useOrganizationVaults.hook.jsx';
 export { useVaultServices, useVaultBase, useVaultLook } from './components/vault/shared/useVaultServices.hook.jsx';
 export { VAULT_COPY, vaultCopyOf } from './components/vault/shared/vault.copy.js';
-export { VAULT_EVENTS, VAULT_STAGES, VAULT_KINDS } from './components/vault/shared/vault-flow.js';
+export {
+  VAULT_EVENTS,
+  VAULT_STAGES,
+  VAULT_KINDS,
+  VAULT_SURFACES,
+  ACCESS_LEVELS,
+  GRANT_KINDS,
+  DEVICE_ACTIONS,
+  DEVICE_FIELDS,
+} from './components/vault/shared/vault-flow.js';
 export * as vaultCrypto from './utils/vault-crypto/index.js';
 
 /* Approving a sign-in from veripass.me: the wait of the sign-in screen and the request on the phone */

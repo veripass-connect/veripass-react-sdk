@@ -20,34 +20,79 @@ export const withVault = (Component, extra = {}) => {
 
 export const pageOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 
-export const see = async (scope, text) => {
-  const found = await scope.findByText(text, {}, { timeout: SETTLE });
+/**
+ * On screen, as far as layout goes. Opacity is left out: a pane in the background does not run the
+ * fade of a dialog, and the dialog is there all the same.
+ */
+const isShown = (element) => element.checkVisibility?.({ checkVisibilityCSS: true }) ?? Boolean(element.offsetParent);
 
-  await expect(found).toBeVisible();
+/** The first match that is on screen: the vault draws the phone and the desktop layouts, one hidden. */
+const shownOf = async (finder) => {
+  let shown = null;
 
-  return found;
+  await waitFor(
+    async () => {
+      shown = (await finder()).find(isShown) || null;
+
+      if (!shown) {
+        throw new Error('Not on screen yet');
+      }
+    },
+    { timeout: SETTLE },
+  );
+
+  return shown;
 };
 
-export const click = async (scope, name) => {
-  const button = await scope.findByRole('button', { name }, { timeout: SETTLE });
+export const see = async (scope, text) => {
+  return shownOf(() => scope.findAllByText(text, {}, { timeout: SETTLE }));
+};
 
-  await waitFor(() => expect(button).toBeEnabled(), { timeout: SETTLE });
+export const buttonOf = (scope, name) => shownOf(() => scope.findAllByRole('button', { name }, { timeout: SETTLE }));
+
+export const click = async (scope, name) => {
+  const button = await buttonOf(scope, name);
+
+  await waitFor(
+    () => {
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    },
+    { timeout: SETTLE },
+  );
   await userEvent.click(button);
 };
 
+export const tab = async (scope, name) =>
+  userEvent.click(await shownOf(() => scope.findAllByRole('tab', { name }, { timeout: SETTLE })));
+
 export const dialogOf = async (page, name) => {
-  const dialog = await page.findByRole('dialog', { name }, { timeout: SETTLE });
-
-  await waitFor(() => expect(dialog).toBeVisible(), { timeout: SETTLE });
-
-  return within(dialog);
+  return within(await shownOf(() => page.findAllByRole('dialog', { name }, { timeout: SETTLE })));
 };
+
+/**
+ * Writes into a field as a person does, through the native setter React listens to. Typing key by key
+ * loses the value when the pane runs in the background, so the stories fill fields this way.
+ */
+export const fillField = async (field, text) => {
+  const prototype = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+
+  field.focus();
+  Object.getOwnPropertyDescriptor(prototype, 'value').set.call(field, `${field.value}${text}`);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+};
+
+/** The field of a label that is on screen, filled with the text. */
+export const typeInto = async (scope, label, text) =>
+  fillField(await shownOf(() => scope.findAllByLabelText(label, {}, { timeout: SETTLE })), text);
+
+/** Opens the vault with the passkey of this device (the fixture answers its secret). */
+export const unlockWithPasskey = async (scope) => click(scope, 'Abrir con passkey');
 
 /** Opens the vault with the phrase of the stories, from whatever scope shows the lock. */
 export const unlock = async (scope, phrase = STORY_PHRASE) => {
-  const field = await scope.findByLabelText('Frase maestra', {}, { timeout: SETTLE });
-
-  await userEvent.type(field, phrase);
+  await typeInto(scope, 'Frase maestra', phrase);
   await click(scope, 'Abrir');
 };
 
