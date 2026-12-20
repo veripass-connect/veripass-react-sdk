@@ -244,7 +244,7 @@ function VeripassTenancyCreateOrganizationComponent({
 
       {error && typeof error === 'string' && (
         <FormError
-          className="veripass-alert veripass-alert-danger veripass-mb-3 veripass-p-2 veripass-border-radius-1"
+          className="veripass-alert veripass-alert-danger veripass-mb-3 veripass-p-2"
           role="alert"
         >
           {error}

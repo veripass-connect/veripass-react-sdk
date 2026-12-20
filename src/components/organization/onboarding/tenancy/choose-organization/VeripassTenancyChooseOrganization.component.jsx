@@ -221,7 +221,7 @@ function VeripassTenancyChooseOrganizationComponent({
   // Render
   return (
     <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
-      <header className="veripass-mb-4 veripass-text-left">
+      <header className="veripass-mb-4">
         {ui.showTitle !== false && (
           <ViewTitle className="veripass-fw-bold veripass-text-dark veripass-mb-2">
             {copy.chooseTitle || 'Choose your organization'}
@@ -233,7 +233,7 @@ function VeripassTenancyChooseOrganizationComponent({
       </header>
 
       {error && typeof error === 'string' && (
-        <aside className="veripass-alert veripass-alert-danger veripass-mb-3 veripass-p-2 veripass-border-radius-1" role="alert">
+        <aside className="veripass-alert veripass-alert-danger veripass-mb-3 veripass-p-2" role="alert">
           {error}
         </aside>
       )}

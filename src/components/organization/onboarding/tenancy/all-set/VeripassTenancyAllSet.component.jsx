@@ -282,7 +282,7 @@ function VeripassTenancyAllSetComponent({
       )}
 
       {countdownSeconds > 0 && (
-        <div className="veripass-mb-4 veripass-text-left">
+        <div className="veripass-mb-4">
           <CountdownContainer>
             <CountdownLabel>{copy.allSetCountdownLabel || 'Continuing to your organization...'}</CountdownLabel>
             <CountdownValue>{countdown}s</CountdownValue>

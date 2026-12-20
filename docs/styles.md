@@ -94,9 +94,8 @@ Not touched: the stories. `VeripassOrganizationBranding.component.jsx` moved lat
 |---|---|---|---|
 | Bootstrap with a theme | `btn`, `btn-*`, `text-<color>`, `bg-*`, `border*`, `rounded`, `shadow*`, `card*`, `badge*`, `h1..h6`, `fs-*`, `form-label`, ... (66 classes) | 291 | The namespaced build has the stock colors of Bootstrap. Moving a `btn-primary` to it today would paint it stock blue in every host. They move with the theme of each family |
 | From the theme of the first host (an admin template) | `btn-action`, `btn-white`, `btn-soft-success`, `header-title`, `sub-header`, `font-11`, `font-13`, `waves-effect`, `btn-purple`, `text-purple`, `avatar-lg`, `widget-user`, ... (39 classes) | 110 | They have a rule only in the Veripass client. In any other host they do nothing. Each family replaces them with its own design |
-| No rule anywhere | `veripass-border-radius-1`, `veripass-text-left` | 6 | Dead names |
 
-In a host without Bootstrap these are the parts that render unstyled.
+In a host without Bootstrap these are the parts that render unstyled. Two names that had no rule anywhere (`veripass-border-radius-1`, `veripass-text-left`, 6 uses in the tenancy onboarding) were removed on 2026-12-20; nothing they drew changes.
 
 ## Icons
 
