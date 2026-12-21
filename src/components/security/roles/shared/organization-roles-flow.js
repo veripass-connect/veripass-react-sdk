@@ -161,7 +161,19 @@ export function roleLayersOf({
     .map((group) => ({ ...group, roles: [...group.roles].sort(sorter), permissions: [...group.permissions].sort(sorter) }))
     .sort((left, right) => (left.name || left.id).localeCompare(right.name || right.id, locale, { sensitivity: 'base' }));
 
-  return { veripass, applications: applicationsShown };
+  return { veripass, applications: applicationsShown, veripassApplicationIds: [...veripassAppIds] };
+}
+
+/** The place of one application that has no role nor permission yet, or that the organization does not list. */
+export function emptyApplicationOf({ id, name = '' }) {
+  return { id, name, permissions: [], roles: [] };
+}
+
+/** Writes the first letter in capitals, for a sentence that starts with a name. */
+export function sentenceOf(text) {
+  const value = String(text || '');
+
+  return value ? value.charAt(0).toLocaleUpperCase() + value.slice(1) : value;
 }
 
 function rankOf(slug) {

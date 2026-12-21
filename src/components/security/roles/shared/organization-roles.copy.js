@@ -64,7 +64,15 @@ export const ORGANIZATION_ROLES_COPY = {
       newRole: 'New role',
       noRoles: '{application} has no roles yet.',
       noPermissionsInRole: 'No permissions yet',
-      unnamed: 'An application of the organization',
+      unnamed: 'the application',
+    },
+    veripassApplication: {
+      rolesTitle: 'This is the application of Veripass',
+      roles:
+        'Its roles are the roles of Veripass: they come with Veripass and are not changed. A role of Veripass administers the organization in Veripass.',
+      permissionsTitle: 'This is the application of Veripass',
+      permissions:
+        'Its permissions are those of Veripass and are given with a role of Veripass. An organization creates permissions in its own applications.',
     },
     people: {
       one: '1 person',
@@ -249,7 +257,15 @@ export const ORGANIZATION_ROLES_COPY = {
       newRole: 'Nuevo rol',
       noRoles: '{application} aún no tiene roles.',
       noPermissionsInRole: 'Aún sin permisos',
-      unnamed: 'Una aplicación de la organización',
+      unnamed: 'la aplicación',
+    },
+    veripassApplication: {
+      rolesTitle: 'Esta es la aplicación de Veripass',
+      roles:
+        'Sus roles son los de Veripass: vienen con Veripass y no se cambian. Un rol de Veripass administra la organización en Veripass.',
+      permissionsTitle: 'Esta es la aplicación de Veripass',
+      permissions:
+        'Sus permisos son los de Veripass y se dan con un rol de Veripass. Una organización crea permisos en sus propias aplicaciones.',
     },
     people: {
       one: '1 persona',

@@ -22,10 +22,10 @@ import { VeripassOrganizationRoles, VeripassApplicationPermissions } from '@veri
 <VeripassOrganizationRoles locale="es" isFramed={false} onGiveRole={({ role }) => openMembers(role)} />
 
 // The Roles tab of one application: only its roles, without the column of Veripass.
-<VeripassOrganizationRoles locale="es" isFramed={false} hasHeading={false} applicationId={app.id} />
+<VeripassOrganizationRoles locale="es" isFramed={false} hasHeading={false} applicationId={app.id} applicationName={app.name} />
 
 // The Permissions tab of one application (boards 464 to 467).
-<VeripassApplicationPermissions locale="es" applicationId={app.id} />
+<VeripassApplicationPermissions locale="es" applicationId={app.id} applicationName={app.name} />
 ```
 
 Both show **one organization: the one the session is in**, like
@@ -34,6 +34,7 @@ Both show **one organization: the one the session is in**, like
 | Prop | Default | Meaning |
 |---|---|---|
 | `applicationId` | None | Only the roles of this application (its Roles tab). Required in `VeripassApplicationPermissions` |
+| `applicationName` | None | Name of that application, used when the organization does not list it. When the application is the one of Veripass (the portal), its Roles tab shows the roles of Veripass with their lock and its Permissions tab explains that its permissions are those of Veripass, with nothing to create |
 | `onGiveRole` | None | Called with `{ role }` from a role of Veripass. Without it the button is not drawn |
 | `ui.copy.roles` | | Replaces any text of the screen |
 | `onChanged` | | Called with `{ change, name }` after every change: `permissionCreated`, `permissionChanged`, `roleCreated`, `roleSaved`, `roleDeleted`, `given`, `kept` |

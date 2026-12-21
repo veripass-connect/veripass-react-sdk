@@ -15,7 +15,7 @@ import {
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 import { problemText } from '../dialogs/VeripassRoleDialogs.component';
-import { ROLE_PROBLEMS, permissionDraftProblemsOf, slugSuggestionOf } from '../shared/organization-roles-flow';
+import { ROLE_PROBLEMS, permissionDraftProblemsOf, sentenceOf, slugSuggestionOf } from '../shared/organization-roles-flow';
 
 const EMPTY_DRAFT = Object.freeze({ name: '', slug: '', description: '' });
 const EXAMPLE = 'vendors.manage';
@@ -170,7 +170,7 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
       {permissions.length === 0 ? (
         <PeopleEmpty
           icon={KeyOutlinedIcon}
-          title={fill(texts.permissions.emptyTitle, values)}
+          title={sentenceOf(fill(texts.permissions.emptyTitle, values))}
           text={fill(texts.permissions.empty, values)}
           action={newButton || null}
           colors={colors}
@@ -222,7 +222,7 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
             ))}
           </Box>
           <AccessNotice tone="info">
-            <strong>{fill(texts.permissions.onlyTitle, values)}.</strong> {fill(texts.permissions.only, values)}
+            <strong>{sentenceOf(fill(texts.permissions.onlyTitle, values))}.</strong> {fill(texts.permissions.only, values)}
           </AccessNotice>
         </>
       )}

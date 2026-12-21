@@ -13,6 +13,7 @@ import {
   readCatalog,
   readReview,
   roleLayersOf,
+  sentenceOf,
   slugSuggestionOf,
 } from '../src/components/security/roles/shared/organization-roles-flow.js';
 import {
@@ -98,6 +99,14 @@ test('Each application keeps its own roles and permissions; the portal is never 
   );
   // A permission of another application bound to a role is never shown as its own.
   assert.deepEqual(payments.roles.find((role) => role.id === 'r-approver').permissions, []);
+});
+
+test('The application of the portal is named as the one of Veripass, and a name starts a sentence', () => {
+  const layers = roleLayersOf(data);
+
+  assert.deepEqual(layers.veripassApplicationIds, [PORTAL]);
+  assert.equal(sentenceOf('la aplicación aún no tiene roles.'), 'La aplicación aún no tiene roles.');
+  assert.equal(sentenceOf(''), '');
 });
 
 test('The permissions of a role of Veripass are grouped by what they act on', () => {

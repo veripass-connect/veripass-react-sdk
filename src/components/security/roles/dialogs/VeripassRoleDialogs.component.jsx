@@ -18,7 +18,7 @@ import {
   PeopleTabs,
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
-import { ROLE_PROBLEMS, permissionGroupsOf } from '../shared/organization-roles-flow';
+import { permissionGroupsOf, ROLE_PROBLEMS, sentenceOf } from '../shared/organization-roles-flow';
 
 const DIALOG_WIDTH = 560;
 const BODY_HEIGHT = 340;
@@ -442,7 +442,7 @@ export const VeripassApplicationRoleDialog = ({
                   copy={copy}
                 />
               ) : (
-                <AccessNotice tone="info">{fill(texts.role.noPermissionsYet, values)}</AccessNotice>
+                <AccessNotice tone="info">{sentenceOf(fill(texts.role.noPermissionsYet, values))}</AccessNotice>
               )}
               <AccessNotice tone="info">
                 <strong>{fill(texts.role.deliveryTitle, values)}.</strong>{' '}

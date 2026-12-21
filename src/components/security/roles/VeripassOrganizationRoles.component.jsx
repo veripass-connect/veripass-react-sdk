@@ -33,7 +33,7 @@ import {
   countText,
 } from './dialogs/VeripassRoleDialogs.component';
 import { ApplicationPermissionsList } from './permissions/ApplicationPermissionsList.component';
-import { VERIPASS_ROLES_SHOWN } from './shared/organization-roles-flow';
+import { VERIPASS_ROLES_SHOWN, emptyApplicationOf, sentenceOf } from './shared/organization-roles-flow';
 import { organizationRolesCopyOf } from './shared/organization-roles.copy';
 import { useOrganizationRoles } from './useOrganizationRoles.hook';
 
@@ -105,7 +105,7 @@ const RoleCard = ({ icon: Icon = null, name, summary, people, actionLabel, onOpe
 
 const listSx = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '8px' };
 
-const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRole, onChanged, ...args }) => {
+const Panel = ({ organizationId, organizationName, applicationId, applicationName, look, onGiveRole, onChanged, ...args }) => {
   const { copy, colors, locale } = look;
   const texts = copy.roles;
   const roles = useOrganizationRoles({ organizationId, locale, onChanged, ...args });
@@ -116,8 +116,14 @@ const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRo
   const [roleTarget, setRoleTarget] = React.useState(null);
   const [permissionsOf, setPermissionsOf] = React.useState('');
   const [isReviewing, setReviewing] = React.useState(false);
+  const isVeripassApplication = Boolean(applicationId) && layers.veripassApplicationIds.includes(applicationId);
   const applications = applicationId
-    ? layers.applications.filter((application) => application.id === applicationId)
+    ? isVeripassApplication
+      ? []
+      : [
+          layers.applications.find((application) => application.id === applicationId) ||
+            emptyApplicationOf({ id: applicationId, name: applicationName }),
+        ]
     : layers.applications;
   const applicationNames = React.useMemo(
     () => Object.fromEntries(layers.applications.map((application) => [application.id, application.name])),
@@ -165,9 +171,15 @@ const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRo
     return <PeopleEmpty icon={AdminPanelSettingsOutlinedIcon} text={texts.panel.forbidden} colors={colors} tone="block" />;
   }
 
-  const veripassColumn = !applicationId && (
+  const veripassColumn = (!applicationId || isVeripassApplication) && (
     <AccessStack gap={12}>
-      <ColumnHeading title={texts.veripass.title} lead={texts.veripass.lead} colors={colors} />
+      {isVeripassApplication ? (
+        <AccessNotice tone="info">
+          <strong>{texts.veripassApplication.rolesTitle}.</strong> {texts.veripassApplication.roles}
+        </AccessNotice>
+      ) : (
+        <ColumnHeading title={texts.veripass.title} lead={texts.veripass.lead} colors={colors} />
+      )}
       <Box component="ul" sx={listSx}>
         {shownVeripass.map((role) => (
           <RoleCard
@@ -198,12 +210,12 @@ const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRo
     </AccessStack>
   );
 
-  const applicationsColumn = (
+  const applicationsColumn = !isVeripassApplication && (
     <AccessStack gap={12}>
       {!applicationId && <ColumnHeading title={texts.applications.title} lead={texts.applications.lead} colors={colors} />}
       {applications.length === 0 && <AccessNotice tone="info">{texts.applications.empty}</AccessNotice>}
       {applications.map((application) => {
-        const appName = application.name || texts.applications.unnamed;
+        const appName = application.name || applicationName || texts.applications.unnamed;
         const ownCount = application.permissions.length;
 
         return (
@@ -211,7 +223,7 @@ const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRo
             <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '8px' }}>
               <AppsOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} aria-hidden="true" />
               <Box component="h3" sx={{ margin: 0, fontSize: 15, fontWeight: 700, color: colors.ink }}>
-                {appName}
+                {sentenceOf(appName)}
               </Box>
               <Box component="span" sx={{ fontSize: 13, color: colors.soft, flex: 1 }}>
                 {ownCount === 1
@@ -261,7 +273,7 @@ const Panel = ({ organizationId, organizationName, applicationId, look, onGiveRo
               </Box>
             ) : (
               <Box component="p" sx={{ margin: 0, fontSize: 13, color: colors.soft }}>
-                {fill(texts.applications.noRoles, { application: appName })}
+                {sentenceOf(fill(texts.applications.noRoles, { application: appName }))}
               </Box>
             )}
           </Box>
@@ -403,6 +415,7 @@ function useShownOrganization({ organizationId, organizationName }) {
  * @param {string} [props.organizationId] The organization. By default the active one of the session.
  * @param {string} [props.organizationName] Its name, for the sentences.
  * @param {string} [props.applicationId] Shows only the roles of this application (its Roles tab).
+ * @param {string} [props.applicationName] Name of that application, when the organization does not list it.
  * @param {Function} [props.onGiveRole] Called with `{ role }` from a role of Veripass: the host opens where roles are given.
  * @param {Object} [props.ui] `{ theme, copy }`; texts are replaced through `copy.roles`.
  * @param {string} [props.locale='en'] `en` or `es`.
@@ -417,6 +430,7 @@ export const VeripassOrganizationRoles = ({
   organizationId = '',
   organizationName = '',
   applicationId = '',
+  applicationName = '',
   onGiveRole = null,
   ui = null,
   locale = 'en',
@@ -450,6 +464,7 @@ export const VeripassOrganizationRoles = ({
             organizationId={shown.id}
             organizationName={shown.name}
             applicationId={applicationId}
+            applicationName={applicationName}
             look={look}
             onGiveRole={onGiveRole}
             services={services}
@@ -472,6 +487,7 @@ export const VeripassOrganizationRoles = ({
  * @component
  * @param {Object} props
  * @param {string} props.applicationId The application.
+ * @param {string} [props.applicationName] Its name, when the organization does not list it.
  * @param {string} [props.organizationId] The organization. By default the active one of the session.
  * @param {string} [props.organizationName] Its name.
  * @param {Object} [props.ui] `{ theme, copy }`.
@@ -484,6 +500,7 @@ export const VeripassOrganizationRoles = ({
  */
 export const VeripassApplicationPermissions = ({
   applicationId,
+  applicationName = '',
   organizationId = '',
   organizationName = '',
   ui = null,
@@ -506,6 +523,7 @@ export const VeripassApplicationPermissions = ({
           key={shown.id}
           organizationId={shown.id}
           applicationId={applicationId}
+          applicationName={applicationName}
           look={look}
           services={services}
           apiKey={apiKey}
@@ -519,7 +537,7 @@ export const VeripassApplicationPermissions = ({
   );
 };
 
-const PermissionsPanel = ({ organizationId, applicationId, look, onChanged, ...args }) => {
+const PermissionsPanel = ({ organizationId, applicationId, applicationName, look, onChanged, ...args }) => {
   const { copy, colors, locale } = look;
   const texts = copy.roles;
   const roles = useOrganizationRoles({ organizationId, locale, onChanged, ...args });
@@ -558,14 +576,24 @@ const PermissionsPanel = ({ organizationId, applicationId, look, onChanged, ...a
           <strong>{texts.panel.readOnlyTitle}.</strong> {texts.panel.readOnly}
         </AccessNotice>
       )}
-      <ApplicationPermissionsList
-        application={application || { id: applicationId, name: '', permissions: [], roles: [] }}
-        catalog={roles.catalog}
-        canManage={roles.access.canManage}
-        onCreate={roles.createPermission}
-        onChange={roles.changePermission}
-        look={look}
-      />
+      {roles.layers.veripassApplicationIds.includes(applicationId) ? (
+        <AccessNotice tone="info">
+          <strong>{texts.veripassApplication.permissionsTitle}.</strong> {texts.veripassApplication.permissions}
+        </AccessNotice>
+      ) : (
+        <ApplicationPermissionsList
+          application={
+            application
+              ? { ...application, name: application.name || applicationName }
+              : emptyApplicationOf({ id: applicationId, name: applicationName })
+          }
+          catalog={roles.catalog}
+          canManage={roles.access.canManage}
+          onCreate={roles.createPermission}
+          onChange={roles.changePermission}
+          look={look}
+        />
+      )}
       <VeripassSecurityProof proof={roles.proofDialog} copy={copy} colors={colors} />
     </AccessStack>
   );
