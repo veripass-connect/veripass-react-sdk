@@ -123,6 +123,34 @@ The form is built in the document and submitted (`useConsent.hook.jsx`), and the
 - **An address to post to** is a path of the same site. `javascript:`, `//host` and absolute
   addresses are refused, and the screen is then the failure view.
 
+## On the page of a product: `VeripassConsentRequest`
+
+Since 2026-12-20 (backend decision 0040) the provider can send the consent to veripass.me (what is
+the person's alone) or to the portal (a permission in an organization), with a ticket of one use
+after `#`. `VeripassConsentRequest` is that page: it reads the ticket, takes it out of the address
+bar, asks the service what is asked, draws `VeripassAccessConsent` with `onDecision`, sends the
+decision and follows `return_to` back to the provider. Nobody needs a session of the product.
+
+| Prop | What it does |
+|---|---|
+| `apiKey` | The publishable api-key of the product: the routes ask for it |
+| `settings` | Settings of the services (`baseUrl`, `environment`) |
+| `locale`, `ui` | As `VeripassAccessConsent` |
+| `service` | Instead of `OauthConsentRequestService`, for stories: `{ describe, decide }` |
+| `ticket` | Instead of reading `#ticket=` from the address |
+| `onReturn(address)` | Instead of `window.location.assign` |
+
+While the model is read it draws "One moment". A ticket that is missing, spent or of another page
+is the failure view with the sentence of `expired`. When the service refuses the organization
+chosen it answers a new ticket: the screen comes back with that problem, the organization chosen
+and nothing else lost. `return_to` is followed only when it is an absolute https address (http on
+`localhost`). `useConsentRequest` is the same without the screen; the pure rules are in
+`request/consent-request-flow.js` (`ticketOf`, `returnAddressOf`, `outcomeOfDecision`).
+
+Stories: `Authentication/consent/VeripassConsentRequest` (reading, allow and go back, refused in one
+organization then another, cancel, a spent ticket, no ticket, Spanish). Tests:
+`tests/consent-request-flow.test.js`.
+
 ## How the page of the service will mount it
 
 Today the consent page is drawn without script by the backend (`interaction-page.js`,
@@ -191,4 +219,3 @@ so no form leaves the page. Open them in Storybook under `Authentication/consent
 - The service sending what the person holds in each organization (see above).
 - Titles of permissions per language, and titles for the permissions a resource declares itself.
 - Changing the account inside the flow: the chip only calls `onChangeAccount`.
-- The exports in `src/index.js` and the row in `docs/README.md`.

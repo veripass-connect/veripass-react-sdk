@@ -43,6 +43,7 @@ export const CONSENT_PROBLEMS = Object.freeze({
   expired: 'expired',
   unavailable: 'unavailable',
   request: 'request',
+  refused: 'refused',
 });
 
 const UNREADABLE = Object.freeze({ isReadable: false });

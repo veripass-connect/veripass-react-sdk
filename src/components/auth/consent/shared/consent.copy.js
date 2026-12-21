@@ -38,6 +38,11 @@ export const CONSENT_COPY = {
       lead: 'Your role in that organization has none of the permissions it asks for.',
       hint: 'Choose another organization or ask whoever administers it for the permission.',
     },
+    loading: {
+      title: 'One moment',
+      lead: 'Veripass is reading what the application asks for.',
+      label: 'Reading the request',
+    },
     returning: {
       title: 'Going back to {application}',
       lead: 'It can now use your account in {organization}. You can close this window if it does not go back by itself.',
@@ -65,6 +70,8 @@ export const CONSENT_COPY = {
       expired: 'This sign-in expired or was opened in another browser. Go back to the application and start again.',
       unavailable: 'Something failed on our side. Try again in a moment.',
       request: 'The application sent a request Veripass could not accept.',
+      refused:
+        'An access rule of that organization does not let this sign-in in. Choose another organization or ask whoever administers it.',
     },
   },
   es: {
@@ -96,6 +103,11 @@ export const CONSENT_COPY = {
       lead: 'Tu rol en esa organización no tiene ninguno de los permisos que pide.',
       hint: 'Elige otra organización o pide el permiso a quien la administra.',
     },
+    loading: {
+      title: 'Un momento',
+      lead: 'Veripass está leyendo lo que pide la aplicación.',
+      label: 'Leyendo la solicitud',
+    },
     returning: {
       title: 'Volviendo a {application}',
       lead: 'Ya puede usar tu cuenta en {organization}. Puedes cerrar esta ventana si no vuelve sola.',
@@ -123,6 +135,8 @@ export const CONSENT_COPY = {
       expired: 'Este inicio de sesión venció o se abrió en otro navegador. Vuelve a la aplicación y empieza de nuevo.',
       unavailable: 'Algo falló de nuestro lado. Inténtalo de nuevo en un momento.',
       request: 'La aplicación envió una solicitud que Veripass no pudo aceptar.',
+      refused:
+        'Una regla de acceso de esa organización no deja pasar este inicio de sesión. Elige otra organización o pregunta a quien la administra.',
     },
   },
 };

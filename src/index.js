@@ -19,6 +19,8 @@ export { ACCESS_COPY, accessCopyOf } from './components/auth/access/shared/acces
 // OAuth consent (served by the backend on the issuer's origin, or mounted by a host)
 export { VeripassAccessConsent } from './components/auth/consent/VeripassAccessConsent.component.jsx';
 export { useConsent } from './components/auth/consent/useConsent.hook.jsx';
+export { VeripassConsentRequest } from './components/auth/consent/request/VeripassConsentRequest.component.jsx';
+export { useConsentRequest } from './components/auth/consent/request/useConsentRequest.hook.jsx';
 export { CONSENT_COPY, consentCopyOf } from './components/auth/consent/shared/consent.copy.js';
 export { CONSENT_VIEWS, CONSENT_DECISIONS, consentLinesOf } from './components/auth/consent/shared/consent-flow.js';
 
