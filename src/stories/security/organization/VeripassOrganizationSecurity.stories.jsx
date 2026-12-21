@@ -190,6 +190,27 @@ export const NewConnectorAsksForWhatIsMissing = {
   },
 };
 
+export const NewConnectorSavedAsDraft = {
+  parameters: { organization: { state: 'empty' } },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+
+    await click(page, 'Conectar un proveedor');
+
+    const dialog = await dialogOf(page, 'Conectar un proveedor');
+
+    await typeInto(dialog.getByLabelText('Nombre'), 'Keycloak');
+    await click(dialog, 'Guardar como borrador');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    await expect(await page.findByText('Borrador guardado. Todavía nadie entra con él.')).toBeVisible();
+    await waitFor(async () =>
+      expect((await shownOf(page, 'Ninguno conectado todavía. 1 en borrador')).length).toBeGreaterThan(0),
+    );
+    await click(page, 'Administrar: Proveedores de identidad');
+    await expect(await page.findByText('Borrador')).toBeVisible();
+  },
+};
+
 /* Domains */
 
 export const DomainNotFoundYet = {

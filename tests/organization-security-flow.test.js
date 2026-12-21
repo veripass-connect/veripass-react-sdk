@@ -17,6 +17,7 @@ import {
   RULE_TABS,
   conditionKindsLeft,
   connectorCatalogsReady,
+  connectorDraftsAllowed,
   domainClaimProblemOf,
   connectorDraftOf,
   connectorPayloadOf,
@@ -524,4 +525,42 @@ test('a 409 when claiming a domain is the limit of domains, not another organiza
   assert.equal(domainClaimProblemOf(readDomainAnswer({ success: false, status: 500 })), 'failed');
   assert.ok(organizationSecurityCopyOf({ locale: 'es' }).organization.domains.full);
   assert.ok(organizationSecurityCopyOf({ locale: 'en' }).organization.domains.full);
+});
+
+test('a connector of a service that keeps drafts is saved as one with what is not known yet left empty', () => {
+  const withDrafts = readConnectorCatalogs({
+    success: true,
+    result: {
+      provider_types: { saml: { id: 6, name: 'saml' } },
+      auth_modes: { hybrid: { id: 3, name: 'hybrid' } },
+      statuses: { active: { id: 1, name: 'active' }, inactive: { id: 0, name: 'inactive' }, draft: { id: 5, name: 'draft' } },
+    },
+  });
+  const empty = connectorDraftOf(null, { type: PROVIDER_TYPES.saml });
+  const body = connectorPayloadOf({ draft: empty, organizationId: ORGANIZATION, catalogs: withDrafts, asDraft: true });
+
+  assert.equal(connectorDraftsAllowed(withDrafts), true);
+  assert.equal(connectorDraftsAllowed(CATALOGS), false);
+  assert.deepEqual(connectorProblemsOf(empty, { asDraft: true }), {});
+  assert.deepEqual(connectorProblemsOf({ ...empty, entryPoint: 'http://plain.example' }, { asDraft: true }), {
+    entryPoint: 'https',
+  });
+  assert.deepEqual(body.status, { id: 5, name: 'draft' });
+});
+
+test('a draft is read with what it still needs, and opening it means switching it on', () => {
+  const draft = readConnector({
+    id: 'oip-draft',
+    status: { id: 5, name: 'draft' },
+    provider_type: { name: 'saml' },
+    auth_mode: { name: 'hybrid' },
+    oidc_config: { redirect_uri: 'https://veripass.test/security/auth/saml/callback' },
+    missing_settings: ['entry_point', 'idp_issuer', 'idp_certificates'],
+  });
+
+  assert.equal(draft.isDraft, true);
+  assert.equal(draft.isOn, false);
+  assert.deepEqual(draft.missingSettings, ['entry_point', 'idp_issuer', 'idp_certificates']);
+  assert.equal(connectorDraftOf(draft).isOn, true);
+  assert.equal(connectorDraftOf(readConnector(PRODUCTION_ENTRA)).isOn, readConnector(PRODUCTION_ENTRA).isOn);
 });

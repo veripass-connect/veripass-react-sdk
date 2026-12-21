@@ -130,7 +130,7 @@ const CONNECTOR_CATALOGS = {
     entra_only: { id: 2, name: 'entra_only' },
     hybrid: { id: 3, name: 'hybrid' },
   },
-  statuses: { active: { id: 1, name: 'active' }, inactive: { id: 2, name: 'inactive' } },
+  statuses: { active: { id: 1, name: 'active' }, inactive: { id: 2, name: 'inactive' }, draft: { id: 5, name: 'draft' } },
 };
 
 const RULE_CATALOGS = {

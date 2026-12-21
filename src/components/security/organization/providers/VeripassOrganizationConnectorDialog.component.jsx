@@ -36,6 +36,7 @@ import {
   PROTOCOLS,
   PROVIDER_TYPES,
   connectorDraftOf,
+  connectorDraftsAllowed,
   connectorProblemsOf,
   protocolOf,
   readCertificate,
@@ -86,6 +87,10 @@ function leadOf({ connector, organizationName, texts, providerTexts, locale }) {
   }
 
   const protocol = providerTexts.protocols[connector.protocol] || '';
+
+  if (connector.isDraft) {
+    return fill(texts.isDraft, { protocol });
+  }
 
   if (!connector.isOn) {
     return fill(texts.isOff, { protocol });
@@ -512,8 +517,8 @@ export const OrganizationConnectorDialog = ({ state, provedDomains, organization
     },
   };
 
-  const save = () => {
-    const found = connectorProblemsOf(draft, { connector });
+  const save = ({ asDraft = false } = {}) => {
+    const found = connectorProblemsOf(draft, { connector, asDraft });
 
     if (Object.keys(found).length) {
       setProblems(found);
@@ -521,10 +526,14 @@ export const OrganizationConnectorDialog = ({ state, provedDomains, organization
       return;
     }
 
-    state.save(draft);
+    state.save(draft, { asDraft });
   };
+  const canDraft = (isNew || connector.isDraft) && connectorDraftsAllowed(catalogs);
+  const switchesOn = !isNew && connector.isDraft && draft.isOn;
+  const mainLabel = isNew ? texts.connectAction : switchesOn ? texts.switchOnAction : copy.common.save;
 
-  const saveReason = canManage ? (hasChanges ? '' : copy.common.unsaved) : copy.organization.panel.noPermission;
+  const reasonOf = (isChange) => (canManage ? (isChange ? '' : copy.common.unsaved) : copy.organization.panel.noPermission);
+  const saveReason = reasonOf(hasChanges);
   const error = {
     [CONNECTOR_ERRORS.refused]: texts.refusedPlain,
     [CONNECTOR_ERRORS.failed]: copy.common.saveFailed,
@@ -544,7 +553,7 @@ export const OrganizationConnectorDialog = ({ state, provedDomains, organization
       colors={colors}
       copy={copy}
       onClose={state.close}
-      onSubmit={save}
+      onSubmit={() => save()}
       actions={
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <PeopleFormActions
@@ -564,8 +573,19 @@ export const OrganizationConnectorDialog = ({ state, provedDomains, organization
             <PeopleButton colors={colors} onClick={state.close} disabled={dialog.isBusy}>
               {copy.common.cancel}
             </PeopleButton>
-            <PeopleButton colors={colors} kind="main" type="submit" reason={saveReason} isBusy={dialog.isBusy}>
-              {isNew ? texts.connectAction : copy.common.save}
+            {canDraft && (
+              <PeopleButton colors={colors} reason={saveReason} disabled={dialog.isBusy} onClick={() => save({ asDraft: true })}>
+                {texts.saveDraftAction}
+              </PeopleButton>
+            )}
+            <PeopleButton
+              colors={colors}
+              kind="main"
+              type="submit"
+              reason={reasonOf(hasChanges || switchesOn)}
+              isBusy={dialog.isBusy}
+            >
+              {mainLabel}
             </PeopleButton>
           </PeopleFormActions>
         </Box>
@@ -580,6 +600,9 @@ export const OrganizationConnectorDialog = ({ state, provedDomains, organization
         sx={{ gap: '14px', flex: 1, minHeight: 0, overflowY: 'auto', padding: '6px 2px 2px 0' }}
       >
         {error && <AccessNotice tone="error">{error}</AccessNotice>}
+        {!error && connector?.isDraft && tab === CONNECTOR_TABS.connection && (
+          <AccessNotice tone="info">{texts.draftNotice}</AccessNotice>
+        )}
         {tab === CONNECTOR_TABS.connection && (
           <ConnectionTab form={form} connector={connector} types={types} isNew={isNew} copy={copy} colors={colors} />
         )}

@@ -37,10 +37,26 @@ function summaryOf({ state, isOpen, texts, locale }) {
     return texts.opened;
   }
 
-  const { connectors } = state;
-
-  if (!connectors.length) {
+  if (!state.connectors.length) {
     return texts.none;
+  }
+
+  // A draft signs nobody in: it is counted apart, never as connected.
+  const connectors = state.connectors.filter((connector) => !connector.isDraft);
+  const drafts = state.connectors.length - connectors.length;
+  const draftsText = drafts === 1 ? texts.draftCountOne : fill(texts.draftCount, { count: drafts });
+  const connectedText = connectedSummaryOf({ connectors, texts, locale });
+
+  if (!drafts) {
+    return connectedText;
+  }
+
+  return `${connectedText || texts.noneConnected}. ${draftsText}`;
+}
+
+function connectedSummaryOf({ connectors, texts, locale }) {
+  if (!connectors.length) {
+    return '';
   }
 
   if (connectors.length > SUMMARY_NAMES) {
@@ -145,7 +161,8 @@ export const OrganizationProvidersRow = ({
               colors={colors}
               action={
                 <>
-                  {!connector.isOn && <OrganizationState colors={colors}>{texts.off}</OrganizationState>}
+                  {connector.isDraft && <OrganizationState colors={colors}>{texts.draft}</OrganizationState>}
+                  {!connector.isOn && !connector.isDraft && <OrganizationState colors={colors}>{texts.off}</OrganizationState>}
                   <SecurityButton
                     colors={colors}
                     onClick={() => state.open(connector)}

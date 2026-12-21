@@ -76,6 +76,18 @@ read plus what the person changed (`connectorPayloadOf` in `shared/organization-
 and a secret that was not typed is not sent: the stored one stays. The story
 `ProductionConnectorKeepsItsFields` and the test "keeps what the panel does not draw" hold this.
 
+### A connector waits as a draft until it is complete
+
+Not everything a provider needs is known on the first day. With a service that keeps the `draft`
+status (its `catalogs` answer it), the dialog of a new connector and of a draft offers "Save as
+draft": empty fields are allowed, and a written one must still be right (an `https` address, an
+LDAP address). The main action of a draft is "Switch on", which asks for everything, as "Connect"
+does. The list marks a draft and the summary counts drafts apart ("None connected yet. 1 draft").
+Nobody signs in with a draft; the service refuses to switch one on while a setting is missing
+(backend decision 0039). `readConnector` answers `isDraft` and `missingSettings`; `save(draft,
+{ asDraft })` of `useOrganizationProviders` saves one. A service without that status keeps the
+earlier dialog. Story: `NewConnectorSavedAsDraft`.
+
 ### A rule that would lock out its author
 
 The service answers 409 to a refusing rule that would leave out the person who writes it. The

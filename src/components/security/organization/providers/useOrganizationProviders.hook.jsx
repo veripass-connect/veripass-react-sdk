@@ -100,7 +100,7 @@ export function useOrganizationProviders({ services, guard, organizationId, onCh
   );
 
   const save = useCallback(
-    async (draft) => {
+    async (draft, { asDraft = false } = {}) => {
       const stored = dialog.connector;
 
       setDialog((current) => ({ ...current, isBusy: true, error: '' }));
@@ -113,7 +113,7 @@ export function useOrganizationProviders({ services, guard, organizationId, onCh
         return false;
       }
 
-      const payload = connectorPayloadOf({ draft, connector: stored, organizationId, catalogs: known, addresses });
+      const payload = connectorPayloadOf({ draft, connector: stored, organizationId, catalogs: known, addresses, asDraft });
 
       const answer = await guard(() =>
         stored ? services.connectorService.update(payload) : services.connectorService.create(payload),
@@ -135,7 +135,7 @@ export function useOrganizationProviders({ services, guard, organizationId, onCh
 
       setDialog(CLOSED);
       await list.reload();
-      onChanged?.(stored ? 'saved' : 'connected');
+      onChanged?.(asDraft ? 'drafted' : stored ? 'saved' : 'connected');
 
       return true;
     },

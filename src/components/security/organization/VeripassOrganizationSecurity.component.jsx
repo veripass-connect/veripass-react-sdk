@@ -40,6 +40,7 @@ function doneTextOf(change, texts) {
   const sentences = {
     [ORGANIZATION_SECTIONS.providers]: {
       connected: texts.providers.connected,
+      drafted: texts.providers.drafted,
       saved: texts.providers.saved,
       removed: texts.providers.removed,
     },

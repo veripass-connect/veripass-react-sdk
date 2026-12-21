@@ -41,6 +41,9 @@ const PROTOCOL_OF_TYPE = Object.freeze({
 
 /** `entra_only` is the stored name of "only through an external provider", whatever the provider. */
 export const AUTH_MODES = Object.freeze({ hybrid: 'hybrid', externalOnly: 'entra_only', localOnly: 'local_only' });
+
+/** The statuses of a connector this form reads. Nobody signs in with a draft. */
+export const CONNECTOR_STATUSES = Object.freeze({ active: 'active', inactive: 'inactive', draft: 'draft' });
 export const CLIENT_AUTHENTICATION = Object.freeze({ post: 'client_secret_post', basic: 'client_secret_basic', none: 'none' });
 export const CONNECTOR_TABS = Object.freeze({
   connection: 'connection',
@@ -117,7 +120,9 @@ export function readConnector(item = {}) {
     type,
     protocol: protocolOf(type),
     name: textOf(item.display_name),
-    isOn: nameOf(item.status) === 'active',
+    isOn: nameOf(item.status) === CONNECTOR_STATUSES.active,
+    isDraft: nameOf(item.status) === CONNECTOR_STATUSES.draft,
+    missingSettings: listOf(item.missing_settings),
     mode: nameOf(item.auth_mode),
     isExternalOnly: nameOf(item.auth_mode) === AUTH_MODES.externalOnly,
     domains: listOf(config.domain_hints),
@@ -155,6 +160,9 @@ export function connectorCatalogsReady(catalogs) {
   return Boolean(catalogs?.ok && catalogs.statuses?.active && catalogs.statuses?.inactive);
 }
 
+/** Whether this service keeps a connector as a draft: an older one has no such status. */
+export const connectorDraftsAllowed = (catalogs) => Boolean(catalogs?.statuses?.[CONNECTOR_STATUSES.draft]);
+
 /** What a form of a connector edits, flat. A secret is never read: it starts empty and means "keep the stored one". */
 export function connectorDraftOf(connector = null, { type = PROVIDER_TYPES.oidc } = {}) {
   const config = connector?.config || {};
@@ -165,7 +173,8 @@ export function connectorDraftOf(connector = null, { type = PROVIDER_TYPES.oidc 
     type: chosen,
     name: connector?.name || '',
     mode: connector?.mode || AUTH_MODES.hybrid,
-    isOn: connector ? connector.isOn : true,
+    // Completing a draft means switching it on, unless the person turns it off.
+    isOn: connector ? connector.isOn || connector.isDraft : true,
     issuer: textOf(config.issuer),
     tenantId: textOf(config.tenant_id),
     hostedDomain: textOf(config.hosted_domain),
@@ -221,9 +230,10 @@ const TAB_OF_FIELD = Object.freeze({
 
 /**
  * What a draft is missing before it can be saved: `{ field: problem }`, where the problem is a key
- * of the texts (`required`, `https`, `directoryAddress`). Empty when nothing is missing.
+ * of the texts (`required`, `https`, `directoryAddress`). Empty when nothing is missing. Saved as a
+ * draft (`asDraft`), what is not known yet may stay empty; what was written must still be right.
  */
-export function connectorProblemsOf(draft, { connector = null } = {}) {
+export function connectorProblemsOf(draft, { connector = null, asDraft = false } = {}) {
   const protocol = protocolOf(draft.type);
   const problems = {};
   const need = (field) => {
@@ -283,6 +293,10 @@ export function connectorProblemsOf(draft, { connector = null } = {}) {
     problems.returns = 'address';
   }
 
+  if (asDraft) {
+    return Object.fromEntries(Object.entries(problems).filter(([, problem]) => problem !== 'required'));
+  }
+
   return problems;
 }
 
@@ -316,8 +330,16 @@ const withText = (target, values) => {
  * @param {string} input.organizationId The organization of a new connector.
  * @param {Object} input.catalogs What `readConnectorCatalogs` answers.
  * @param {Object} input.addresses `{ callback, acs }`: where this service receives the browser back.
+ * @param {boolean} [input.asDraft] Kept as a draft: nobody signs in with it until it is switched on.
  */
-export function connectorPayloadOf({ draft, connector = null, organizationId = '', catalogs = {}, addresses = {} }) {
+export function connectorPayloadOf({
+  draft,
+  connector = null,
+  organizationId = '',
+  catalogs = {},
+  addresses = {},
+  asDraft = false,
+}) {
   const protocol = protocolOf(draft.type);
   const { has_client_secret: _hasSecret, has_bind_password: _hasPassword, ...stored } = connector?.config || {};
   const config = { ...stored, domain_hints: listOf(draft.domains), allowed_redirect_uris: listOf(draft.returns) };
@@ -397,7 +419,8 @@ export function connectorPayloadOf({ draft, connector = null, organizationId = '
           ...(protocol === PROTOCOLS.oauth2 ? { email_verified_claim: draft.emailVerifiedClaim } : {}),
         },
   );
-  const status = draft.isOn ? catalogs.statuses?.active : catalogs.statuses?.inactive;
+  const switchedStatus = draft.isOn ? catalogs.statuses?.active : catalogs.statuses?.inactive;
+  const status = asDraft ? catalogs.statuses?.[CONNECTOR_STATUSES.draft] : switchedStatus;
   const body = {
     display_name: textOf(draft.name),
     auth_mode: catalogs.authModes?.[draft.mode] || { name: draft.mode },
