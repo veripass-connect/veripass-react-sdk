@@ -234,6 +234,11 @@ test('a SAML connector returns to the assertion address and a plain LDAP address
   assert.equal(saml.oidc_config.redirect_uri, addresses.acs);
   assert.deepEqual(saml.oidc_config.idp_certificates, ['MIIC']);
   assert.equal('client_id' in saml.oidc_config, false);
+  assert.deepEqual([saml.oidc_config.sign_requests, saml.oidc_config.decrypt_assertions], [false, false]);
+
+  const keyed = connectorDraftOf({ type: PROVIDER_TYPES.saml, config: { sign_requests: true, decrypt_assertions: true } });
+
+  assert.deepEqual([keyed.signRequests, keyed.decryptAssertions], [true, true]);
 
   const ldap = connectorPayloadOf({
     draft: {

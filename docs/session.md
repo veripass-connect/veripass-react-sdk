@@ -21,16 +21,16 @@ configureVeripass({
 });
 ```
 
-| What | Without it | With it |
-|---|---|---|
-| Access token | In `localStorage`, good for 24 hours | In memory only, good for 15 minutes, renewed by the SDK |
-| `veripass::auth::user-data` in `localStorage` | The person and the token | The person, their memberships and the decision. No token. `has_session: true` when a session is open |
-| Refresh token | None (or in `sessionStorage` with `tokenContract: 2`) | In IndexedDB (`veripass-session`), one per browser profile and origin |
-| Key of the browser | None | A P-256 key pair made by WebCrypto as not extractable, in IndexedDB. Scripts can ask it to sign; nothing can read it |
-| Sign-in and renewal | Plain | Carry a `DPoP` proof signed with that key. The service binds the session to the key and renews only with it |
-| A reload | The token is read from storage | One renewal brings a new access token before the children render |
-| A second tab | Reads the same token | Renews for itself with the same key; renewals are one at a time across tabs (Web Locks) |
-| Signing out | Clears the storage | Also forgets the refresh token and the key: the next session gets a new key |
+| What                                          | Without it                                            | With it                                                                                                              |
+| --------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Access token                                  | In `localStorage`, good for 24 hours                  | In memory only, good for 15 minutes, renewed by the SDK                                                              |
+| `veripass::auth::user-data` in `localStorage` | The person and the token                              | The person, their memberships and the decision. No token. `has_session: true` when a session is open                 |
+| Refresh token                                 | None (or in `sessionStorage` with `tokenContract: 2`) | In IndexedDB (`veripass-session`), one per browser profile and origin                                                |
+| Key of the browser                            | None                                                  | A P-256 key pair made by WebCrypto as not extractable, in IndexedDB. Scripts can ask it to sign; nothing can read it |
+| Sign-in and renewal                           | Plain                                                 | Carry a `DPoP` proof signed with that key. The service binds the session to the key and renews only with it          |
+| A reload                                      | The token is read from storage                        | One renewal brings a new access token before the children render                                                     |
+| A second tab                                  | Reads the same token                                  | Renews for itself with the same key; renewals are one at a time across tabs (Web Locks)                              |
+| Signing out                                   | Clears the storage                                    | Also forgets the refresh token and the key: the next session gets a new key                                          |
 
 It implies the token contract 2. It does not change which requests carry the person: that is
 still `authContract`.
@@ -55,23 +55,28 @@ What it does not stop:
    facade answers the token from memory. An inventory of 2026-12-18 across the products found
    these readers of their own, which are the only code to change:
 
-   | Product | File | What it does |
-   |---|---|---|
-   | veripass.me | `src/utils/session.util.js`, `PublicProfileManager`, `ContactRequest`, `OwnerMenu` | Reads the stored session, and removes it to sign out |
-   | Link Loom Cloud admin | `src/services/platform-infrastructure/credential.service.js` | Reads the stored session for its headers |
-   | Mi Campus client | `src/hooks/useSessionUser.hook.js` | Reads the stored person |
-   | ÊTRUNE ID admin | `src/services/base/backend-access-token.js` | Reads the stored token |
-   | Sommatic client | `KnowledgeResourceAppSurface.component.jsx` | Reads nothing: it listens to the `storage` event of the key to notice a sign-out in another tab. Still fires, since the person stays under that key |
-   | Tools (StoneOS QA harness, the video recorder) | | Put or read a session to drive a browser; they sign in with a seeded identity instead |
+   | Product                                        | File                                                         | What it does                                                                                                                                             |
+   | ---------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | veripass.me                                    | `src/utils/session.util.js`                                  | Done on 2026-12-21: reads through `readVeripassSessionPerson`, `hasVeripassSession` and `readVeripassSessionToken`, and signs out with `signOutVeripass` |
+   | Link Loom Cloud admin                          | `src/services/platform-infrastructure/credential.service.js` | Reads the stored session for its headers                                                                                                                 |
+   | Mi Campus client                               | `src/hooks/useSessionUser.hook.js`                           | Reads the stored person                                                                                                                                  |
+   | ÊTRUNE ID admin                                | `src/services/base/backend-access-token.js`                  | Reads the stored token                                                                                                                                   |
+   | Sommatic client                                | `KnowledgeResourceAppSurface.component.jsx`                  | Reads nothing: it listens to the `storage` event of the key to notice a sign-out in another tab. Still fires, since the person stays under that key      |
+   | Tools (StoneOS QA harness, the video recorder) |                                                              | Put or read a session to drive a browser; they sign in with a seeded identity instead                                                                    |
 
    Where a host does need the token outside the facade:
 
+   | Where the host needs the token                               | Read it from                                                                                                                                                                        |
+   | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | A React component                                            | `useAuth().user.token`                                                                                                                                                              |
+   | A function called from one                                   | `useAuth().getToken().token`                                                                                                                                                        |
+   | Code outside React (an axios instance of the host, a socket) | `readVeripassAccessToken()`, and `onVeripassAccessToken(listener)` to hear it change                                                                                                |
+   | A page outside `AuthProvider` (a public page)                | `readVeripassSessionToken()`: the token in memory under a protected session, the stored one otherwise. None on a fresh load under a protected session, until the provider renews it |
 
-   | Where the host needs the token | Read it from |
-   |---|---|
-   | A React component | `useAuth().user.token` |
-   | A function called from one | `useAuth().getToken().token` |
-   | Code outside React (an axios instance of the host, a socket) | `readVeripassAccessToken()`, and `onVeripassAccessToken(listener)` to hear it change |
+   A page outside `AuthProvider` that only needs to know who is signed in reads
+   `readVeripassSessionPerson()` (the person without any token) and `hasVeripassSession()`, and
+   signs out with `await signOutVeripass()`, which closes the session on the service and forgets it
+   as `useAuth().logout()` does.
 
 2. **Renew when a request of the host is refused because the token ended.** The provider renews a
    minute before the token ends and when the tab returns, so this is the rare case (a computer
@@ -97,14 +102,14 @@ and the service opens a session bound to no key.
 
 ## Files
 
-| File | What it holds |
-|---|---|
-| `src/config/veripass-session-vault.js` | The access token in memory, the refresh token and the key in IndexedDB, the proof |
-| `src/services/security/token/session-renewal.js` | One renewal at a time, the 409 of another tab, what each failure means |
-| `src/services/security/token/renew-session.js` | `renewVeripassSession()`, the renewal against Veripass |
-| `src/hooks/session-persistence.js` | What is persisted of a protected session |
-| `src/hooks/useAuth.hook.jsx` | `AuthProvider`: restore after a reload, renew ahead of time, sign-out |
-| `src/services/base/api.service.js` | Adds the proof to every request of a protected host and keeps the refresh token in the vault |
+| File                                             | What it holds                                                                                |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `src/config/veripass-session-vault.js`           | The access token in memory, the refresh token and the key in IndexedDB, the proof            |
+| `src/services/security/token/session-renewal.js` | One renewal at a time, the 409 of another tab, what each failure means                       |
+| `src/services/security/token/renew-session.js`   | `renewVeripassSession()`, the renewal against Veripass                                       |
+| `src/hooks/session-persistence.js`               | What is persisted of a protected session                                                     |
+| `src/hooks/useAuth.hook.jsx`                     | `AuthProvider`: restore after a reload, renew ahead of time, sign-out                        |
+| `src/services/base/api.service.js`               | Adds the proof to every request of a protected host and keeps the refresh token in the vault |
 
 ## Tests
 

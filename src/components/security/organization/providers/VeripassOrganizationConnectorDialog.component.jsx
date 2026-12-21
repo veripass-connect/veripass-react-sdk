@@ -265,6 +265,20 @@ const ConnectionTab = ({ form, connector, types, isNew, copy, colors }) => {
             onChange={(forceAuthn) => set({ forceAuthn })}
             colors={colors}
           />
+          <PeopleSwitchRow
+            title={texts.signRequests}
+            summary={texts.signRequestsHint}
+            isOn={draft.signRequests}
+            onChange={(signRequests) => set({ signRequests })}
+            colors={colors}
+          />
+          <PeopleSwitchRow
+            title={texts.decryptAssertions}
+            summary={texts.decryptAssertionsHint}
+            isOn={draft.decryptAssertions}
+            onChange={(decryptAssertions) => set({ decryptAssertions })}
+            colors={colors}
+          />
         </>
       )}
       {protocol === PROTOCOLS.ldap && (

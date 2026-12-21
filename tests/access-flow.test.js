@@ -27,7 +27,12 @@ import {
   readSignUpAnswer,
   safeReturnPathOf,
 } from '../src/components/auth/access/shared/access-flow.js';
-import { markFederatedStart, takeFederatedStart } from '../src/components/auth/access/shared/federated-start.js';
+import {
+  markFederatedStart,
+  takeFederatedStart,
+  keepFederatedSecondStep,
+  takeFederatedSecondStep,
+} from '../src/components/auth/access/shared/federated-start.js';
 import { VERIPASS_BRAND, accessThemeOf } from '../src/components/auth/access/shared/access-theme.js';
 
 const shapeOf = (value) =>
@@ -289,6 +294,26 @@ test('accepts a return from a provider only when this browser started it, once a
   markFederatedStart({ store, now: 1000 });
   assert.equal(takeFederatedStart({ store, now: 1000 + 11 * 60000 }), false);
   assert.equal(takeFederatedStart({ store: null }), false);
+});
+
+test('a second step owed after a provider reaches the sign-in screen once, and only while its ticket lives (KI-66)', () => {
+  const values = new Map();
+  const store = {
+    getItem: (key) => (values.has(key) ? values.get(key) : null),
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  const owed = { ticket: 'ticket-1', methods: [{ method: 'totp' }] };
+
+  assert.equal(takeFederatedSecondStep({ store, now: 1000 }), null);
+
+  keepFederatedSecondStep(owed, { store, now: 1000 });
+  assert.deepEqual(takeFederatedSecondStep({ store, now: 1000 + 60000 }), owed);
+  assert.equal(takeFederatedSecondStep({ store, now: 1000 + 61000 }), null);
+
+  keepFederatedSecondStep(owed, { store, now: 1000 });
+  assert.equal(takeFederatedSecondStep({ store, now: 1000 + 11 * 60000 }), null);
+  assert.equal(takeFederatedSecondStep({ store: null }), null);
 });
 
 test('The link "it was not me" ends in a token for the new password, or in a link that no longer works', () => {

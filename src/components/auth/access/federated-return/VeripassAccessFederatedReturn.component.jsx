@@ -3,7 +3,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { AuthFederatedService } from '@services';
 import { useAuth } from '@hooks/useAuth.hook';
 
-import { RETURN_KINDS, readFederatedReturn, readLegacyReturnSession } from '../shared/access-flow';
+import { RETURN_KINDS, readFederatedReturn, readLegacyReturnSession, secondMethodsOf } from '../shared/access-flow';
 import { accessCopyOf } from '../shared/access.copy';
 import { accessThemeOf } from '../shared/access-theme';
 import {
@@ -16,7 +16,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { takeFederatedStart } from '../shared/federated-start';
+import { takeFederatedStart, keepFederatedSecondStep } from '../shared/federated-start';
 import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
 
 const STATUSES = Object.freeze({ working: 'working', failed: 'failed', done: 'done' });
@@ -125,6 +125,18 @@ export const VeripassAccessFederatedReturn = ({
 
       if (!answer?.success || !answer.result) {
         return fail('exchange');
+      }
+
+      // The organization asks to verify and the provider asked one factor: the sign-in screen asks
+      // for the second step with the ticket of this sign-in.
+      if (answer.result.second_factor?.ticket) {
+        keepFederatedSecondStep({
+          ticket: answer.result.second_factor.ticket,
+          methods: secondMethodsOf(answer.result.second_factor.methods),
+        });
+        setStatus(STATUSES.done);
+
+        return onNavigate ? onNavigate('sign-in') : window.location.assign(ui?.signInUrl || signInUrl || '/');
       }
 
       return finish(answer.result, read.decision, read.redirect);

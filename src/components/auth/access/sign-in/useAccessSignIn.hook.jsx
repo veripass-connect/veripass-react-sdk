@@ -17,7 +17,7 @@ import {
   readAuthOptions,
   readSignInAnswer,
 } from '../shared/access-flow';
-import { markFederatedStart } from '../shared/federated-start';
+import { markFederatedStart, takeFederatedSecondStep } from '../shared/federated-start';
 import { useCountdown } from '../shared/useCountdown.hook';
 import { useSignInApprovalWait } from './approval/useSignInApprovalWait.hook';
 
@@ -177,6 +177,15 @@ export const useAccessSignIn = ({
     },
     [sendSecondCode, approval.request],
   );
+
+  // Back from a provider with a second step owed (KI-66): the screen opens on that step.
+  useEffect(() => {
+    const owed = takeFederatedSecondStep();
+
+    if (owed) {
+      openSecond({ secondFactor: owed, isEmailProof: false });
+    }
+  }, []);
 
   const settle = useCallback(
     async (answer, { where, wrongKey = 'badCredential', isRegistered = false }) => {

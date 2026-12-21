@@ -189,6 +189,8 @@ export function connectorDraftOf(connector = null, { type = PROVIDER_TYPES.oidc 
     idpIssuer: textOf(config.idp_issuer),
     certificates: listOf(config.idp_certificates),
     forceAuthn: Boolean(config.force_authn),
+    signRequests: Boolean(config.sign_requests),
+    decryptAssertions: Boolean(config.decrypt_assertions),
     url: textOf(config.url),
     baseDn: textOf(config.base_dn),
     bindDn: textOf(config.bind_dn),
@@ -382,6 +384,8 @@ export function connectorPayloadOf({
     withText(config, { entry_point: draft.entryPoint, idp_issuer: draft.idpIssuer });
     config.idp_certificates = listOf(draft.certificates);
     config.force_authn = Boolean(draft.forceAuthn);
+    config.sign_requests = Boolean(draft.signRequests);
+    config.decrypt_assertions = Boolean(draft.decryptAssertions);
   }
 
   if (protocol === PROTOCOLS.ldap) {

@@ -4,7 +4,7 @@ export const SECURITY_STATUS_CODE_MESSAGES = {
   463: 'The user is not registered in this application, needs to register',
   464: 'The email or the password is not right.',
   465: 'API key is missing or invalid',
-  466: 'You are not a member of this organization yet — join to continue.',
+  466: 'You do not belong to an organization yet. Create one or join one to continue.',
   467: 'You are not registered in this application yet — register to continue.',
   468: 'One more step: confirm it is you.',
   469: 'That code or proof is not right.',

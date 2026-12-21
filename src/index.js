@@ -232,6 +232,8 @@ export {
 /* SDK Configuration (deployment-agnostic base URL) */
 export { configureVeripass, getVeripassConfig } from './config/veripass-config';
 export { readVeripassAccessToken, onVeripassAccessToken } from './config/veripass-session-vault';
+export { readVeripassSessionPerson, hasVeripassSession, signOutVeripass } from './config/veripass-session-reader';
+export { readVeripassSessionToken } from './config/veripass-connection';
 export { renewVeripassSession } from './services/security/token/renew-session';
 export { AUTH_CONTRACTS, TOKEN_CONTRACTS, VERIPASS_HEADERS } from './services/base/transport-headers';
 export { PASSKEY_ERRORS, createPasskey, getPasskey, isPasskeySupported } from './utils/webauthn';

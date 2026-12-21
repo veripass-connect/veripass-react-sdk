@@ -34,3 +34,32 @@ export function takeFederatedStart({ now = Date.now(), store = storage() } = {})
     return false;
   }
 }
+
+/**
+ * A sign-in that came back from a provider owing its second step (KI-66): the ticket travels to the
+ * sign-in screen, which asks for the step. It lives as long as the ticket, ten minutes, and is spent
+ * when read.
+ */
+const SECOND_STEP_KEY = 'veripass::auth::federated-second-step';
+
+export function keepFederatedSecondStep(secondFactor, { now = Date.now(), store = storage() } = {}) {
+  try {
+    store?.setItem(SECOND_STEP_KEY, JSON.stringify({ at: now, secondFactor }));
+  } catch (failure) {
+    // Without storage the sign-in screen cannot ask for the step: the person signs in again.
+  }
+}
+
+export function takeFederatedSecondStep({ now = Date.now(), store = storage() } = {}) {
+  try {
+    const kept = JSON.parse(store?.getItem(SECOND_STEP_KEY) || 'null');
+
+    store?.removeItem(SECOND_STEP_KEY);
+
+    const isFresh = kept && now - kept.at >= 0 && now - kept.at <= START_MAX_AGE_MS;
+
+    return isFresh && kept.secondFactor?.ticket ? kept.secondFactor : null;
+  } catch (failure) {
+    return null;
+  }
+}
