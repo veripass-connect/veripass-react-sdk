@@ -397,7 +397,8 @@ Pending or decided on the screen because the service has no way yet:
 - A story that leaves a field says so with `fireEvent.focusOut`, and one that types into a list
   does not click it twice: a preview that runs in the background sends no blur by itself.
 
-Files of before that nothing imports any more and were left in place:
-`manager/User{Biometrics,Contracts,Identity,Information,InformationSensitive,Log,Metadata,OrganizationRole,Security,Settings}Manager.component.jsx`,
-`user-management/edit/*`, `user-management/preview/*`, `user-management/quick-actions/*` and
-`user-organization/quick-actions/create/*`.
+The files of the earlier user manager that nothing imported any more were removed on 2026-12-20 by
+decision of the founder: `manager/User*Manager.component.jsx` (10), `user-management/edit/*`,
+`user-management/preview/*`, `user-management/quick-actions/*` and
+`user-organization/quick-actions/create/*`. The client portal keeps its own copies with those names
+in its own repository; they are not these.

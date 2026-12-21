@@ -37,7 +37,7 @@ screens without changing a line; it must look at them once.
 | `VeripassFederatedCallback` | `VeripassAccessFederatedReturn` | It now also handles `?code=`, which is all a service in `enforce` sends. `?redirect=` of the address is followed only when it is a path of the same site |
 | `VeripassLogoutSuccess` | `VeripassAccessSignedOut` | `signinUrl` and `texts` are still read |
 
-`VeripassAuthLayout` stays for the organization and user families, which are not redesigned yet.
+`VeripassAuthLayout` was removed on 2026-12-20: nothing used it any more.
 
 ## Props every screen shares
 
