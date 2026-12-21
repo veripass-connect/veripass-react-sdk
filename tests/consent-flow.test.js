@@ -382,3 +382,37 @@ test('An address to post to is a path of the same site and nothing else', () => 
     assert.equal(consentPostOf({ decision: CONSENT_DECISIONS.deny, actions: { leave: address } }), null, String(address));
   });
 });
+
+const personal = (overrides = {}) =>
+  answered({ is_personal: true, organizations: [], resources: [], scopes: ['openid', 'profile', 'email'], ...overrides });
+
+test('A personal request is read with no organization, and is allowed without one', () => {
+  const model = readConsent(personal());
+  const grant = grantOf({ consent: model, organizationId: 'org-acme' });
+
+  assert.equal(model.isReadable, true);
+  assert.equal(model.isPersonal, true);
+  assert.deepEqual(model.organizations, []);
+  assert.equal(grant.isPersonal, true);
+  assert.equal(grant.organization, null);
+  assert.equal(grant.canAllow, true);
+  assert.equal(consentViewOf({ consent: model, grant }), CONSENT_VIEWS.ask);
+  assert.deepEqual(textsOf(consentLinesOf({ grant, copy: english })), ['See your name and your email']);
+});
+
+test('A personal request with an organization or a permission of a resource cannot be read', () => {
+  assert.equal(readConsent(personal({ organizations: [{ id: 'org-acme', name: 'Acme' }] })).isReadable, false);
+  assert.equal(readConsent(personal({ resources: [{ name: 'Sommatic', permissions: [WORKFLOWS_READ] }] })).isReadable, false);
+  assert.equal(readConsent(personal({ scopes: [] })).isReadable, false);
+  assert.equal(readConsent(answered({ organizations: [] })).isReadable, false);
+});
+
+test('Allowing a personal request posts no organization', () => {
+  const actions = { consent: '/oauth/interaction/abc/consent' };
+
+  assert.deepEqual(consentPostOf({ decision: CONSENT_DECISIONS.allow, actions, isPersonal: true }), {
+    action: '/oauth/interaction/abc/consent',
+    fields: { decision: 'allow' },
+  });
+  assert.equal(consentPostOf({ decision: CONSENT_DECISIONS.allow, actions }), null);
+});

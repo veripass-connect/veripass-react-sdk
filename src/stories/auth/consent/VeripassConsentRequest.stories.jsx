@@ -3,7 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { VeripassConsentRequest } from '@components/auth/consent/request/VeripassConsentRequest.component';
 
 import { HERO } from '../access/access-story.helpers';
-import { ACME, ANDINA, CONSENT } from './consent.fixture';
+import { ACME, ANDINA, CONSENT, PERSONAL_CONSENT } from './consent.fixture';
 
 const RETURN_TO = 'https://id.veripass.test/oauth/authorize/story-flow';
 
@@ -62,6 +62,18 @@ export const AllowsAndGoesBackToTheProvider = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Allow' }));
     await waitFor(() => expect(args.onReturn).toHaveBeenCalledWith(RETURN_TO));
     await expect(args.service.sent[0]).toEqual({ ticket: 'story-ticket', decision: 'allow', organizationId: ACME.id });
+  },
+};
+
+export const PersonalAllowsWithoutAnOrganization = {
+  args: { service: serviceOf({ described: { success: true, result: { consent: PERSONAL_CONSENT, page: 'personal' } } }) },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Allow' }));
+    await waitFor(() => expect(args.onReturn).toHaveBeenCalledWith(RETURN_TO));
+    await expect(canvas.queryByRole('combobox', { name: 'Organization' })).toBeNull();
+    await expect(args.service.sent[0]).toEqual({ ticket: 'story-ticket', decision: 'allow', organizationId: '' });
   },
 };
 

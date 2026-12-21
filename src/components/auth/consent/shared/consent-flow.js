@@ -102,14 +102,18 @@ export function readConsent(model) {
 
   const organizations = model.organizations.map(readOrganization);
   const resources = model.resources.map(readResource);
+  // Only who the person is is asked: no organization, and no permission of a resource (decision 0042 of the service).
+  const isPersonal = model.is_personal === true;
+  const hasOrganizations = isPersonal ? !organizations.length : organizations.length > 0;
 
-  if (!organizations.length || organizations.includes(null) || resources.includes(null) || !model.scopes.every(isText)) {
+  if (!hasOrganizations || organizations.includes(null) || resources.includes(null) || !model.scopes.every(isText)) {
     return UNREADABLE;
   }
 
   const scopes = [...new Set(model.scopes)];
+  const asksPermissions = resources.some((resource) => resource.permissions.length);
 
-  if (!scopes.length && !resources.some((resource) => resource.permissions.length)) {
+  if ((!scopes.length && !asksPermissions) || (isPersonal && (asksPermissions || !scopes.length))) {
     return UNREADABLE;
   }
 
@@ -120,6 +124,7 @@ export function readConsent(model) {
     // Only an explicit "no" of the service takes the warning away.
     isVerified: model.is_self_registered === false,
     account: isText(model.account) ? model.account : '',
+    isPersonal,
     organizations,
     scopes,
     resources,
@@ -153,6 +158,10 @@ export function organizationOf({ consent, organizationId = '' } = {}) {
  * means the application cannot be allowed there.
  */
 export function grantOf({ consent, organizationId = '', refusedOrganizationId = '' } = {}) {
+  if (consent?.isReadable && consent.isPersonal) {
+    return { organization: null, isPersonal: true, scopes: consent.scopes, resources: [], isHeldKnown: false, canAllow: true };
+  }
+
   const organization = organizationOf({ consent, organizationId });
 
   if (!organization) {
@@ -201,7 +210,7 @@ function scopeLinesOf({ scopes, copy }) {
 
 /** The lines of "what it will be able to do", one per thing, in the language of `copy`. */
 export function consentLinesOf({ grant, copy }) {
-  if (!grant?.organization) {
+  if (!grant?.organization && !grant?.isPersonal) {
     return [];
   }
 
@@ -229,7 +238,7 @@ export function consentViewOf({ consent, grant, phase = CONSENT_PHASES.asking, c
     return CONSENT_VIEWS.cancelled;
   }
 
-  if (!consent?.isReadable || !grant?.organization || !canDecide) {
+  if (!consent?.isReadable || (!grant?.organization && !grant?.isPersonal) || !canDecide) {
     return CONSENT_VIEWS.failed;
   }
 
@@ -243,18 +252,20 @@ const postAddressOf = (value) => safeReturnPathOf(typeof value === 'string' ? va
  * post to. An address is a path of the same site and nothing else. Without an address to leave by,
  * a refusal goes to the consent address, which reads it as one.
  */
-export function consentPostOf({ decision, organizationId = '', actions = null } = {}) {
+export function consentPostOf({ decision, organizationId = '', actions = null, isPersonal = false } = {}) {
   const consentAddress = postAddressOf(actions?.consent);
 
   if (decision === CONSENT_DECISIONS.allow) {
-    if (!consentAddress || !isText(organizationId)) {
+    if (!consentAddress || (!isPersonal && !isText(organizationId))) {
       return null;
     }
 
-    return {
-      action: consentAddress,
-      fields: { [CONSENT_FIELDS.decision]: CONSENT_DECISIONS.allow, [CONSENT_FIELDS.organizationId]: organizationId },
-    };
+    // A personal consent posts no organization: there is none to give it in.
+    const fields = isPersonal
+      ? { [CONSENT_FIELDS.decision]: CONSENT_DECISIONS.allow }
+      : { [CONSENT_FIELDS.decision]: CONSENT_DECISIONS.allow, [CONSENT_FIELDS.organizationId]: organizationId };
+
+    return { action: consentAddress, fields };
   }
 
   const leaveAddress = postAddressOf(actions?.leave);

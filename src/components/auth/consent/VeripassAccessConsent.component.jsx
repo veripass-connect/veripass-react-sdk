@@ -93,16 +93,18 @@ export const VeripassAccessConsent = ({
         {canAllow && account && (
           <AccessIdentityChip email={account} changeLabel={copy.common.change} onChange={onChangeAccount} colors={colors} />
         )}
-        <AccessPicker
-          id={`${pickerId}organization`}
-          label={copy.ask.organization}
-          value={flow.organizationId}
-          options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
-          onChange={flow.choose}
-          hint={canAllow ? '' : copy.nothing.hint}
-          noOptionsText={copy.ask.noOrganization}
-          colors={colors}
-        />
+        {!flow.isPersonal && (
+          <AccessPicker
+            id={`${pickerId}organization`}
+            label={copy.ask.organization}
+            value={flow.organizationId}
+            options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
+            onChange={flow.choose}
+            hint={canAllow ? '' : copy.nothing.hint}
+            noOptionsText={copy.ask.noOrganization}
+            colors={colors}
+          />
+        )}
         {canAllow && <ConsentCanList label={copy.ask.list} lines={consentLinesOf({ grant, copy })} colors={colors} />}
         <AccessStack gap={10}>
           <AccessPrimaryButton type="submit" disabled={!canAllow} colors={colors}>
@@ -114,7 +116,7 @@ export const VeripassAccessConsent = ({
         </AccessStack>
         {canAllow && (
           <AccessHint align="center" colors={colors}>
-            {copy.ask.smallPrint}
+            {flow.isPersonal ? copy.ask.personalSmallPrint : copy.ask.smallPrint}
           </AccessHint>
         )}
       </AccessStack>
@@ -124,7 +126,12 @@ export const VeripassAccessConsent = ({
   const renderReturning = () => (
     <AccessStack gap={20}>
       <AccessSpinner label={copy.returning.label} colors={colors} />
-      <AccessHeading title={say(copy.returning.title)} lead={say(copy.returning.lead)} colors={colors} headingRef={headingRef} />
+      <AccessHeading
+        title={say(copy.returning.title)}
+        lead={say(flow.isPersonal ? copy.returning.personalLead : copy.returning.lead)}
+        colors={colors}
+        headingRef={headingRef}
+      />
     </AccessStack>
   );
 

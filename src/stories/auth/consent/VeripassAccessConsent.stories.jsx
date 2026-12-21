@@ -13,6 +13,7 @@ import {
   NOVA,
   UNREADABLE_CONSENT,
   UNVERIFIED_CONSENT,
+  PERSONAL_CONSENT,
 } from './consent.fixture';
 
 const VIEWPORTS = {
@@ -73,6 +74,20 @@ export const Ask = {
     await expect(canvas.getByText(/It only receives permissions that you hold in that organization/)).toBeVisible();
     await expect(canvas.queryByRole('alert')).toBeNull();
     await expect(args.onDecision).not.toHaveBeenCalled();
+  },
+};
+
+export const Personal = {
+  args: { consent: PERSONAL_CONSENT },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByRole('heading', { name: 'Notes wants to use your account' })).toHaveFocus();
+    await expect(canvas.queryByRole('combobox', { name: 'Organization' })).toBeNull();
+    await expect(listOf(canvas)).toEqual(['See your name and your email']);
+    await expect(canvas.getByText(/It receives only what is listed, about you/)).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Allow' }));
+    await expect(args.onDecision).toHaveBeenCalledWith({ decision: 'allow', organizationId: '' });
   },
 };
 

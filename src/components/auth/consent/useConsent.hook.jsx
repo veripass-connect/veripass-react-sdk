@@ -65,8 +65,10 @@ export const useConsent = ({ consent = null, actions = null, problem = '', organ
   const refusedOrganizationId = isRefusalOfOne ? organizationId : '';
   const grant = grantOf({ consent: model, organizationId: chosenId, refusedOrganizationId });
   const chosen = grant.organization?.id || '';
+  const isPersonal = grant.isPersonal === true;
   const canDecide =
-    Boolean(onDecision) || Boolean(consentPostOf({ decision: CONSENT_DECISIONS.allow, organizationId: chosen, actions }));
+    Boolean(onDecision) ||
+    Boolean(consentPostOf({ decision: CONSENT_DECISIONS.allow, organizationId: chosen, actions, isPersonal }));
   const view = consentViewOf({ consent: model, grant, phase, canDecide });
   // A refusal for one organization is drawn as its own view; any other problem stands until the person chooses again.
   const standing = refusedOrganizationId || hasChosen ? '' : answered;
@@ -99,7 +101,7 @@ export const useConsent = ({ consent = null, actions = null, problem = '', organ
       return;
     }
 
-    const post = consentPostOf({ decision, organizationId: chosen, actions });
+    const post = consentPostOf({ decision, organizationId: chosen, actions, isPersonal });
 
     if (!post) {
       return;
@@ -114,6 +116,7 @@ export const useConsent = ({ consent = null, actions = null, problem = '', organ
     consent: model,
     organization: grant.organization,
     organizationId: chosen,
+    isPersonal,
     grant,
     problem: view === CONSENT_VIEWS.failed ? answered : standing,
     isUnverified: model.isReadable && !model.isVerified,

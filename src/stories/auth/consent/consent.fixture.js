@@ -53,5 +53,17 @@ export const MARKUP_CONSENT = {
   resources: [{ name: 'Sommatic', permissions: [{ name: 'workflows.read', title: '<script>document.title=2</script>Read' }] }],
 };
 
+/** A request that asks only who the person is: no organization to choose. */
+export const PERSONAL_CONSENT = {
+  application: 'Notes',
+  host: 'notes.example.com',
+  is_self_registered: false,
+  account: 'laura.gomez@acme.co',
+  is_personal: true,
+  organizations: [],
+  scopes: ['openid', 'profile', 'email'],
+  resources: [],
+};
+
 /** A model that is not the one of the service: no organizations, nothing asked. */
 export const UNREADABLE_CONSENT = { application: 'Claude', host: 'claude.ai' };

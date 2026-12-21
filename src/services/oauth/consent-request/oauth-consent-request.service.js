@@ -25,10 +25,13 @@ export default class OauthConsentRequestService extends BaseApi {
     return super.post({ ticket }, { endpoint: this.serviceEndpoints.describe, ...this.settings });
   }
 
-  /** `{ ticket, decision, organizationId }` answers `{ return_to }`, or `{ problem, ticket }` to choose again. */
+  /**
+   * `{ ticket, decision, organizationId }` answers `{ return_to }`, or `{ problem, ticket }` to choose again.
+   * Without `organizationId` (a personal consent) no organization is sent.
+   */
   async decide({ ticket, decision, organizationId }) {
     return super.post(
-      { ticket, decision, organization_id: organizationId },
+      { ticket, decision, ...(organizationId ? { organization_id: organizationId } : {}) },
       { endpoint: this.serviceEndpoints.decide, ...this.settings },
     );
   }

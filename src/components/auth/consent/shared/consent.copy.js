@@ -25,6 +25,7 @@ export const CONSENT_COPY = {
       cancel: 'Cancel',
       smallPrint:
         'It only receives permissions that you hold in that organization. You can disconnect it whenever you want from Security.',
+      personalSmallPrint: 'It receives only what is listed, about you. You can disconnect it whenever you want from Security.',
     },
     scopes: {
       openid: 'Know who you are in Veripass',
@@ -46,6 +47,7 @@ export const CONSENT_COPY = {
     returning: {
       title: 'Going back to {application}',
       lead: 'It can now use your account in {organization}. You can close this window if it does not go back by itself.',
+      personalLead: 'It can now use your account. You can close this window if it does not go back by itself.',
       label: 'Going back',
     },
     cancelled: {
@@ -90,6 +92,7 @@ export const CONSENT_COPY = {
       allow: 'Permitir',
       cancel: 'Cancelar',
       smallPrint: 'Solo recibe permisos que tú tienes en esa organización. La desconectas cuando quieras desde Seguridad.',
+      personalSmallPrint: 'Solo recibe lo que aparece en la lista, sobre ti. La desconectas cuando quieras desde Seguridad.',
     },
     scopes: {
       openid: 'Saber quién eres en Veripass',
@@ -111,6 +114,7 @@ export const CONSENT_COPY = {
     returning: {
       title: 'Volviendo a {application}',
       lead: 'Ya puede usar tu cuenta en {organization}. Puedes cerrar esta ventana si no vuelve sola.',
+      personalLead: 'Ya puede usar tu cuenta. Puedes cerrar esta ventana si no vuelve sola.',
       label: 'Volviendo',
     },
     cancelled: {
