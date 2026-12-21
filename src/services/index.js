@@ -44,6 +44,7 @@ export { default as OauthClientService } from './oauth/client/oauth-client.servi
 export { default as OauthResourceService } from './oauth/resource/oauth-resource.service';
 export { default as OauthConsentService } from './oauth/consent/oauth-consent.service';
 export { default as OauthConsentRequestService } from './oauth/consent-request/oauth-consent-request.service';
+export { default as OauthSignInRequestService } from './oauth/sign-in-request/oauth-sign-in-request.service';
 export { default as OrganizationPolicyService } from './security/organization-policy/organization-policy.service';
 export { default as OrganizationAdmissionService } from './security/organization-admission/organization-admission.service';
 export { default as RoleService } from './security/role/role.service';

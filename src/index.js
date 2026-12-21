@@ -21,6 +21,9 @@ export { VeripassAccessConsent } from './components/auth/consent/VeripassAccessC
 export { useConsent } from './components/auth/consent/useConsent.hook.jsx';
 export { VeripassConsentRequest } from './components/auth/consent/request/VeripassConsentRequest.component.jsx';
 export { useConsentRequest } from './components/auth/consent/request/useConsentRequest.hook.jsx';
+export { VeripassOauthSignIn } from './components/auth/oauth-sign-in/VeripassOauthSignIn.component.jsx';
+export { useOauthSignIn } from './components/auth/oauth-sign-in/useOauthSignIn.hook.jsx';
+export { OAUTH_SIGN_IN_TICKET_KEY } from './components/auth/oauth-sign-in/oauth-sign-in-flow.js';
 export { CONSENT_COPY, consentCopyOf } from './components/auth/consent/shared/consent.copy.js';
 export { CONSENT_VIEWS, CONSENT_DECISIONS, consentLinesOf } from './components/auth/consent/shared/consent-flow.js';
 
