@@ -18,18 +18,6 @@ export default class OauthSignInRequestService extends BaseApi {
       complete: '/oauth-registry/sign-in-request/complete',
     };
     this.settings = args?.settings || {};
-    this.bearer = '';
-  }
-
-  /** The session just opened travels in this call only: it is not the session of the product. */
-  request(settings = null) {
-    const client = super.request(settings);
-
-    if (this.bearer) {
-      client.defaults.headers.Authorization = `Bearer ${this.bearer}`;
-    }
-
-    return client;
   }
 
   /** `{ ticket }` answers `{ application }`; the message of a failure is the name of the problem. */
@@ -37,14 +25,11 @@ export default class OauthSignInRequestService extends BaseApi {
     return super.post({ ticket }, { endpoint: this.serviceEndpoints.describe, ...this.settings, session: false });
   }
 
-  /** `{ ticket, token }`, the token of the session just opened, answers `{ return_to }`. */
+  /** `{ ticket, token }`, the token of the session just opened, answers `{ return_to }`. The token travels in this call only. */
   async complete({ ticket, token }) {
-    this.bearer = token || '';
-
-    try {
-      return await super.post({ ticket }, { endpoint: this.serviceEndpoints.complete, ...this.settings, session: false });
-    } finally {
-      this.bearer = '';
-    }
+    return super.post(
+      { ticket },
+      { endpoint: this.serviceEndpoints.complete, ...this.settings, session: false, bearer: token || '' },
+    );
   }
 }

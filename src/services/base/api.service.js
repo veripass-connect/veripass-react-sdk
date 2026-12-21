@@ -120,7 +120,8 @@ export default class BaseApi {
    * A host that opted into the auth contract v2 gets that on every call, unless the call says
    * `session: false`: the service then decides by route who may call, not the SDK by method.
    * A person who has no session yet (joining an organization, registering in a product) is carried
-   * by their one-use ticket instead.
+   * by their one-use ticket instead. `settings.bearer` carries a session handed to that call alone,
+   * one just opened for an OAuth flow, and never keeps it.
    *
    * @param {Object} settings Optional settings to override instance defaults during the request.
    * @returns {Object} Axios client instance.
@@ -151,13 +152,18 @@ export default class BaseApi {
       }
     }
 
+    // A session handed to this call alone (`settings.bearer`), never kept: one just opened for a flow.
+    if (typeof mergedSettings.bearer === 'string' && mergedSettings.bearer) {
+      headers.Authorization = `Bearer ${mergedSettings.bearer}`;
+    }
+
     headers = {
       ...headers,
       ...buildContractHeaders({
         config: contracts,
         ticket: readVeripassTicket(),
         deviceToken: readVeripassDeviceToken(),
-        isSession: Boolean(sessionToken),
+        isSession: Boolean(sessionToken || mergedSettings.bearer),
         wantsTicket: carriesPerson,
       }),
     };

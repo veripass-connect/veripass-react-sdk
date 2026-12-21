@@ -117,3 +117,12 @@ test('no service redefines a method BaseApi calls on itself', () => {
   assert.ok(internal.includes('request'));
   assert.deepEqual(redefined, []);
 });
+
+test('a session handed to one call travels in that call only', async () => {
+  const { default: OauthSignInRequestService } =
+    await import('../src/services/oauth/sign-in-request/oauth-sign-in-request.service.js');
+  const service = new OauthSignInRequestService({ apiKey: 'pk-story', settings: { baseUrl: BASE_URL } });
+
+  assert.equal(service.request({ bearer: 'fresh-session' }).defaults.headers.Authorization, 'Bearer fresh-session');
+  assert.equal(service.request({ session: false }).defaults.headers.Authorization, undefined);
+});
