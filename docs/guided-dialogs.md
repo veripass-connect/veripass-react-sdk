@@ -63,7 +63,7 @@ before keep their meaning; `mode`, `defaultCreateApp` and `onInvitePeople` are n
   it is taken as created and the dialog goes on to enter it. Another's: the identifier is in use.
   Free: the request is sent again. When the service cannot tell, the timeout is shown again and
   nothing is sent (`recoverTimedOutCreate` in `organization-flow.js`; the same in
-  `VeripassOrganizationStart`). Not verified against a running service.
+  `VeripassOrganizationStart`). Checked against a running service on 2026-12-20 (below).
 - When the organization was created but could not be entered, the last step says to sign in again
   and `onCreated` gets `session: null`.
 - A host administrator is not switched: the organization becomes their administrator context, as
@@ -190,6 +190,18 @@ that protects its routes, signed in as an administrator of the organization:
   permissions she does not hold. The account, the membership and the place in the application were
   made, `POST /user/application-role-assignment` answered 403, and the dialog ended with the account
   created and the warning that the role could not be given.
+
+On 2026-12-20, in the same laboratory, in `enforce`:
+
+- "Create an organization" after a timeout: the browser was made to give up on
+  `POST /organization/management` while the service answered 200. The dialog said the service did
+  not answer in time and that the organization may exist; "Try again" looked the identifier up
+  (`GET /organization/management/slug`), found it theirs and entered it. One request created it and
+  only one organization holds the identifier.
+- "Create a person", then "Open their account": the portal opened `/client/users/management/{id}`
+  of the person just created.
+- The domains of the organization at their limit (50): adding one more said "Tu organización llegó
+  al máximo de dominios que puede tener. Quita uno para agregar otro." (409 of the service).
 
 Interaction tests in Storybook (`VeripassOrganizationCreateDialog.stories.jsx`): `EscapeClosesWhenEmpty`
 and `EscapeKeepsWhatWasTyped`.
