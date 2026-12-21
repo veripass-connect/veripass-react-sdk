@@ -41,6 +41,7 @@ export const NAVIGATION_TARGETS = Object.freeze({
   contractSign: 'contract-sign',
   users: 'users',
   teams: 'teams',
+  roles: 'roles',
   account: 'account',
   profileEdit: 'profile-edit',
 });

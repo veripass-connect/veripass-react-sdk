@@ -62,6 +62,12 @@ export { useOrganizationResources } from './components/security/applications/res
 export { useOrganizationKeys } from './components/security/applications/keys/useOrganizationKeys.hook.jsx';
 export { useOrganizationGrants } from './components/security/applications/grants/useOrganizationGrants.hook.jsx';
 export { APPLICATION_SECTIONS } from './components/security/applications/shared/organization-applications-flow.js';
+export {
+  VeripassOrganizationRoles,
+  VeripassApplicationPermissions,
+} from './components/security/roles/VeripassOrganizationRoles.component.jsx';
+export { useOrganizationRoles } from './components/security/roles/useOrganizationRoles.hook.jsx';
+export { VERIPASS_ROLE_ORDER, ROLE_PROBLEMS, roleLayersOf } from './components/security/roles/shared/organization-roles-flow.js';
 export { VeripassSecurityPassword } from './components/security/account/password/VeripassSecurityPassword.component.jsx';
 export { useSecurityPassword } from './components/security/account/password/useSecurityPassword.hook.jsx';
 export { VeripassSecurityPasskeys } from './components/security/account/passkeys/VeripassSecurityPasskeys.component.jsx';

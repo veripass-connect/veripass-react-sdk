@@ -101,6 +101,7 @@ test('the events and the pages asked to the host keep their names', () => {
     contractSign: 'contract-sign',
     users: 'users',
     teams: 'teams',
+    roles: 'roles',
     account: 'account',
     profileEdit: 'profile-edit',
   });

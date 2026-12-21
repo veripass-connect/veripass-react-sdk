@@ -60,6 +60,7 @@ export function accessMapOf({ memberships = [], assignments = [], locale = 'en' 
       roleId: assignment.role_id,
       roleSlug: assignment.role_slug || '',
       appId: assignment.app_id || '',
+      isConfined: assignment.is_confined === true,
       since: momentOf(assignment.valid_from) || momentOf(assignment.created),
       until: momentOf(assignment.valid_until),
     });
@@ -142,7 +143,10 @@ export function roleScopeOf(role, detail = null) {
   const stored = detail?.rolesById.get(role.roleId);
   const slug = role.roleSlug || stored?.slug || '';
 
-  if (BUILT_IN_ROLES.includes(slug) || !role.appId) {
+  // The service says which roles are of Veripass; a product may have its own role with the same slug.
+  const isVeripass = typeof stored?.built_in === 'boolean' ? stored.built_in : BUILT_IN_ROLES.includes(slug);
+
+  if (isVeripass || !role.appId) {
     return { kind: SCOPE_KINDS.organization };
   }
 
@@ -158,6 +162,37 @@ export function roleScopeOf(role, detail = null) {
     kind: SCOPE_KINDS.application,
     application: application.name || application.slug || '',
     project: project?.name || project?.slug || '',
+  };
+}
+
+/** The roles that make a person administrator of an organization, in Veripass or in a product. */
+export const ADMINISTRATOR_SLUGS = Object.freeze(['organization_owner', 'organization_admin']);
+
+const slugOfRole = (role, detail) => role.roleSlug || detail?.rolesById.get(role.roleId)?.slug || '';
+
+/**
+ * The roles of a person in an organization in its two layers (decision 0041 of the service): those
+ * of Veripass and those of the applications, held directly and through teams. `throughProduct`
+ * names the role of a product that still makes them administrator of the organization when they
+ * hold no administrator role of Veripass: today Veripass counts it, and when the rule applies it will not.
+ */
+export function accessLayersOf({ roles = [], teamRoles = [], detail = null } = {}) {
+  const isOfVeripass = (role) => roleScopeOf(role, detail).kind === SCOPE_KINDS.organization;
+  const isAdministrator = (role) => ADMINISTRATOR_SLUGS.includes(slugOfRole(role, detail));
+  const veripass = roles.filter(isOfVeripass);
+  const teamVeripass = teamRoles.filter(isOfVeripass);
+  const applications = roles.filter((role) => !isOfVeripass(role));
+  const teamApplications = teamRoles.filter((role) => !isOfVeripass(role));
+  const administersInVeripass = [...veripass, ...teamVeripass].some(isAdministrator);
+  const productRole = administersInVeripass ? null : applications.find((role) => isAdministrator(role) && !role.isConfined);
+  const scope = productRole ? roleScopeOf(productRole, detail) : null;
+
+  return {
+    veripass,
+    teamVeripass,
+    applications,
+    teamApplications,
+    throughProduct: productRole ? { role: productRole, application: scope.application || '' } : null,
   };
 }
 

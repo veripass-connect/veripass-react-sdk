@@ -15,9 +15,10 @@ import {
   PeopleCardHeading,
   PeopleLink,
   PeopleSkeleton,
+  PeopleSmallTitle,
 } from '../../../shared/elements/VeripassPeopleElements.component';
 import { LOAD_STATES, longDayOf, pluralOf } from '../../../shared/people-flow';
-import { accessSummaryOf, roleScopeOf } from '../../user-access-map';
+import { accessLayersOf, accessSummaryOf, roleScopeOf, roleNameOf } from '../../user-access-map';
 import { useUserAccess } from './useUserAccess.hook';
 import {
   UserAddOrganizationDialog,
@@ -210,7 +211,18 @@ const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
   );
 };
 
-const OrganizationDetail = ({ organization, access, manageReason, look, onAllows, onRemove, onDialog, onOpenTeam }) => {
+const OrganizationDetail = ({
+  organization,
+  organizationName,
+  access,
+  manageReason,
+  look,
+  onAllows,
+  onRemove,
+  onDialog,
+  onOpenTeam,
+  onReviewRoles,
+}) => {
   const { copy, colors } = look;
   const state = access.detail?.state || LOAD_STATES.loading;
   const detail = access.detail?.value || null;
@@ -230,29 +242,69 @@ const OrganizationDetail = ({ organization, access, manageReason, look, onAllows
     );
   }
 
+  const layers = accessLayersOf({ roles: organization.roles, teamRoles: detail.teamRoles, detail });
+  const hasAnyRole = organization.roles.length > 0 || detail.teamRoles.length > 0;
+
   return (
     <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
-      {!organization.roles.length && !detail.teamRoles.length && (
+      {!hasAnyRole && (
         <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
           {copy.access.noRoles}
         </Box>
       )}
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-        {organization.roles.map((role) => (
-          <RoleRow
-            key={role.id}
-            role={role}
-            detail={detail}
-            manageReason={manageReason}
-            look={look}
-            onAllows={onAllows}
-            onRemove={onRemove}
-          />
+      {layers.throughProduct && (
+        <AccessNotice tone="warn">
+          <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
+            {fill(copy.access.throughProductTitle, { organization: organizationName })}
+          </Box>
+          {fill(copy.access.throughProduct, {
+            role: roleNameOf(layers.throughProduct.role, detail),
+            application: layers.throughProduct.application || copy.access.nameless,
+          })}
+          {onReviewRoles && (
+            <Box component="span" sx={{ display: 'block', marginTop: '6px' }}>
+              <PeopleLink colors={colors} onClick={() => onReviewRoles(organization.id)}>
+                {copy.access.review}
+              </PeopleLink>
+            </Box>
+          )}
+        </AccessNotice>
+      )}
+      {hasAnyRole &&
+        [
+          { key: 'veripass', title: copy.access.inVeripass, roles: layers.veripass, teamRoles: layers.teamVeripass },
+          {
+            key: 'applications',
+            title: copy.access.inApplications,
+            roles: layers.applications,
+            teamRoles: layers.teamApplications,
+          },
+        ].map((group) => (
+          <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+            <PeopleSmallTitle colors={colors} as="h4">
+              {group.title}
+            </PeopleSmallTitle>
+            {!group.roles.length && !group.teamRoles.length && (
+              <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+                {group.key === 'veripass' ? copy.access.noVeripassRole : copy.access.noApplicationRole}
+              </Box>
+            )}
+            {group.roles.map((role) => (
+              <RoleRow
+                key={role.id}
+                role={role}
+                detail={detail}
+                manageReason={manageReason}
+                look={look}
+                onAllows={onAllows}
+                onRemove={onRemove}
+              />
+            ))}
+            {group.teamRoles.map((role) => (
+              <TeamRoleRow key={role.id} role={role} detail={detail} look={look} onAllows={onAllows} onOpenTeam={onOpenTeam} />
+            ))}
+          </Box>
         ))}
-        {detail.teamRoles.map((role) => (
-          <TeamRoleRow key={role.id} role={role} detail={detail} look={look} onAllows={onAllows} onOpenTeam={onOpenTeam} />
-        ))}
-      </Box>
       {detail.teamRoles.length > 0 && (
         <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.access.teamRolesNote}
@@ -296,9 +348,19 @@ const OrganizationDetail = ({ organization, access, manageReason, look, onAllows
  * @param {boolean} [props.canManage=true] False when the host knows the person may not manage members.
  * @param {Function} [props.onOpenTeam] Called with `(organizationId, teamId)` to open the team that gives a role.
  *   Without it the action keeps its place and says where teams are opened.
+ * @param {Function} [props.onReviewRoles] Called with `(organizationId)` to open the roles of the organization, where
+ *   who administers it only through a product is reviewed. Without it the notice says so and offers nothing.
  * @param {{ copy: Object, colors: Object, locale: string }} props.look
  */
-export const VeripassUserAccess = ({ account, services, session, canManage = true, look, onOpenTeam = null }) => {
+export const VeripassUserAccess = ({
+  account,
+  services,
+  session,
+  canManage = true,
+  look,
+  onOpenTeam = null,
+  onReviewRoles = null,
+}) => {
   const { copy, colors, locale } = look;
   const access = useUserAccess({ services, account, locale });
   const [dialog, setDialog] = useState(null);
@@ -400,6 +462,8 @@ export const VeripassUserAccess = ({ account, services, session, canManage = tru
                       onRemove={setRemoving}
                       onDialog={setDialog}
                       onOpenTeam={onOpenTeam ? (teamId) => onOpenTeam(organization.id, teamId) : null}
+                      organizationName={organization.name || copy.access.nameless}
+                      onReviewRoles={onReviewRoles}
                     />
                   )}
                 </Box>

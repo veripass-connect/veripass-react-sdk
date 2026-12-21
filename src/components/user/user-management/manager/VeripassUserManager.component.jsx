@@ -131,6 +131,7 @@ const VeripassUserManager = ({
         onOpenTeam={
           onNavigate ? (organizationId, teamId) => onNavigate(NAVIGATION_TARGETS.teams, userId, { organizationId, teamId }) : null
         }
+        onReviewRoles={onNavigate ? (organizationId) => onNavigate(NAVIGATION_TARGETS.roles, userId, { organizationId }) : null}
       />
     ),
     [USER_SECTIONS.security]: () => (

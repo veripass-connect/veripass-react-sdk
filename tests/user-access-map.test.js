@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   BUILT_IN_ROLES,
   SCOPE_KINDS,
+  accessLayersOf,
   accessMapOf,
   accessSummaryOf,
   applicationsForProject,
@@ -223,4 +224,45 @@ test('the roles a person holds through their teams: one row per role, only from 
     ['role-approver', 'role-staff'],
   );
   assert.deepEqual(organizationDetailOf().teamRoles, []);
+});
+
+test('A role of a product with the slug of a role of Veripass reaches only that product', () => {
+  const detail = organizationDetailOf({
+    roles: [
+      { id: 'r-veripass', slug: 'organization_admin', built_in: true, app_id: 'app-portal' },
+      { id: 'r-retail', slug: 'organization_admin', built_in: false, app_id: 'app-retail', name: 'Administrador de Mi Retail' },
+    ],
+    applications: [{ id: 'app-retail', name: 'Mi Retail' }],
+  });
+
+  assert.equal(roleScopeOf({ roleId: 'r-veripass', appId: 'app-portal' }, detail).kind, SCOPE_KINDS.organization);
+  assert.deepEqual(roleScopeOf({ roleId: 'r-retail', appId: 'app-retail' }, detail), {
+    kind: SCOPE_KINDS.application,
+    application: 'Mi Retail',
+    project: '',
+  });
+});
+
+test('The access of a person comes in two layers, and names the product that still makes them administrator', () => {
+  const detail = organizationDetailOf({
+    roles: [
+      { id: 'r-veripass', slug: 'organization_admin', built_in: true, app_id: 'app-portal' },
+      { id: 'r-retail', slug: 'organization_admin', built_in: false, app_id: 'app-retail', name: 'Administrador de Mi Retail' },
+      { id: 'r-member', slug: 'member', built_in: true, app_id: 'app-portal' },
+    ],
+    applications: [{ id: 'app-retail', name: 'Mi Retail' }],
+  });
+  const member = { id: 'a1', roleId: 'r-member', appId: 'app-portal' };
+  const retail = { id: 'a2', roleId: 'r-retail', appId: 'app-retail' };
+  const layers = accessLayersOf({ roles: [member, retail], detail });
+
+  assert.deepEqual(layers.veripass, [member]);
+  assert.deepEqual(layers.applications, [retail]);
+  assert.equal(layers.throughProduct.application, 'Mi Retail');
+  // Kept to its product, or with the administrator of Veripass, nothing is pending.
+  assert.equal(accessLayersOf({ roles: [member, { ...retail, isConfined: true }], detail }).throughProduct, null);
+  assert.equal(
+    accessLayersOf({ roles: [{ id: 'a3', roleId: 'r-veripass', appId: 'app-portal' }, retail], detail }).throughProduct,
+    null,
+  );
 });
