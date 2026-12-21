@@ -107,6 +107,6 @@
     "rollup-plugin-peer-deps-external": "^2.2.4",
     "rollup-plugin-postcss": "^4.0.2",
     "sass": "^1.97.3",
-    "storybook": "^8.6.0"
+    "storybook": "^11.0.7"
   }
 }
