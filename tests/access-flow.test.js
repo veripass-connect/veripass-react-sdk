@@ -30,6 +30,8 @@ import {
 import {
   markFederatedStart,
   takeFederatedStart,
+  prepareFederatedBinding,
+  takeFederatedBinding,
   keepFederatedSecondStep,
   takeFederatedSecondStep,
 } from '../src/components/auth/access/shared/federated-start.js';
@@ -294,6 +296,29 @@ test('accepts a return from a provider only when this browser started it, once a
   markFederatedStart({ store, now: 1000 });
   assert.equal(takeFederatedStart({ store, now: 1000 + 11 * 60000 }), false);
   assert.equal(takeFederatedStart({ store: null }), false);
+});
+
+test('keeps a secret for the browser that starts a sign-in with a provider, and sends only its SHA-256 (login CSRF)', async () => {
+  const values = new Map();
+  const store = {
+    getItem: (key) => (values.has(key) ? values.get(key) : null),
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  const { createHash } = await import('node:crypto');
+
+  const challenge = await prepareFederatedBinding({ store, now: 1000 });
+  const verifier = takeFederatedBinding({ store, now: 1000 + 60000 });
+
+  assert.match(challenge, /^[A-Za-z0-9_-]{43}$/);
+  assert.match(verifier, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(createHash('sha256').update(verifier).digest('base64url'), challenge);
+  assert.equal(takeFederatedBinding({ store, now: 1000 + 61000 }), null);
+
+  await prepareFederatedBinding({ store, now: 1000 });
+  assert.equal(takeFederatedBinding({ store, now: 1000 + 11 * 60000 }), null);
+  assert.equal(await prepareFederatedBinding({ store: null }), null);
+  assert.notEqual(await prepareFederatedBinding({ store }), challenge);
 });
 
 test('a second step owed after a provider reaches the sign-in screen once, and only while its ticket lives (KI-66)', () => {

@@ -33,7 +33,7 @@ export default class AuthFederatedService extends BaseApi {
     );
   }
 
-  /** `{ provider_id, redirect_after_login, login_hint? }`, or `organization_id` / `organization_slug` with `provider_type`. Answers `redirect_url`. */
+  /** `{ provider_id, redirect_after_login, login_hint?, binding_challenge }`, or `organization_id` / `organization_slug` with `provider_type`. Answers `redirect_url`. */
   async authorize(payload = {}) {
     return super.post(payload, {
       endpoint: this.serviceEndpoints.authorize,
@@ -41,7 +41,7 @@ export default class AuthFederatedService extends BaseApi {
     });
   }
 
-  /** `{ code }` from the return address, for the result of the sign-in: a session, a ticket or a second step. */
+  /** `{ code, binding_verifier }`: the code of the return address and the secret this browser kept at the start. Answers a session, a ticket or a second step. */
   async exchange(payload = {}) {
     return super.post(payload, {
       endpoint: this.serviceEndpoints.exchange,

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import AuthEntraService from '../services/security/auth-entra/auth-entra.service';
-import { markFederatedStart } from '../components/auth/access/shared/federated-start';
+import { markFederatedStart, prepareFederatedBinding } from '../components/auth/access/shared/federated-start';
 
 export const useFederatedAuth = ({ apiKey, environment } = {}) => {
   const [authOptions, setAuthOptions] = useState(null);
@@ -39,7 +39,9 @@ export const useFederatedAuth = ({ apiKey, environment } = {}) => {
         setIsLoading(true);
         setError(null);
         const service = new AuthEntraService({ apiKey, settings: { environment } });
+        const bindingChallenge = await prepareFederatedBinding();
         const response = await service.initiateAuthorize({
+          binding_challenge: bindingChallenge || undefined,
           organization_id: organizationId,
           organization_slug: organizationSlug,
           provider_type: providerType,

@@ -16,7 +16,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { takeFederatedStart, keepFederatedSecondStep } from '../shared/federated-start';
+import { takeFederatedStart, takeFederatedBinding, keepFederatedSecondStep } from '../shared/federated-start';
 import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
 
 const STATUSES = Object.freeze({ working: 'working', failed: 'failed', done: 'done' });
@@ -98,6 +98,7 @@ export const VeripassAccessFederatedReturn = ({
     const work = async () => {
       const read = readFederatedReturn(window.location.search);
       const wasStartedHere = takeFederatedStart();
+      const bindingVerifier = takeFederatedBinding();
 
       if (read.kind === RETURN_KINDS.denied) {
         return fail('denied');
@@ -121,7 +122,10 @@ export const VeripassAccessFederatedReturn = ({
         return session ? finish(session, read.decision, read.redirect) : fail('unreadable');
       }
 
-      const answer = await new AuthFederatedService({ apiKey, settings: { environment } }).exchange({ code: read.code });
+      const answer = await new AuthFederatedService({ apiKey, settings: { environment } }).exchange({
+        code: read.code,
+        binding_verifier: bindingVerifier || undefined,
+      });
 
       if (!answer?.success || !answer.result) {
         return fail('exchange');

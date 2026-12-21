@@ -162,6 +162,13 @@ approved by the founder on 2026-12-18.
   without the mark is logged to the console; with `strict` it is refused. `strict` is off by
   default because a host that starts the sign-in with its own code leaves no mark. Turn it on
   once the host uses `VeripassAccessSignIn` or `useFederatedAuth`.
+- **The result goes only to the browser that started it.** Since 2026-12-21 the start keeps a
+  random secret in `sessionStorage` and sends only its SHA-256 (`binding_challenge`,
+  `prepareFederatedBinding`); the return sends the secret with the code (`binding_verifier`,
+  `takeFederatedBinding`). The service gives the result only for the right secret, so a return
+  link opened in another browser signs nobody in, whatever `strict` says. A host that starts the
+  sign-in with its own code must do the same: a service in `enforce` refuses a start without the
+  challenge.
 - **What is typed belongs to one step.** A password or a code never survives a change of step.
   The sign-up keeps the password in memory between its two steps, because the service keeps
   nothing of the first, and drops it when the account opens.

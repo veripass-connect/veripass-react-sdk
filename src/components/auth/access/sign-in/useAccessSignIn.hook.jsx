@@ -17,7 +17,7 @@ import {
   readAuthOptions,
   readSignInAnswer,
 } from '../shared/access-flow';
-import { markFederatedStart, takeFederatedSecondStep } from '../shared/federated-start';
+import { markFederatedStart, prepareFederatedBinding, takeFederatedSecondStep } from '../shared/federated-start';
 import { useCountdown } from '../shared/useCountdown.hook';
 import { useSignInApprovalWait } from './approval/useSignInApprovalWait.hook';
 
@@ -411,10 +411,12 @@ export const useAccessSignIn = ({
           onFederatedRedirect({ provider, organization_id: options.organizationId, organization_slug: options.organizationSlug });
         }
 
+        const bindingChallenge = await prepareFederatedBinding();
         const answer = await federated().authorize({
           provider_id: provider.id,
           login_hint: email || undefined,
           redirect_after_login: absoluteUrlOf(redirectUrl),
+          binding_challenge: bindingChallenge || undefined,
         });
 
         if (!answer?.success || !answer.result?.redirect_url) {
