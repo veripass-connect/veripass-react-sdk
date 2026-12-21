@@ -14,6 +14,7 @@ export const CONSENT_COPY = {
     },
     ask: {
       title: '{application} wants to use your account',
+      titleConnector: '{application} wants to connect to {resource}',
       lead: 'When you finish you go back to {host}.',
       unverified: 'Veripass has not verified who publishes this application. Allow it only if you trust {host}.',
       unverifiedNoHost: 'Veripass has not verified who publishes this application. Allow it only if you trust it.',
@@ -26,6 +27,7 @@ export const CONSENT_COPY = {
       smallPrint:
         'It only receives permissions that you hold in that organization. You can disconnect it whenever you want from Security.',
       personalSmallPrint: 'It receives only what is listed, about you. You can disconnect it whenever you want from Security.',
+      connectorSmallPrint: 'It receives only what you may do yourself. Every query is kept in the audit log.',
     },
     scopes: {
       openid: 'Know who you are in Veripass',
@@ -82,6 +84,7 @@ export const CONSENT_COPY = {
     },
     ask: {
       title: '{application} quiere usar tu cuenta',
+      titleConnector: '{application} quiere conectarse a {resource}',
       lead: 'Al terminar vuelves a {host}.',
       unverified: 'Veripass no ha verificado quién publica esta aplicación. Permítela solo si confías en {host}.',
       unverifiedNoHost: 'Veripass no ha verificado quién publica esta aplicación. Permítela solo si confías en ella.',
@@ -93,6 +96,7 @@ export const CONSENT_COPY = {
       cancel: 'Cancelar',
       smallPrint: 'Solo recibe permisos que tú tienes en esa organización. La desconectas cuando quieras desde Seguridad.',
       personalSmallPrint: 'Solo recibe lo que aparece en la lista, sobre ti. La desconectas cuando quieras desde Seguridad.',
+      connectorSmallPrint: 'Solo recibe lo que tú puedes hacer. Cada consulta queda en la bitácora.',
     },
     scopes: {
       openid: 'Saber quién eres en Veripass',

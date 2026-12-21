@@ -106,7 +106,19 @@ test('The model of the service is read as it is answered', () => {
     { id: 'org-andina', name: 'Andina Logística', held: null },
   ]);
   assert.deepEqual(consent.scopes, ['openid', 'profile', 'email']);
-  assert.deepEqual(consent.resources, [{ name: 'Sommatic', permissions: [WORKFLOWS_READ, WORKFLOWS_RUN] }]);
+  assert.deepEqual(consent.resources, [{ name: 'Sommatic', permissions: [WORKFLOWS_READ, WORKFLOWS_RUN], isConnector: false }]);
+  assert.equal(consent.connector, '');
+});
+
+test('An application that asks only for the connector of Veripass is said to connect to it', () => {
+  const connector = { name: 'Veripass', is_connector: true, permissions: [{ name: 'identity.read', title: 'Know who you are' }] };
+
+  assert.equal(readConsent(answered({ resources: [connector] })).connector, 'Veripass');
+  assert.equal(
+    readConsent(answered({ resources: [connector, { name: 'Sommatic', permissions: [WORKFLOWS_READ] }] })).connector,
+    '',
+  );
+  assert.equal(readConsent(answered({ resources: [{ ...connector, is_connector: 'true' }] })).connector, '');
 });
 
 test('What a person holds in an organization is read when the entry carries it, by name', () => {

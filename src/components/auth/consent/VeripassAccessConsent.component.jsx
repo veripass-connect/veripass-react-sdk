@@ -59,7 +59,12 @@ export const VeripassAccessConsent = ({
   const { view, grant } = flow;
   const isDeciding = DECIDING_VIEWS.includes(view);
   const say = (text) =>
-    fill(text, { application: flow.consent.application, host: flow.consent.host, organization: flow.organization?.name });
+    fill(text, {
+      application: flow.consent.application,
+      host: flow.consent.host,
+      organization: flow.organization?.name,
+      resource: flow.consent.connector,
+    });
 
   // Choosing an organization can change the title without changing the step: the focus stays in the field.
   const step = isDeciding ? CONSENT_VIEWS.ask : view;
@@ -81,7 +86,7 @@ export const VeripassAccessConsent = ({
       <AccessStack component="form" gap={20} onSubmit={submit} noValidate>
         <ConsentApplicationHead
           application={flow.consent.application}
-          title={say(canAllow ? copy.ask.title : copy.nothing.title)}
+          title={say(canAllow ? (flow.consent.connector ? copy.ask.titleConnector : copy.ask.title) : copy.nothing.title)}
           lead={canAllow ? host && say(copy.ask.lead) : copy.nothing.lead}
           colors={colors}
           headingRef={headingRef}
@@ -116,7 +121,11 @@ export const VeripassAccessConsent = ({
         </AccessStack>
         {canAllow && (
           <AccessHint align="center" colors={colors}>
-            {flow.isPersonal ? copy.ask.personalSmallPrint : copy.ask.smallPrint}
+            {flow.consent.connector
+              ? copy.ask.connectorSmallPrint
+              : flow.isPersonal
+                ? copy.ask.personalSmallPrint
+                : copy.ask.smallPrint}
           </AccessHint>
         )}
       </AccessStack>

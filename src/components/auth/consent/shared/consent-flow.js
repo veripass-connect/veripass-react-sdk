@@ -84,7 +84,7 @@ function readResource(entry) {
       : null,
   );
 
-  return permissions.includes(null) ? null : { name: entry.name, permissions };
+  return permissions.includes(null) ? null : { name: entry.name, permissions, isConnector: entry.is_connector === true };
 }
 
 /**
@@ -128,6 +128,8 @@ export function readConsent(model) {
     organizations,
     scopes,
     resources,
+    // The application asks to connect to the connector of Veripass itself, and to nothing else.
+    connector: resources.length === 1 && resources[0].isConnector ? resources[0].name : '',
   };
 }
 
