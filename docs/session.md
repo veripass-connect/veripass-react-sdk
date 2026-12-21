@@ -73,6 +73,11 @@ What it does not stop:
    | Code outside React (an axios instance of the host, a socket) | `readVeripassAccessToken()`, and `onVeripassAccessToken(listener)` to hear it change                                                                                                |
    | A page outside `AuthProvider` (a public page)                | `readVeripassSessionToken()`: the token in memory under a protected session, the stored one otherwise. None on a fresh load under a protected session, until the provider renews it |
 
+   Under a protected session the token works only with a proof of this browser's key: the SDK's
+   own requests carry one. A request the host makes itself with that token adds the header `DPoP`
+   with `await createVeripassKeyProof({ method, url })`, for that method and address. Without it
+   Veripass answers 401.
+
    A page outside `AuthProvider` that only needs to know who is signed in reads
    `readVeripassSessionPerson()` (the person without any token) and `hasVeripassSession()`, and
    signs out with `await signOutVeripass()`, which closes the session on the service and forgets it
