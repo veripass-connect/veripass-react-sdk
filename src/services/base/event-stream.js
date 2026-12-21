@@ -1,5 +1,5 @@
 import { createVeripassKeyProof, isSessionProtected } from '../../config/veripass-session-vault';
-import { KEY_PROOF_HEADER } from './transport-headers';
+import { KEY_PROOF_HEADER, bearerTokenOf } from './transport-headers';
 
 const FRAME_SEPARATOR = /\r?\n\r?\n/;
 
@@ -12,7 +12,11 @@ export async function streamHeadersOf({ service, settings, url }) {
   const headers = Object.fromEntries(Object.entries(client.defaults.headers).filter(([, value]) => typeof value === 'string'));
 
   if (isSessionProtected()) {
-    const proof = await createVeripassKeyProof({ method: 'get', url, token: settings?.proofFor || null });
+    const proof = await createVeripassKeyProof({
+      method: 'get',
+      url,
+      token: settings?.proofFor || bearerTokenOf(headers) || null,
+    });
 
     if (proof) {
       headers[KEY_PROOF_HEADER] = proof;
@@ -25,7 +29,11 @@ export async function streamHeadersOf({ service, settings, url }) {
 /** One frame of the stream: its `event:` name and its `data:` lines, parsed as JSON when they are. */
 export function readEventFrame(frame) {
   const lines = frame.split(/\r?\n/);
-  const name = lines.find((line) => line.startsWith('event:'))?.slice(6).trim() || 'message';
+  const name =
+    lines
+      .find((line) => line.startsWith('event:'))
+      ?.slice(6)
+      .trim() || 'message';
   const text = lines
     .filter((line) => line.startsWith('data:'))
     .map((line) => line.slice(5).replace(/^ /, ''))

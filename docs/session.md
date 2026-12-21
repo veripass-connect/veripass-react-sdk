@@ -75,7 +75,8 @@ What it does not stop:
 
    Under a protected session the token works only with a proof of this browser's key: the SDK's
    own requests carry one. A request the host makes itself with that token adds the header `DPoP`
-   with `await createVeripassKeyProof({ method, url })`, for that method and address. Without it
+   with `await createVeripassKeyProof({ method, url, token })`, for that method, that address and
+   that access token, and a new one for every request: Veripass takes each proof once. Without it
    Veripass answers 401.
 
    A page outside `AuthProvider` that only needs to know who is signed in reads

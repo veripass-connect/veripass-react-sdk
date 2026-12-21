@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  bearerTokenOf,
   buildContractHeaders,
   carriesThePerson,
   describeFailure,
@@ -133,4 +134,13 @@ test('a timeout and an unreachable service are told apart from an answer', () =>
     result: null,
   });
   assert.equal(describeFailure({ response: { status: 502, headers: {}, data: '<html>' } }).status, 502);
+});
+
+test('bearerTokenOf reads the access token a request carries, so its key proof names it', () => {
+  assert.equal(bearerTokenOf({ Authorization: 'Bearer abc.def' }), 'abc.def');
+  assert.equal(bearerTokenOf({ authorization: 'bearer abc.def' }), 'abc.def');
+  assert.equal(bearerTokenOf({ get: (name) => (name === 'Authorization' ? 'Bearer abc.def' : undefined) }), 'abc.def');
+  assert.equal(bearerTokenOf({ Authorization: 'Basic abc' }), null);
+  assert.equal(bearerTokenOf({}), null);
+  assert.equal(bearerTokenOf(undefined), null);
 });

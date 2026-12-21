@@ -15,6 +15,7 @@ import {
   describeFailure,
   readTransportState,
   KEY_PROOF_HEADER,
+  bearerTokenOf,
   TOKEN_CONTRACTS,
 } from './transport-headers';
 
@@ -174,13 +175,14 @@ export default class BaseApi {
       headers: headers,
     });
 
-    // A protected session is opened and renewed with a proof that this browser holds its key.
+    // A protected session is opened, renewed and used with a proof that this browser holds its key,
+    // signed for the refresh token it renews or, on any other call, for the access token it carries.
     if (isSessionProtected()) {
       this.client.interceptors.request.use(async (config) => {
         const proof = await createVeripassKeyProof({
           method: config.method,
           url: config.url,
-          token: mergedSettings.proofFor || null,
+          token: mergedSettings.proofFor || bearerTokenOf(config.headers) || null,
         });
 
         if (proof) {

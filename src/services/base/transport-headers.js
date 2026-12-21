@@ -16,6 +16,14 @@ export const NEW_DEVICE = 'new';
 /** The header of the proof that this browser holds its key (RFC 9449). */
 export const KEY_PROOF_HEADER = 'DPoP';
 
+/** The access token a request carries in `Authorization: Bearer`, or null. */
+export function bearerTokenOf(headers) {
+  const value = headers?.Authorization || headers?.authorization || headers?.get?.('Authorization');
+  const [scheme, token] = typeof value === 'string' ? value.split(' ') : [];
+
+  return `${scheme}`.toLowerCase() === 'bearer' && token ? token : null;
+}
+
 const DEVICE_TOKEN_PREFIX = 'vdv_';
 
 function readHeader(headers, name) {
