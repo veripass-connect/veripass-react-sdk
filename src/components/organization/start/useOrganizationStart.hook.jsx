@@ -247,6 +247,11 @@ export const useOrganizationStart = ({
         return;
       }
 
+      if (read.outcome === JOIN_OUTCOMES.ruleDenied) {
+        go(START_VIEWS.denied);
+        return;
+      }
+
       if (read.outcome === JOIN_OUTCOMES.gone || read.outcome === JOIN_OUTCOMES.notYours) {
         setGone(read.outcome === JOIN_OUTCOMES.gone ? GONE_KINDS.gone : GONE_KINDS.notYours);
         go(START_VIEWS.gone);
@@ -358,6 +363,11 @@ export const useOrganizationStart = ({
     const work = async () => {
       const answer = await run('solo', () => active.authService.registerApp({ identity: userId }));
       const read = readJoinAnswer(answer);
+
+      if (read.outcome === JOIN_OUTCOMES.ruleDenied) {
+        go(START_VIEWS.denied);
+        return;
+      }
 
       if (read.outcome !== JOIN_OUTCOMES.joined) {
         fail(ERROR_KINDS.solo);

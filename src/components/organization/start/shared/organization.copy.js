@@ -150,6 +150,12 @@ export const ORGANIZATION_COPY = {
       profile: 'We could not save your name. Try again.',
       slugTaken: 'That identifier was just taken. Choose another.',
     },
+    denied: {
+      title: 'You cannot enter from here',
+      lead: 'The access rules of the organization do not allow this entry. Nothing changed in your account.',
+      hint: 'It may be the network, the country, the time or the device. If you think it is a mistake, talk to whoever administers the organization.',
+      back: 'Back to my options',
+    },
     refused: {
       title: '{organization} does not admit that you join on your own',
       lead: 'This organization only receives invited people. Nothing changed in your account.',
@@ -336,6 +342,12 @@ export const ORGANIZATION_COPY = {
       invitationTitle: 'No pudimos abrir la invitación',
       profile: 'No pudimos guardar tu nombre. Inténtalo de nuevo.',
       slugTaken: 'Ese identificador acaba de ser tomado. Elige otro.',
+    },
+    denied: {
+      title: 'No puedes entrar desde aquí',
+      lead: 'Las reglas de acceso de la organización no permiten este ingreso. No se cambió nada en tu cuenta.',
+      hint: 'Puede deberse a la red, el país, el horario o el dispositivo. Si crees que es un error, habla con quien administra la organización.',
+      back: 'Volver a mis opciones',
     },
     refused: {
       title: '{organization} no admite que te unas por tu cuenta',

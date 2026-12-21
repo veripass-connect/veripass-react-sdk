@@ -4,6 +4,7 @@
  */
 export const START_VIEWS = Object.freeze({
   hub: 'hub',
+  denied: 'denied',
   profile: 'profile',
   choose: 'choose',
   invitation: 'invitation',
@@ -38,6 +39,7 @@ export const JOIN_REASONS = Object.freeze({ invitation: 'invitation', domain: 'd
 export const JOIN_OUTCOMES = Object.freeze({
   joined: 'joined',
   refused: 'refused',
+  ruleDenied: 'rule_denied',
   gone: 'gone',
   notYours: 'not_yours',
   unreachable: 'unreachable',
@@ -230,7 +232,13 @@ export function readJoinAnswer(answer) {
     return { outcome: JOIN_OUTCOMES.notYours };
   }
 
-  return { outcome: status === 403 || status === 470 ? JOIN_OUTCOMES.refused : JOIN_OUTCOMES.failed };
+  // 470: an access rule of the organization refuses this entry (the network, the country, the time
+  // or the device). Trying again does not help, and it is not about being invited (KI-92).
+  if (status === 470) {
+    return { outcome: JOIN_OUTCOMES.ruleDenied };
+  }
+
+  return { outcome: status === 403 ? JOIN_OUTCOMES.refused : JOIN_OUTCOMES.failed };
 }
 
 /**

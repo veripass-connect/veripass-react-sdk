@@ -719,6 +719,17 @@ export const VeripassOrganizationStart = ({
     </AccessStack>
   );
 
+  const renderDenied = () => (
+    <AccessStack gap={20}>
+      <AccessMark tone="error" glyph={BlockOutlinedIcon} />
+      <AccessHeading title={copy.denied.title} lead={copy.denied.lead} colors={colors} headingRef={headingRef} />
+      <AccessHint colors={colors}>{copy.denied.hint}</AccessHint>
+      <AccessSecondaryButton onClick={actions.back} colors={colors} {...FOCUS_MARK}>
+        {copy.denied.back}
+      </AccessSecondaryButton>
+    </AccessStack>
+  );
+
   const renderGone = () => {
     const texts = {
       [GONE_KINDS.declined]: { tone: 'info', title: copy.invitation.declinedTitle, lead: copy.invitation.declinedLead },
@@ -749,6 +760,7 @@ export const VeripassOrganizationStart = ({
     [START_VIEWS.solo]: renderSolo,
     [START_VIEWS.error]: renderError,
     [START_VIEWS.refused]: renderRefused,
+    [START_VIEWS.denied]: renderDenied,
     [START_VIEWS.gone]: renderGone,
   };
 

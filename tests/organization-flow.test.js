@@ -271,7 +271,7 @@ test('Joining ends in a session, a refusal, an invitation that is gone, or a fai
   });
   assert.equal(readJoinAnswer({ success: true, result: { host: {} } }).session, null);
   assert.equal(readJoinAnswer({ success: false, status: 403 }).outcome, JOIN_OUTCOMES.refused);
-  assert.equal(readJoinAnswer({ success: false, status: 470 }).outcome, JOIN_OUTCOMES.refused);
+  assert.equal(readJoinAnswer({ success: false, status: 470 }).outcome, JOIN_OUTCOMES.ruleDenied);
   assert.equal(
     readJoinAnswer({ success: false, status: 403, message: 'This invitation is for another person' }).outcome,
     JOIN_OUTCOMES.notYours,

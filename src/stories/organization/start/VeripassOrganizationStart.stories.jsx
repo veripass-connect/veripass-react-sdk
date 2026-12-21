@@ -471,6 +471,30 @@ export const AccessNotPrepared = {
   },
 };
 
+export const RefusedByAnAccessRule = {
+  args: { services: startServices({ solo: refused(470) }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await toSolo(canvas);
+    await expect(await canvas.findByRole('heading', { name: 'You cannot enter from here' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to my options' }));
+    await expect(await canvas.findByRole('heading', { name: 'How do you want to start?' })).toBeVisible();
+  },
+};
+
+export const JoiningRefusedByAnAccessRule = {
+  args: { services: startServices({ joinable: ok({ items: [BY_DOMAIN] }), join: refused(470) }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await toChoose(canvas);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Join Acme Labs' }));
+    await expect(await canvas.findByRole('heading', { name: 'You cannot enter from here' })).toBeVisible();
+  },
+};
+
 /* An invitation opened from its email */
 
 const Invitation = (args) => <VeripassOrganizationInvitation {...args} />;
