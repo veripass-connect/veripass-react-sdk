@@ -376,7 +376,9 @@ Pending or decided on the screen because the service has no way yet:
 - **Metadata**: a removed name is stored as `null`, not dropped.
 - **Identity**: the model has one primary document, so "Add a document" is off with a reason.
 - **Preferences**: `language_preference`, `marketing_preferences.product_news` and
-  `notification_preferences.activity` are a convention of this screen inside `settings`.
+  `notification_preferences.activity` are a convention of this screen inside `settings`. The
+  language is `es`, `en` or `zh`, and the backend writes the emails to the person in it; an
+  account that chose none gets them in the language of the screen that caused them.
 - **Who may change an account**: the service lets only its owner and a platform administrator
   change it. An administrator of an organization sees "Edit" off with that reason.
 - **Create a person**: adding to the organization, giving the role, adding to each team and

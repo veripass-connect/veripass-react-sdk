@@ -291,7 +291,7 @@ export const NOTICE_SETTINGS = Object.freeze([
   { key: 'product', bag: 'marketing_preferences', field: 'product_news' },
   { key: 'activity', bag: 'notification_preferences', field: 'activity' },
 ]);
-export const ACCOUNT_LANGUAGES = Object.freeze(['es', 'en']);
+export const ACCOUNT_LANGUAGES = Object.freeze(['es', 'en', 'zh']);
 
 export const CREATE_FIELDS = Object.freeze(['document', 'firstName', 'lastName', 'email', 'phone']);
 export const CREATE_ERRORS = Object.freeze({

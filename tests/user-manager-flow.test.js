@@ -330,7 +330,7 @@ test('a contract is signed in the page of the host, with the way back', () => {
 });
 
 test('the preferences are kept where the settings of the account keep them', () => {
-  assert.deepEqual(ACCOUNT_LANGUAGES, ['es', 'en']);
+  assert.deepEqual(ACCOUNT_LANGUAGES, ['es', 'en', 'zh']);
   assert.deepEqual(
     NOTICE_SETTINGS.map((notice) => `${notice.bag}.${notice.field}`),
     ['marketing_preferences.product_news', 'notification_preferences.activity'],
