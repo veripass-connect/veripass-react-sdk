@@ -134,7 +134,7 @@ const Panel = ({ organizationId, organizationName, isSealsOpen, look, ...args })
  * @param {string} [props.organizationName] Its name, for the sentences. By default the one the session knows.
  * @param {boolean} [props.isSealsOpen=false] The seals opened from the start.
  * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=true] Draws the page behind the panel. False when the host already has one.
  * @param {boolean} [props.hasHeading=true] Draws the title and its sentence. False when the host has its own.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).

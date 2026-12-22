@@ -20,7 +20,7 @@ and notices). Source in `src/components/organization/start/`.
 | `VeripassTenancyOnboardingManager` | The component hosts already mount. It now draws `VeripassOrganizationStart` and keeps its contract (see "The component of before") |
 | `useOrganizationStart` | The steps without the screens, for a host that draws its own |
 
-Texts: `src/components/organization/start/shared/organization.copy.js` (`en`, `es`). Pure rules:
+Texts: `src/components/organization/start/shared/organization.copy.js` (`en`, `es`, `zh`). Pure rules:
 `shared/organization-flow.js`. Service: `OrganizationAdmissionService`
 (`src/services/security/organization-admission/`).
 

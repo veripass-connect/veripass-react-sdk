@@ -110,7 +110,13 @@ export const VeripassAccessRecover = ({
   const showsFormError = error?.where === 'form' && !(error.key === 'tooManyAttempts' && !lock.isRunning);
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       <form noValidate onSubmit={send}>
         <AccessStack gap={20}>
           <AccessHeading title={ui?.title || copy.recover.title} lead={copy.recover.lead} colors={colors} />

@@ -57,7 +57,7 @@ function summaryOf({ overview, texts, copy, locale }) {
  * @param {{ id: string, name: string, email: string }} props.person Whose sessions they are.
  * @param {Function} props.children `({ title, summary, open, reason, state })`: `reason` says why the sessions cannot be opened, or ''.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.
  * @param {string} [props.environment] Environment of the services.

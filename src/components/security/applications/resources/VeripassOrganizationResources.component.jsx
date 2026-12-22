@@ -10,7 +10,7 @@ import {
   SecurityEntry,
   SecurityHint,
 } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
-import { dayOf } from '@components/security/account/shared/security-flow';
+import { dayOf, sentencesOf } from '@components/security/account/shared/security-flow';
 import {
   OrganizationChoice,
   OrganizationTags,
@@ -302,11 +302,11 @@ export const OrganizationResourcesRow = ({
           <SecurityEntry
             key={resource.id}
             title={resource.name}
-            summary={[
+            summary={sentencesOf([
               resource.identifier,
               permissionsTextOf(resource.permissions.length, texts),
               lifeTextOf(resource.tokenSeconds, texts),
-            ].join('. ')}
+            ])}
             colors={colors}
             action={
               <SecurityButton

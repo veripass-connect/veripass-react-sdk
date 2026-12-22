@@ -1,9 +1,11 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import veripassLogo from '@assets/logos/veripass-logo-dark.svg';
+import veripassLogoLight from '@assets/logos/veripass-logo-light.svg';
 import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
 
+import { accessCopyOf } from '../access.copy';
 import { accessThemeOf } from '../access-theme';
 
 const FONT_FAMILY = 'Karla, system-ui, sans-serif';
@@ -18,8 +20,20 @@ const logoNodeOf = (logo) => {
 
   const source = typeof logo === 'string' ? logo : logo?.src;
 
-  return <img src={source || veripassLogo} alt="" height={logo?.height || LOGO_HEIGHT} />;
+  if (source) {
+    return <img src={source} alt="" height={logo?.height || LOGO_HEIGHT} />;
+  }
+
+  return <VeripassLogo height={logo?.height || LOGO_HEIGHT} alt="" />;
 };
+
+// The Veripass logo with dark letters in light and white letters in the host's dark mode (see styles.css).
+const VeripassLogo = ({ height, alt }) => (
+  <>
+    <img className="veripass-logo-on-light" src={veripassLogo} alt={alt} height={height} />
+    <img className="veripass-logo-on-dark" src={veripassLogoLight} alt={alt} height={height} />
+  </>
+);
 
 /**
  * Frame of every access screen: the cover of the host on one side and the form on the other. On a
@@ -27,15 +41,20 @@ const logoNodeOf = (logo) => {
  *
  * @component
  * @param {Object} props
- * @param {{ src: string, alt?: string, title?: string, subtitle?: string }} [props.heroImage] Cover of the host.
+ * @param {{ src: string, alt?: string, title?: string, subtitle?: string, logo?: string|Object|React.ReactNode }} [props.heroImage] Cover of
+ *   the host. `logo` is the one drawn over the cover, which does not change with the theme; `props.logo` when there is none.
  * @param {string|{ src: string, height?: number }|React.ReactNode} [props.logo] Logo of the host; the one of Veripass when there is none.
  * @param {Object} [props.theme] `ui.theme` of the host.
+ * @param {string} [props.locale='en'] Language of the footer (`en`, `es`, `zh`).
+ * @param {Object} [props.copy] `ui.copy` of the host: `common.poweredBy` replaces the footer text.
  * @param {React.ReactNode} props.children The screen.
  */
-export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = null, children }) => {
+export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = null, locale = 'en', copy = null, children }) => {
   const colors = accessThemeOf(theme);
+  const poweredBy = accessCopyOf({ locale, copy }).common.poweredBy;
   const hasHero = Boolean(heroImage?.src);
   const logoNode = logoNodeOf(logo);
+  const heroLogoNode = heroImage?.logo ? logoNodeOf(heroImage.logo) : logoNode;
 
   return (
     <Box
@@ -62,7 +81,13 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
         <Box
           component="aside"
           className="veripass-position-relative veripass-overflow-hidden"
-          sx={{ display: { xs: 'none', md: 'block' }, flex: 1, minWidth: 0, backgroundColor: '#f0f0f0', borderRadius: '20px' }}
+          sx={{
+            display: { xs: 'none', md: 'block' },
+            flex: 1,
+            minWidth: 0,
+            backgroundColor: 'var(--veripass-ui-bg-muted, #f0f0f0)',
+            borderRadius: '20px',
+          }}
         >
           <img
             src={heroImage.src}
@@ -71,7 +96,7 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
             style={{ objectFit: 'cover', position: 'absolute', inset: 0 }}
           />
           <Box className="veripass-position-absolute" sx={{ top: 24, left: 24 }}>
-            {logoNode}
+            {heroLogoNode}
           </Box>
           {(heroImage.title || heroImage.subtitle) && (
             <Box
@@ -113,7 +138,7 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
           className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
           sx={{ gap: '6px', padding: '8px 0 20px', fontSize: 12, lineHeight: '16px', color: colors.soft }}
         >
-          Powered by <img src={veripassLogo} alt="Veripass" height="15" />
+          {poweredBy} <VeripassLogo height="15" alt="Veripass" />
         </Box>
       </Box>
     </Box>

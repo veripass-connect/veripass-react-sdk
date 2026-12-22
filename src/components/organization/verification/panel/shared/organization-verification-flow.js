@@ -3,6 +3,7 @@
  * service answers, where the company stands, how each of its steps is told and how the list of
  * its people is counted.
  */
+import { languageOf, intlLocaleOf } from '../../../../../i18n/locale.js';
 import { fill } from '../../../../auth/access/shared/access.copy.js';
 import { findIsicEntry } from '../../kyb-wizard/isic-catalog.js';
 import { draftFromCase, missingByStep } from '../../kyb-wizard/kyb-wizard.helpers.js';
@@ -75,10 +76,9 @@ const ACTIONS_BY_STATE = Object.freeze({
 
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
 const nameOf = (value) => (typeof value === 'string' ? value : textOf(value?.name));
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
 const lowerFirst = (text) => (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(text) ? `${text[0].toLowerCase()}${text.slice(1)}` : text);
 
-/** A label of a country pack is a string or `{ en, es }`. */
+/** A label of a country pack is a string or `{ en, es, zh }`. */
 export function localize(value, locale = 'en') {
   if (!value) {
     return '';
@@ -99,18 +99,18 @@ export function countryNameOf(code, locale = 'en') {
   }
 
   try {
-    return new Intl.DisplayNames([languageOf(locale)], { type: 'region' }).of(country) || country;
+    return new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region' }).of(country) || country;
   } catch (error) {
     return country;
   }
 }
 
 export function listOf(items, locale = 'en') {
-  return new Intl.ListFormat(languageOf(locale), { style: 'long', type: 'conjunction' }).format(items);
+  return new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(items);
 }
 
 export const countOf = (value, locale = 'en') =>
-  new Intl.NumberFormat(languageOf(locale), { maximumFractionDigits: 2 }).format(Number(value) || 0);
+  new Intl.NumberFormat(intlLocaleOf(locale), { maximumFractionDigits: 2 }).format(Number(value) || 0);
 
 /** A day as it is said in a sentence: "December 12, 2026", "12 de diciembre de 2026". */
 export function dayOf(moment, locale = 'en') {
@@ -120,7 +120,7 @@ export function dayOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds));
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds));
 }
 
 export function hourOf(moment, locale = 'en') {
@@ -130,7 +130,7 @@ export function hourOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), { hour: 'numeric', minute: '2-digit' }).format(new Date(milliseconds));
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { hour: 'numeric', minute: '2-digit' }).format(new Date(milliseconds));
 }
 
 /* The answers of the service */
@@ -651,7 +651,7 @@ export function shortDayOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), { day: 'numeric', month: 'long' }).format(new Date(milliseconds));
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { day: 'numeric', month: 'long' }).format(new Date(milliseconds));
 }
 
 /** "Asked today", "Asked on December 12", or nothing for a person nobody asked. */

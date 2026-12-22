@@ -10,7 +10,10 @@ import {
 import { ENTRY_TONES } from '../organization-audit-flow';
 
 const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const TONE_COLORS = { [ENTRY_TONES.bad]: '#9f1239', [ENTRY_TONES.ask]: '#854d0e' };
+const TONE_COLORS = {
+  [ENTRY_TONES.bad]: 'var(--veripass-ui-danger, #9f1239)',
+  [ENTRY_TONES.ask]: 'var(--veripass-ui-warn-fg, #854d0e)',
+};
 
 /** A part of the page under a small title. */
 export const AuditSection = ({ title, children, colors }) => {
@@ -254,7 +257,10 @@ export const AuditSkeleton = ({ label, colors }) => (
         ))}
       </Box>
       {[0, 1, 2, 3, 4, 5].map((line) => (
-        <Box key={line} sx={{ height: 36, borderRadius: '8px', backgroundColor: line ? colors.subtle : '#f4f6f9' }} />
+        <Box
+          key={line}
+          sx={{ height: 36, borderRadius: '8px', backgroundColor: line ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
+        />
       ))}
     </Box>
   </Box>

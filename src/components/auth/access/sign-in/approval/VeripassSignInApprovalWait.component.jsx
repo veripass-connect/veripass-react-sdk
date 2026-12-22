@@ -26,7 +26,7 @@ const ApprovalNumber = ({ number, label, colors }) => (
       width: 148,
       height: 120,
       borderRadius: '16px',
-      backgroundColor: '#f4f6f9',
+      backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
       border: `1px solid ${colors.hair}`,
       fontSize: 72,
       lineHeight: 1,
@@ -41,7 +41,7 @@ const ApprovalNumber = ({ number, label, colors }) => (
 
 const ApprovalCountdown = ({ text, part, colors }) => (
   <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-    <Box sx={{ height: 4, borderRadius: '2px', backgroundColor: '#e2e8f0', overflow: 'hidden' }} aria-hidden="true">
+    <Box sx={{ height: 4, borderRadius: '2px', backgroundColor: colors.hair, overflow: 'hidden' }} aria-hidden="true">
       <Box sx={{ width: `${part}%`, height: '100%', backgroundColor: colors.accent, transition: 'width 1s linear' }} />
     </Box>
     <AccessHint colors={colors} align="center" role="timer" aria-live="off">

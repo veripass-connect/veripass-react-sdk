@@ -44,15 +44,20 @@ export const VeripassLayout = ({
   children,
   isPopupContext = false,
   ui = { showLogo: true, vertical: 'top', alignment: 'start' },
+  locale = 'en',
   ...props
 }) => {
   return (
     <Container $ispopup={isPopupContext} $layout={ui?.layout} className="veripass" style={{ boxSizing: 'border-box' }}>
-      {ui?.showLogo === true && ui?.vertical === 'top' && <PoweredBy align={ui?.alignment} position={ui?.vertical} />}
+      {ui?.showLogo === true && ui?.vertical === 'top' && (
+        <PoweredBy align={ui?.alignment} position={ui?.vertical} locale={locale} />
+      )}
 
       <main {...props}>{children}</main>
 
-      {ui?.showLogo === true && ui?.vertical === 'bottom' && <PoweredBy align={ui?.alignment} position={ui?.vertical} />}
+      {ui?.showLogo === true && ui?.vertical === 'bottom' && (
+        <PoweredBy align={ui?.alignment} position={ui?.vertical} locale={locale} />
+      )}
     </Container>
   );
 };

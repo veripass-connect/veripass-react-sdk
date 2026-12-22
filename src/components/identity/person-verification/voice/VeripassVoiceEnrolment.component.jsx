@@ -251,7 +251,7 @@ export const VoiceCaptureStep = ({ state, copy, colors, onCancel = null, onDone 
  * @param {boolean} [props.isOpen] Whether the dialog is open. Leave it out to draw the piece in the page.
  * @param {Function} [props.onClose] Called when the person closes or finishes.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Object} [props.media] Stand-in of the microphone (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.

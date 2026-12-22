@@ -68,7 +68,7 @@ const TeamMembers = ({ team, look }) => {
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme, copy, showLogo }`. `showLogo` draws "Powered by Veripass" under the card.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ id: string, name: string }} [props.organization] By default, the organization of the session.
  * @param {{ ids: Array<string> }} [props.viewer] By default, the person of the session.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).

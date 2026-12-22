@@ -15,7 +15,7 @@ import {
   SecurityRow,
   SecurityToggle,
 } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
-import { LIST_STATES, dayOf } from '@components/security/account/shared/security-flow';
+import { LIST_STATES, dayOf, sentencesOf } from '@components/security/account/shared/security-flow';
 import { PeopleButton } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 import { listTextOf } from '../rules/rule-texts';
@@ -48,7 +48,7 @@ function summaryOf({ state, isOpen, texts, locale }) {
     return texts.opened;
   }
 
-  return state.domains.length ? `${domainCountsOf(state.domains, { texts, locale })}. ${texts.only}` : texts.none;
+  return state.domains.length ? sentencesOf([domainCountsOf(state.domains, { texts, locale }), texts.only]) : texts.none;
 }
 
 const AddDialog = ({ state, texts, copy, colors }) => {

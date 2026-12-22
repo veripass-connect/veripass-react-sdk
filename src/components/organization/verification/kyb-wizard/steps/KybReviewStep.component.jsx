@@ -8,6 +8,8 @@ import { GUIDED_PHONE } from '@components/shared/guided/VeripassGuidedDialog.com
 import { PeopleButton } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 import { phoneTextOf } from '@components/user/user-management/shared/people-flow';
 
+import { languageOf } from '../../../../../i18n/locale.js';
+
 import { KybBlock } from '../shared/KybElements.component';
 import { findIsicEntry } from '../isic-catalog';
 import {
@@ -70,7 +72,7 @@ const rowsOf = ({ step, draft, pack, locale, t, skippedSteps }) => {
     const isic = findIsicEntry(draft.activity.isic_code);
     const legalForm = (pack?.legal_forms || []).find((form) => form.code === draft.activity.legal_form);
     return [
-      [t('reviewActivityLabel'), isic ? `${isic.code} ${String(locale).startsWith('es') ? isic.es : isic.en}` : empty],
+      [t('reviewActivityLabel'), isic ? `${isic.code} ${isic[languageOf(locale)] || isic.en}` : empty],
       [t('legalFormLabel'), legalForm ? localize(legalForm.label, locale) : empty],
       [t('reviewIncorporatedLabel'), or(draft.activity.incorporated_on && dateTextOf(draft.activity.incorporated_on, locale))],
     ];

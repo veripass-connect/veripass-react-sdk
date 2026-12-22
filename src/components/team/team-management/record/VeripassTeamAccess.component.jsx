@@ -236,7 +236,7 @@ export const VeripassTeamAccess = ({ team, teams, organization, isReadOnly, look
                 </Box>
               </Box>
               {role.isGiven && (
-                <Box component="span" sx={{ flex: 'none', fontSize: 13, color: '#8a93a2' }}>
+                <Box component="span" sx={{ flex: 'none', fontSize: 13, color: 'var(--veripass-ui-text-tertiary, #8a93a2)' }}>
                   {copy.access.alreadyGiven}
                 </Box>
               )}

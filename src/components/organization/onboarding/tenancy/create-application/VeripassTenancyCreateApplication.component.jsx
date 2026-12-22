@@ -9,7 +9,7 @@ import { VeripassProvisioningProgress } from '../shared/VeripassProvisioningProg
 import { VeripassActionButton } from '@components/shared/buttons/VeripassActionButton.component';
 
 const AppCardContainer = styled('article')(({ $customTheme }) => ({
-  backgroundColor: '#f9fafb',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f9fafb)',
   borderRadius: '12px',
   transition: 'border-color 0.2s',
   padding: '20px',
@@ -17,13 +17,13 @@ const AppCardContainer = styled('article')(({ $customTheme }) => ({
 
 const ViewTitle = styled('h2')({
   fontSize: '2rem',
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ViewSubtitle = styled('p')({
   fontSize: '1.05rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -34,19 +34,19 @@ const FormError = styled('aside')({
 const AppFeatureIcon = styled('figure')({
   width: '40px',
   height: '40px',
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--veripass-ui-bg-surface, #ffffff)',
   margin: 0,
 });
 
 const AppFeatureTitle = styled('h6')({
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontSize: '0.95rem',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const AppFeatureSubtitle = styled('p')({
   fontSize: '0.8rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -64,25 +64,25 @@ const StyledTextField = styled(TextField)({
 
 const SlugAutoBadge = styled('span')({
   fontSize: '0.75rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const AppHelperText = styled('p')({
-  color: '#6b7280',
+  color: 'var(--veripass-ui-text-secondary, #6b7280)',
   fontSize: '0.875rem',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const FooterDivider = styled('hr')({
   border: 'none',
-  borderTop: '1px solid #f3f4f6',
+  borderTop: '1px solid var(--veripass-ui-border, #f3f4f6)',
   margin: '24px 0 16px 0',
   width: '100%',
 });
 
 const SecurityBadge = styled('figure')({
-  color: '#9ca3af',
+  color: 'var(--veripass-ui-text-tertiary, #9ca3af)',
   margin: 0,
 });
 
@@ -218,7 +218,7 @@ function VeripassTenancyCreateApplicationComponent({
     <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
       <header className="veripass-mb-4 veripass-text-center">
         {ui.showTitle !== false && (
-          <ViewTitle className="veripass-fw-bold veripass-text-dark veripass-mb-2">
+          <ViewTitle className="veripass-fw-bold veripass-text-ink veripass-mb-2">
             {copy.createAppTitle || 'Complete your workspace'}
           </ViewTitle>
         )}
@@ -240,8 +240,8 @@ function VeripassTenancyCreateApplicationComponent({
         <AppCardContainer $customTheme={ui?.theme} className="veripass-border veripass-mb-4">
           <header className="veripass-d-flex veripass-justify-content-between veripass-align-items-center veripass-border-bottom veripass-pb-3">
             <section className="veripass-d-flex veripass-align-items-center veripass-gap-3">
-              <AppFeatureIcon className="veripass-border veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-rounded veripass-bg-white">
-                <RocketLaunchIcon sx={{ fontSize: '1.25rem', color: '#1e293b' }} />
+              <AppFeatureIcon className="veripass-border veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-rounded veripass-bg-surface">
+                <RocketLaunchIcon sx={{ fontSize: '1.25rem', color: 'var(--veripass-ui-text-primary, #1e293b)' }} />
               </AppFeatureIcon>
               <article>
                 <AppFeatureTitle className="veripass-fw-bold veripass-m-0">

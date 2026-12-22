@@ -3,6 +3,8 @@ import styled from 'styled-components';
 import { Token as GppGoodIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
 import { SectionCard } from '../VeripassOrganizationCorporateIdentity.styles';
+import { corporateIdentityCopyOf, fillCopy } from '../corporate-identity.copy';
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -32,19 +34,21 @@ const AuditFooter = styled.div.attrs({ className: 'veripass-text-center' })`
 export const VeripassOrganizationSecurityAudit = ({
   ui = { showShell: false },
   organization = {},
+  locale = 'en',
   ...props
 }) => {
+  const copy = corporateIdentityCopyOf({ locale, section: 'securityAudit', copy: ui?.copy });
   // Models
   const modified = organization?.modified;
   const lastAuditDate = modified?.timestamp
-    ? new Date(parseInt(modified.timestamp)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    ? new Date(parseInt(modified.timestamp)).toLocaleDateString(intlLocaleOf(locale), { year: 'numeric', month: 'short', day: 'numeric' })
     : null;
 
   return (
     <>
       <SectionCard $showShell={ui?.showShell} className="veripass-h-100" {...props}>
         <AuditCard>
-          <h5 className="veripass-fw-bold veripass-mb-3" style={{ color: '#ffffff' }}>Security Audit</h5>
+          <h5 className="veripass-fw-bold veripass-mb-3" style={{ color: '#ffffff' }}>{copy.title}</h5>
 
           <header className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-mb-3">
             <ShieldTile>
@@ -52,18 +56,18 @@ export const VeripassOrganizationSecurityAudit = ({
             </ShieldTile>
             
             <div className="veripass-overflow-hidden">
-              <span className="veripass-fw-semibold" style={{ fontSize: '0.85rem', color: '#ffffff' }}>Standard Security Active</span>
+              <span className="veripass-fw-semibold" style={{ fontSize: '0.85rem', color: '#ffffff' }}>{copy.standardActive}</span>
               <small className="veripass-fw-bold veripass-d-block" style={{ fontSize: '0.7rem' }}>&nbsp;</small>
             </div>
           </header>
 
           <p className="veripass-mb-3" style={{ fontSize: '0.8rem', lineHeight: 1.6, color: 'rgba(255, 255, 255, 0.7)' }}>
-            Identity changes are monitored and logged for organizational transparency. Multi-factor authentication is required for all identity-affecting roles.
+            {copy.body}
           </p>
 
           {lastAuditDate && (
             <AuditFooter>
-              <small className="veripass-fw-semibold" style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.8)' }}>Last audit completed: {lastAuditDate}</small>
+              <small className="veripass-fw-semibold" style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.8)' }}>{fillCopy(copy.lastAudit, { date: lastAuditDate })}</small>
             </AuditFooter>
           )}
         </AuditCard>

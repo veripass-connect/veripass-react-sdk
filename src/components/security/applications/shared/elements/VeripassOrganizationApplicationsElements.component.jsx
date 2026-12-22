@@ -2,6 +2,8 @@ import React from 'react';
 import { Box } from '@mui/material';
 import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 
+import { ACCESS_TONES } from '@components/auth/access/shared/access-theme';
+
 /**
  * A value that is kept and never shown again, with what can be done to it: its name, a sentence
  * with an icon and the action. The sentence is all a reader gets: there is no value underneath.
@@ -52,7 +54,10 @@ export const ApplicationCanList = ({ label, lines, colors }) => (
         className="veripass-d-flex"
         sx={{ alignItems: 'flex-start', gap: '10px', fontSize: 14, lineHeight: '20px', color: colors.ink }}
       >
-        <CheckOutlinedIcon aria-hidden="true" sx={{ fontSize: 18, color: '#0f5f59', flex: 'none', marginTop: '1px' }} />
+        <CheckOutlinedIcon
+          aria-hidden="true"
+          sx={{ fontSize: 18, color: ACCESS_TONES.done.foreground, flex: 'none', marginTop: '1px' }}
+        />
         <span>{line}</span>
       </Box>
     ))}

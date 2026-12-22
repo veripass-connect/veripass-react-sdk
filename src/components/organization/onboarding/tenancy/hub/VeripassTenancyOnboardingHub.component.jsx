@@ -10,13 +10,13 @@ import { VeripassActionButton } from '@components/shared/buttons/VeripassActionB
 
 const ViewTitle = styled('h3')({
   fontSize: '2rem',
-  color: '#0f172a!important',
+  color: 'var(--veripass-ui-text-primary, #0f172a)!important',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ViewSubtitle = styled('p')({
   fontSize: '1.05rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 

@@ -48,7 +48,7 @@ import { ORG_LIST_STATES, useOrganizationVaults } from './useOrganizationVaults.
  *
  * @param {string} [props.organizationId] The organization; by default the active one of the session.
  * @param {Object} [props.ui] `{ copy, theme, securityCopy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Function} [props.onEvent] Receives `(name, payload)` of `VAULT_EVENTS`; never a secret.
  */

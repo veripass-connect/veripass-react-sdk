@@ -97,6 +97,27 @@ Not touched: the stories. `VeripassOrganizationBranding.component.jsx` moved lat
 
 In a host without Bootstrap these are the parts that render unstyled. Two names that had no rule anywhere (`veripass-border-radius-1`, `veripass-text-left`, 6 uses in the tenancy onboarding) were removed on 2026-12-20; nothing they drew changes.
 
+## Light, dark and system
+
+**Written: 2026-12-22.** The same approach as the Sommatic SDK (its commit ebefa37).
+
+- A neutral colour is written `var(--veripass-ui-<role>, <its classic light value>)`. The
+  `--veripass-ui-*` names are defined only under `[data-bs-theme="dark"]` at the end of
+  `styles.css`, where they take the host's Link Loom tokens with Veripass's dark scale as fallback.
+  In light the fallback is the colour the component always had, so nothing changes there.
+- Roles: `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `bg-page`,
+  `bg-surface`, `bg-muted`, `bg-hover`, `bg-selected`, `border`, `border-strong`, `link`, `danger`,
+  `danger-line`, and the tone pairs `error`, `warn`, `info`, `done` (`-bg`, `-fg`).
+- `accessThemeOf()` and `ACCESS_TONES` return these variables; so do the `text*`, `surface*` and
+  `border*` entries of `THEME_COLORS`. Classes for markup: `veripass-bg-surface`,
+  `veripass-bg-muted`, `veripass-text-ink` (in place of `veripass-bg-white`, `veripass-bg-light`,
+  `veripass-text-dark`, which never change).
+- Not converted, on purpose: brand and host colours (`ui.theme`), status accents (teal, amber,
+  rose), white text on a coloured fill, and any colour used as data: shown as text, saved, sent,
+  compared, tinted with a hex suffix or given to an SVG attribute, a canvas or the QR helper. Never
+  run colour maths on a `var()`.
+- Light by design: a contract's paper, a QR code square, an ID document frame.
+
 ## Icons
 
 `<i className="bi bi-check">` (18 places) and `mdi mdi-plus` are now MUI icons: the icon fonts were
@@ -114,14 +135,14 @@ own font and margins, and `:root` had no `--bs-primary`.
 
 ## Open
 
-- **The theme.** `src/constants/theme.js` has the colors; the namespaced Bootstrap does not use
-  them. The designs of each family decide the tokens; the host's brand keeps coming through
-  `ui.theme`.
+- **The theme.** Light, dark and system follow the host (see above). The namespaced Bootstrap
+  keeps its stock colours; the host's brand keeps coming through `ui.theme`.
 - **The Karla font** is fetched from Google Fonts by every host that imports the SDK (three
   components use it). A request to a third party from every page, and a host with a strict
   content policy blocks it. To be served from the SDK or dropped.
-- **Texts.** 17 of 115 components take their texts from `ui.copy` and a `locale`; the rest have
-  English written in the markup.
+- **Texts.** Every component in use takes its texts from a `*.copy.js` in `en`, `es` and `zh`,
+  with `locale` and `ui.copy`. The retired ones (`VeripassTenancy*`, the quick standard create, the
+  old profile edit and preview, the quick KYC, the legacy standard sign-in) keep English.
 - **Navigation.** 16 components call `useNavigate` and 11 places write `window.location`; one
   component offers `onNavigate`.
 - **Verified in one host:** the client portal, in its laboratory, on 2026-12-18. No other host was

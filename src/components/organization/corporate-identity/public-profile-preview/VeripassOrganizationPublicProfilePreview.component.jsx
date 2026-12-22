@@ -5,13 +5,14 @@ import { ContentCopy as ContentCopyIcon, Check as CheckIcon } from '@mui/icons-m
 import { THEME_COLORS } from '@constants/theme';
 import { VeripassOrganizationMonogram } from '../primitives/VeripassOrganizationMonogram.component';
 import { SectionCard } from '../VeripassOrganizationCorporateIdentity.styles';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
 
 const PreviewContainer = styled.div.attrs({ className: 'veripass-h-100 veripass-d-flex veripass-flex-column' })`
   padding: 1.5rem;
-  background-color: #f8fafc;
+  background-color: var(--veripass-ui-bg-muted, #f8fafc);
   border-radius: inherit;
 `;
 
@@ -25,8 +26,10 @@ const PreviewFooter = styled.div.attrs({ className: 'veripass-text-center veripa
 export const VeripassOrganizationPublicProfilePreview = ({
   ui = { showShell: false, showLogo: false },
   organization = {},
+  locale = 'en',
   ...props
 }) => {
+  const copy = corporateIdentityCopyOf({ locale, section: 'publicProfilePreview', copy: ui?.copy });
   // Models
   const profile = organization?.organization_profile || organization?.profile || {};
   const displayName = profile?.display_name || '';
@@ -53,7 +56,7 @@ export const VeripassOrganizationPublicProfilePreview = ({
     <>
       <SectionCard $showShell={ui?.showShell} className="veripass-h-100" {...props}>
         <PreviewContainer>
-          <h5 className="veripass-fw-bold veripass-mb-3" style={{ color: THEME_COLORS.textPrimary }}>Public Preview</h5>
+          <h5 className="veripass-fw-bold veripass-mb-3" style={{ color: THEME_COLORS.textPrimary }}>{copy.title}</h5>
 
           <header className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-mb-3">
             {logoUrl ? (
@@ -63,17 +66,15 @@ export const VeripassOrganizationPublicProfilePreview = ({
             )}
             <div className="veripass-overflow-hidden">
               <strong className="veripass-d-block veripass-text-truncate" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
-                {displayName || 'Organization'}
+                {displayName || copy.organization}
               </strong>
-              {isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.success }}>VERIFIED</small>}
-              {!isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.warning }}>PENDING</small>}
+              {isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.success }}>{copy.verified}</small>}
+              {!isVerified && <small className="veripass-fw-bold" style={{ fontSize: '0.7rem', color: THEME_COLORS.warning }}>{copy.pending}</small>}
             </div>
           </header>
 
           <p className="veripass-mb-3" style={{ fontSize: '0.8rem', color: THEME_COLORS.textSecondary, lineHeight: 1.6 }}>
-            {isVerified
-              ? 'This profile is publicly visible and trusted across the Veripass ecosystem.'
-              : 'This profile has limited visibility until verification is completed.'}
+            {isVerified ? copy.verifiedBody : copy.pendingBody}
           </p>
 
           {publicUrl && (
@@ -81,7 +82,7 @@ export const VeripassOrganizationPublicProfilePreview = ({
               <a href={fullUrl} target="_blank" rel="noopener noreferrer" className="veripass-text-truncate veripass-text-decoration-none veripass-fw-semibold" style={{ fontSize: '0.75rem', color: THEME_COLORS.textMuted }}>
                 {publicUrl}
               </a>
-              <Tooltip title={copied ? 'Copied!' : 'Copy'} arrow>
+              <Tooltip title={copied ? copy.copied : copy.copy} arrow>
                 <IconButton size="small" onClick={handleCopy} sx={{ padding: '2px', color: copied ? THEME_COLORS.success : THEME_COLORS.textMuted }}>
                   {copied ? <CheckIcon sx={{ fontSize: 12 }} /> : <ContentCopyIcon sx={{ fontSize: 12 }} />}
                 </IconButton>

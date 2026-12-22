@@ -354,7 +354,7 @@ const LoadedDocument = ({ services, record, look, media, onRead }) => {
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Object} [props.media] Stand-in of the camera and the files (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.

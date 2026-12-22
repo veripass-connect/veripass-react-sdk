@@ -15,7 +15,13 @@ import {
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 import { problemText } from '../dialogs/VeripassRoleDialogs.component';
-import { ROLE_PROBLEMS, permissionDraftProblemsOf, sentenceOf, slugSuggestionOf } from '../shared/organization-roles-flow';
+import {
+  ROLE_PROBLEMS,
+  permissionDraftProblemsOf,
+  sentenceOf,
+  slugSuggestionOf,
+  titleStopOf,
+} from '../shared/organization-roles-flow';
 
 const EMPTY_DRAFT = Object.freeze({ name: '', slug: '', description: '' });
 const EXAMPLE = 'vendors.manage';
@@ -222,7 +228,8 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
             ))}
           </Box>
           <AccessNotice tone="info">
-            <strong>{sentenceOf(fill(texts.permissions.onlyTitle, values))}.</strong> {fill(texts.permissions.only, values)}
+            <strong>{titleStopOf(sentenceOf(fill(texts.permissions.onlyTitle, values)))}</strong>{' '}
+            {fill(texts.permissions.only, values)}
           </AccessNotice>
         </>
       )}

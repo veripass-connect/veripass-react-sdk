@@ -1,3 +1,4 @@
+import { languageOf } from '../../../i18n/locale.js';
 import { fill } from '../access/shared/access.copy.js';
 import { CONSENT_PROBLEMS, problemOf } from '../consent/shared/consent-flow.js';
 import { returnAddressOf, ticketOf } from '../consent/request/consent-request-flow.js';
@@ -16,13 +17,14 @@ export const OAUTH_SIGN_IN_TICKET_KEY = 'veripass:oauth-sign-in-ticket';
 const COPY = {
   en: { title: 'Sign in to continue to {application}', returning: 'Going back to {application}' },
   es: { title: 'Inicia sesión para continuar en {application}', returning: 'Volviendo a {application}' },
+  zh: { title: '登录以继续使用 {application}', returning: '正在返回 {application}' },
 };
 
 export { ticketOf };
 
 /** The texts of the page in the language of the person. */
 export function oauthSignInCopyOf({ locale = 'en', application = '' } = {}) {
-  const texts = COPY[locale] || COPY.en;
+  const texts = COPY[languageOf(locale)];
 
   return { title: fill(texts.title, { application }), returning: fill(texts.returning, { application }) };
 }

@@ -1,9 +1,10 @@
+import { languageOf } from '../../../../i18n/locale.js';
 import { merge } from '../../access/shared/access.copy.js';
 
 /**
- * Texts of the consent screen, per locale. A host picks the language with the `locale` prop (`en`
- * by default) and replaces any text with `ui.copy`, which has the same shape. `{name}` marks are
- * filled by `fill`: `{application}` is the application that asks, `{host}` where the browser goes
+ * Texts of the consent screen, per locale (`en`, `es`, `zh`). A host picks the language with the
+ * `locale` prop (`en` by default) and replaces any text with `ui.copy`, which has the same shape.
+ * `{name}` marks are filled by `fill`: `{application}` is the application that asks, `{host}` where the browser goes
  * back to, `{organization}` the organization chosen. The sentences of `scopes` and `problems` are
  * the ones of the page the service draws (`interaction-copy.js`), by the same names.
  */
@@ -147,11 +148,76 @@ export const CONSENT_COPY = {
         'Una regla de acceso de esa organización no deja pasar este inicio de sesión. Elige otra organización o pregunta a quien la administra.',
     },
   },
+  zh: {
+    common: {
+      change: '更改',
+    },
+    ask: {
+      title: '{application} 想要使用你的账号',
+      titleConnector: '{application} 想要连接到 {resource}',
+      lead: '完成后你将返回 {host}。',
+      unverified: 'Veripass 尚未核实此应用的发布者。只有在你信任 {host} 时才允许。',
+      unverifiedNoHost: 'Veripass 尚未核实此应用的发布者。只有在你信任它时才允许。',
+      organization: '组织',
+      noOrganization: '没有这个名称的组织',
+      list: '它将能够',
+      onResource: '{permission}（{resource}）',
+      allow: '允许',
+      cancel: '取消',
+      smallPrint: '它只会获得你在该组织中拥有的权限。你可以随时在“安全”中断开连接。',
+      personalSmallPrint: '它只会获得列出的、与你有关的信息。你可以随时在“安全”中断开连接。',
+      connectorSmallPrint: '它只会获得你本人有权执行的操作。每次查询都会记入审计日志。',
+    },
+    scopes: {
+      openid: '知道你在 Veripass 中的身份',
+      profile: '查看你的姓名和头像',
+      email: '查看你的电子邮箱',
+      profile_email: '查看你的姓名和电子邮箱',
+      offline_access: '保留访问权限，直到你撤销',
+    },
+    nothing: {
+      title: '{application} 无法在 {organization} 中使用你的账号',
+      lead: '你在该组织中的角色不具备它请求的任何权限。',
+      hint: '请选择其他组织，或向该组织的管理员申请权限。',
+    },
+    loading: {
+      title: '请稍候',
+      lead: 'Veripass 正在读取应用的请求。',
+      label: '正在读取请求',
+    },
+    returning: {
+      title: '正在返回 {application}',
+      lead: '它现在可以在 {organization} 中使用你的账号了。如果没有自动返回，你可以关闭此窗口。',
+      personalLead: '它现在可以使用你的账号了。如果没有自动返回，你可以关闭此窗口。',
+      label: '正在返回',
+    },
+    cancelled: {
+      title: '你没有允许访问',
+      lead: '{application} 没有从你的账号获得任何信息。你可以关闭此窗口。',
+    },
+    failed: {
+      title: '无法继续',
+      lead: 'Veripass 无法读取应用的请求。请返回应用并重新开始。',
+    },
+    problems: {
+      credentials: '该邮箱和密码与任何账号都不匹配。',
+      limited: '尝试次数过多。请稍后再试。',
+      locked: '多次尝试失败后，此账号已暂时停用。请稍后再试。',
+      second_step: '验证码无效。请检查后重试。',
+      code_not_sent: '无法发送验证码。请稍后重试。',
+      passkey_only: '此账号的第二步只能使用通行密钥完成，而此页面目前还无法请求通行密钥。请添加身份验证器应用或使用恢复码。',
+      no_organization: '你的账号不属于任何可以使用此应用的组织。',
+      nothing_to_give: '在该组织中，你无权执行此应用请求的任何操作。',
+      second_step_owed: '该组织要求登录时完成第二步验证。请退出后重新登录。',
+      expired: '此次登录已过期，或在其他浏览器中打开。请返回应用并重新开始。',
+      unavailable: '我们这边出了点问题。请稍后重试。',
+      request: '应用发送的请求无法被 Veripass 接受。',
+      refused: '该组织的一条访问规则不允许此次登录。请选择其他组织，或联系该组织的管理员。',
+    },
+  },
 };
 
 /** The texts of a locale with the host's replacements on top. Keys the SDK does not know are ignored. */
 export function consentCopyOf({ locale = 'en', copy = null } = {}) {
-  const base = CONSENT_COPY[locale] || CONSENT_COPY[String(locale || '').slice(0, 2)] || CONSENT_COPY.en;
-
-  return merge(base, copy);
+  return merge(CONSENT_COPY[languageOf(locale)], copy);
 }

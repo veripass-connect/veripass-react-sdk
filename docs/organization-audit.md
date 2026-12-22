@@ -77,7 +77,7 @@ seals, shownSeals, hasMoreSeals, showMore, verification, isVerifying, broken, ve
 closeSeal, reload }`; `exporting` is `{ dialog: { state, total, files, file, saved }, open, start,
 close }`.
 
-`organizationAuditCopyOf({ locale, copy })` gives the texts (`en`, `es`) with the overrides of the
+`organizationAuditCopyOf({ locale, copy })` gives the texts (`en`, `es`, `zh`) with the overrides of the
 host applied.
 
 ## Files
@@ -86,7 +86,7 @@ host applied.
 `entry/`, `integrity/`, `export/` (a view and its hook each); `shared/organization-audit-flow.js`
 (pure: reading the answers, filters, facts per kind, moments, seals, export files),
 `shared/organization-audit-telling.js` (pure: the sentences), `shared/organization-audit.copy.js`
-(`en`, `es`), `shared/elements/` (the table, the facts, the proof block, the skeleton) and
+(`en`, `es`, `zh`), `shared/elements/` (the table, the facts, the proof block, the skeleton) and
 `shared/useOrganizationAuditServices.hook.jsx`. The service is
 `src/services/security/audit/audit.service.js` (`SecurityAuditService`).
 

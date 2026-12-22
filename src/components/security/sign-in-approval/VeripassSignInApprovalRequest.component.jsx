@@ -32,10 +32,10 @@ import { APPROVAL_REQUEST_STATES, useSignInApprovalRequests } from './useSignInA
 export { requestDeviceOf };
 
 const TONES = {
-  done: { background: '#ecfdf3', foreground: '#067647' },
-  error: { background: '#fef3f2', foreground: '#b42318' },
-  info: { background: '#eef2ff', foreground: '#101c42' },
-  warn: { background: '#fffaeb', foreground: '#b54708' },
+  done: { background: 'var(--veripass-ui-done-bg, #ecfdf3)', foreground: 'var(--veripass-ui-done-fg, #067647)' },
+  error: { background: 'var(--veripass-ui-error-bg, #fef3f2)', foreground: 'var(--veripass-ui-error-fg, #b42318)' },
+  info: { background: 'var(--veripass-ui-info-bg, #eef2ff)', foreground: 'var(--veripass-ui-info-fg, #101c42)' },
+  warn: { background: 'var(--veripass-ui-warn-bg, #fffaeb)', foreground: 'var(--veripass-ui-warn-fg, #b54708)' },
 };
 
 const PROOF_ICONS = Object.freeze({
@@ -265,7 +265,7 @@ export const SignInApprovalCard = ({
                   height: 72,
                   borderRadius: '12px',
                   border: isOn ? 0 : `1px solid ${colors.line || colors.hair}`,
-                  backgroundColor: isOn ? colors.accent : '#ffffff',
+                  backgroundColor: isOn ? colors.accent : colors.surface,
                   color: isOn ? '#ffffff' : colors.ink,
                   font: 'inherit',
                   fontSize: 30,
@@ -296,7 +296,7 @@ export const SignInApprovalCard = ({
         </Box>
       ) : (
         <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-          <Box sx={{ height: 4, borderRadius: '2px', backgroundColor: '#e2e8f0', overflow: 'hidden' }} aria-hidden="true">
+          <Box sx={{ height: 4, borderRadius: '2px', backgroundColor: colors.hair, overflow: 'hidden' }} aria-hidden="true">
             <Box
               sx={{ width: `${Math.round((flow.secondsLeft / 120) * 100)}%`, height: '100%', backgroundColor: colors.accent }}
             />
@@ -395,6 +395,7 @@ export const VeripassSignInApprovalRequest = ({
             margin: '12px',
             fontFamily: 'inherit',
             position: 'relative',
+            backgroundColor: colors.surface,
           },
         }}
       >

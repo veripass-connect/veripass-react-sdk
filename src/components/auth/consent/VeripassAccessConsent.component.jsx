@@ -35,7 +35,7 @@ const DECIDING_VIEWS = [CONSENT_VIEWS.ask, CONSENT_VIEWS.nothing];
  * @param {{ consent?: string, leave?: string }} [props.actions] Where the browser posts each decision: paths of the same site.
  * @param {string} [props.problem] The name of a problem the service answered.
  * @param {string} [props.organizationId] The organization chosen at first; the one the problem is about.
- * @param {string} [props.locale='en'] Language of the texts (`en`, `es`).
+ * @param {string} [props.locale='en'] Language of the texts (`en`, `es`, `zh`).
  * @param {Object} [props.ui] `theme`, `logo`, `heroImage`, `copy`.
  * @param {function({ decision: string, organizationId: string }): void} [props.onDecision]
  *   Called instead of posting the form: `decision` is `allow` or `deny`.
@@ -180,7 +180,7 @@ export const VeripassAccessConsent = ({
   };
 
   return (
-    <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
       {renderView()}
     </VeripassAccessShell>
   );

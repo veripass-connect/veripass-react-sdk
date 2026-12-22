@@ -188,3 +188,57 @@
 .veripass .shadow-xs {
   box-shadow: 0px 0px 35px 0px rgba(154, 161, 171, 0.15) !important;
 }
+
+/* Theme-aware colours. Components paint with var(--veripass-ui-<role>, <classic light value>): the --veripass-ui-*
+   names exist only in the host's dark mode (data-bs-theme="dark", set by @link-loom/react-shell for dark and for a
+   system preference that resolves to dark), where they take the host's Link Loom tokens, or Veripass's own dark
+   scale when the host has none. In light, and in hosts without a dark mode, every component keeps its classic colour. */
+[data-bs-theme="dark"] {
+  --veripass-ui-text-primary: var(--ll-text-primary, #e7eaf0);
+  --veripass-ui-text-secondary: var(--ll-text-secondary, #aab3c2);
+  --veripass-ui-text-tertiary: var(--ll-text-tertiary, #8a94a6);
+  --veripass-ui-text-disabled: var(--ll-text-disabled, #5b6577);
+  --veripass-ui-bg-page: var(--ll-bg-page, #0f141c);
+  --veripass-ui-bg-surface: var(--ll-bg-surface, #161c26);
+  --veripass-ui-bg-muted: var(--ll-bg-muted, #1c2330);
+  --veripass-ui-bg-hover: var(--ll-bg-hover, #1f2734);
+  --veripass-ui-bg-selected: var(--ll-bg-selected, #252e3d);
+  --veripass-ui-border: var(--ll-border, #283142);
+  --veripass-ui-border-strong: var(--ll-border-strong, #36405a);
+  --veripass-ui-link: var(--ll-link, #8fb0ff);
+  --veripass-ui-danger: #fda4af;
+  --veripass-ui-danger-line: #f43f5e;
+  --veripass-ui-error-bg: rgba(244, 63, 94, 0.14);
+  --veripass-ui-error-fg: #fda4af;
+  --veripass-ui-warn-bg: rgba(245, 158, 11, 0.14);
+  --veripass-ui-warn-fg: #fcd34d;
+  --veripass-ui-info-bg: rgba(148, 163, 184, 0.14);
+  --veripass-ui-info-fg: #cbd5e1;
+  --veripass-ui-done-bg: rgba(20, 184, 166, 0.14);
+  --veripass-ui-done-fg: #5eead4;
+}
+
+.veripass-bg-surface {
+  background-color: var(--veripass-ui-bg-surface, #fff) !important;
+}
+
+.veripass-bg-muted {
+  background-color: var(--veripass-ui-bg-muted, #f8f9fa) !important;
+}
+
+.veripass-text-ink {
+  color: var(--veripass-ui-text-primary, #212529) !important;
+}
+
+/* The Veripass logo: dark letters in light, white letters in the host's dark mode. */
+.veripass-logo-on-dark {
+  display: none !important;
+}
+
+[data-bs-theme="dark"] .veripass-logo-on-light {
+  display: none !important;
+}
+
+[data-bs-theme="dark"] .veripass-logo-on-dark {
+  display: inline-block !important;
+}

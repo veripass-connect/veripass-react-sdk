@@ -9,6 +9,7 @@ import {
 } from '@mui/icons-material';
 import { NationalIdentificationSelector, PhoneCountrySelector } from '@link-loom/react-sdk';
 import { THEME_COLORS } from '@constants/theme';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 import { VeripassOrganizationSectionHeader } from '../primitives/VeripassOrganizationSectionHeader.component';
 import { VeripassOrganizationMetadataItem } from '../primitives/VeripassOrganizationMetadataItem.component';
 import { SectionCard, NAMESPACE, ACTIONS } from '../VeripassOrganizationCorporateIdentity.styles';
@@ -42,8 +43,10 @@ export const VeripassOrganizationOfficialIdentity = ({
   updateOnAction = () => {},
   environment = 'production',
   apiKey = '',
+  locale = 'en',
   ...props
 }) => {
+  const copy = corporateIdentityCopyOf({ locale, section: 'officialIdentity', copy: ui?.copy });
   // Models
   const profile = organization?.organization_profile || organization?.profile || {};
   const information = organization?.organization_information || organization?.information || {};
@@ -125,7 +128,8 @@ export const VeripassOrganizationOfficialIdentity = ({
     <>
       <SectionCard $showShell={ui?.showShell} {...props}>
         <VeripassOrganizationSectionHeader
-          title="Official Identity"
+          title={copy.title}
+          locale={locale}
           icon={<BadgeIcon sx={{ fontSize: 20 }} />}
           isEditable={isEditable}
           isEditing={isEditing}
@@ -137,56 +141,56 @@ export const VeripassOrganizationOfficialIdentity = ({
         {!isEditing && (
           <div className="veripass-row">
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Tax ID (NIT)" value={formattedNationalId} copyable onCopy={(v) => handleCopyMetadata('national_id', v)} />
+              <VeripassOrganizationMetadataItem label={copy.taxId} locale={locale} value={formattedNationalId} copyable onCopy={(v) => handleCopyMetadata('national_id', v)} />
             </div>
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Jurisdiction" value={issuingCountry} />
+              <VeripassOrganizationMetadataItem label={copy.jurisdiction} locale={locale} value={issuingCountry} />
             </div>
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Contact Email" value={profile.primary_email_address} copyable onCopy={(v) => handleCopyMetadata('email', v)} />
+              <VeripassOrganizationMetadataItem label={copy.contactEmail} locale={locale} value={profile.primary_email_address} copyable onCopy={(v) => handleCopyMetadata('email', v)} />
             </div>
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Phone Number" value={formattedPhone} />
+              <VeripassOrganizationMetadataItem label={copy.phoneNumber} locale={locale} value={formattedPhone} />
             </div>
             <div className="veripass-col-12 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Registered Address" value={profile.primary_address?.formatted_address} />
+              <VeripassOrganizationMetadataItem label={copy.registeredAddress} locale={locale} value={profile.primary_address?.formatted_address} />
             </div>
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Website" value={information?.website_url} />
+              <VeripassOrganizationMetadataItem label={copy.website} locale={locale} value={information?.website_url} />
             </div>
             <div className="veripass-col-12 veripass-col-sm-6 veripass-col-md-6 veripass-col-lg-6 veripass-overflow-hidden">
-              <VeripassOrganizationMetadataItem label="Description" value={information?.description} />
+              <VeripassOrganizationMetadataItem label={copy.description} locale={locale} value={information?.description} />
             </div>
           </div>
         )}
 
         {isEditing && (
           <div className="veripass-d-flex veripass-flex-column veripass-gap-3">
-            <TextField fullWidth label="Display Name" placeholder="Organization name" value={formData.display_name} onChange={(e) => handleFieldChange('display_name', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><BusinessIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
-            <TextField fullWidth label="Official Email" type="email" placeholder="contact@organization.com" value={formData.primary_email_address} onChange={(e) => handleFieldChange('primary_email_address', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
+            <TextField fullWidth label={copy.displayName} placeholder={copy.displayNamePlaceholder} value={formData.display_name} onChange={(e) => handleFieldChange('display_name', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><BusinessIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
+            <TextField fullWidth label={copy.officialEmail} type="email" placeholder={copy.emailPlaceholder} value={formData.primary_email_address} onChange={(e) => handleFieldChange('primary_email_address', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
             <div>
               <NationalIdentificationSelector
-                label="National identification number"
+                label={copy.nationalId}
                 value={formData.primary_national_id}
                 defaultDocumentType={formData.primary_national_id?.type || formData.primary_national_id?.document_type || 'NIT'}
                 onChange={(event) => handleFieldChange('primary_national_id', event)}
                 ui={{ ...ui, documentType: true }}
               />
-              <FormHelperText>Primary legal national identification document.</FormHelperText>
+              <FormHelperText>{copy.nationalIdHelp}</FormHelperText>
             </div>
             <PhoneCountrySelector
-              label="Phone number"
+              label={copy.phone}
               value={formData.primary_phone_number}
               onPhoneChange={(event) => handleFieldChange('primary_phone_number', event)}
               ui={ui}
             />
-            <TextField fullWidth label="Headquarters Address" placeholder="Diagonal 22B No. 52-01" value={formData.primary_address?.formatted_address || ''} onChange={(e) => handleFieldChange('primary_address.formatted_address', e.target.value)} multiline rows={2} slotProps={{ input: { startAdornment: <InputAdornment position="start" sx={{ alignSelf: 'flex-start', mt: '12px' }}><LocationOnIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
-            <TextField fullWidth label="Website URL" placeholder="https://www.organization.com" value={formData.website_url} onChange={(e) => handleFieldChange('website_url', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><LanguageIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
-            <TextField fullWidth label="Organization Description" placeholder="Brief description of the organization" value={formData.description} onChange={(e) => handleFieldChange('description', e.target.value)} multiline rows={3} size={ui?.inputSize} />
+            <TextField fullWidth label={copy.headquartersAddress} placeholder="Diagonal 22B No. 52-01" value={formData.primary_address?.formatted_address || ''} onChange={(e) => handleFieldChange('primary_address.formatted_address', e.target.value)} multiline rows={2} slotProps={{ input: { startAdornment: <InputAdornment position="start" sx={{ alignSelf: 'flex-start', mt: '12px' }}><LocationOnIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
+            <TextField fullWidth label={copy.websiteUrl} placeholder="https://www.organization.com" value={formData.website_url} onChange={(e) => handleFieldChange('website_url', e.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><LanguageIcon color="action" /></InputAdornment> } }} size={ui?.inputSize} />
+            <TextField fullWidth label={copy.organizationDescription} placeholder={copy.descriptionPlaceholder} value={formData.description} onChange={(e) => handleFieldChange('description', e.target.value)} multiline rows={3} size={ui?.inputSize} />
             <div className="veripass-d-flex veripass-justify-content-end veripass-gap-2 veripass-pt-2">
-              <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>Cancel</Button>
+              <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>{copy.cancel}</Button>
               <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark } }}>
-                {isSaving ? 'Saving...' : 'Save changes'}
+                {isSaving ? copy.saving : copy.save}
               </Button>
             </div>
           </div>

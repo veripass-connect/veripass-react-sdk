@@ -1,21 +1,23 @@
 import React from 'react';
 import { VerifiedUser as VerifiedUserIcon, Schedule as ScheduleIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
 
 const STATUS_CONFIG = {
-  verified: { label: 'Verified', bg: `${THEME_COLORS.success}20`, color: THEME_COLORS.successDark, icon: VerifiedUserIcon },
-  pending: { label: 'Verification Pending', bg: `${THEME_COLORS.warning}20`, color: THEME_COLORS.warningDark, icon: ScheduleIcon },
-  not_verified: { label: 'Not Verified', bg: THEME_COLORS.surfaceSecondary, color: THEME_COLORS.textSecondary, icon: null },
-  active: { label: 'Active', bg: `${THEME_COLORS.success}20`, color: THEME_COLORS.success, icon: null },
-  administrator: { label: 'Administrator', bg: THEME_COLORS.brandPrimary, color: '#ffffff', icon: null },
+  verified: { bg: `${THEME_COLORS.success}20`, color: 'var(--veripass-ui-done-fg, #299E9C)', icon: VerifiedUserIcon },
+  pending: { bg: `${THEME_COLORS.warning}20`, color: 'var(--veripass-ui-warn-fg, #92400E)', icon: ScheduleIcon },
+  not_verified: { bg: THEME_COLORS.surfaceSecondary, color: THEME_COLORS.textSecondary, icon: null },
+  active: { bg: `${THEME_COLORS.success}20`, color: THEME_COLORS.success, icon: null },
+  administrator: { bg: THEME_COLORS.brandPrimary, color: '#ffffff', icon: null },
 };
 
-export const VeripassOrganizationStatusBadge = ({ status = 'pending', size = 'small', label = '', ...props }) => {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
-  const displayLabel = label || config.label;
+export const VeripassOrganizationStatusBadge = ({ status = 'pending', size = 'small', label = '', locale = 'en', ...props }) => {
+  const knownStatus = STATUS_CONFIG[status] ? status : 'pending';
+  const config = STATUS_CONFIG[knownStatus];
+  const displayLabel = label || corporateIdentityCopyOf({ locale, section: 'statusBadge' })[knownStatus];
   const IconComponent = config.icon;
   const isSmall = size === 'small';
 

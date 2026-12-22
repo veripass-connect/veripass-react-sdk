@@ -196,7 +196,7 @@ export const VeripassVaultList = ({
             gap: '10px',
             padding: '10px 12px',
             borderRadius: '8px',
-            backgroundColor: '#fffbeb',
+            backgroundColor: 'var(--veripass-ui-warn-bg, #fffbeb)',
             color: VAULT_TONES.warn,
             fontSize: 14,
             lineHeight: '20px',

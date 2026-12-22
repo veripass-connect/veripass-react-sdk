@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import { Box, Chip } from '@mui/material';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 
+import { ACCESS_TONES } from '@components/auth/access/shared/access-theme';
 import {
   SecurityButton,
   SecurityCopyButton,
@@ -256,7 +257,7 @@ export const OrganizationState = ({ children, tone = 'soft', colors }) => (
       fontSize: 13,
       lineHeight: '18px',
       fontWeight: 600,
-      color: { soft: colors.soft, done: '#0f5f59', warn: '#854d0e' }[tone],
+      color: { soft: colors.soft, done: ACCESS_TONES.done.foreground, warn: ACCESS_TONES.warn.foreground }[tone],
     }}
   >
     {children}

@@ -20,9 +20,9 @@ const StyledTextField = styled(TextField)({
 const OrganizationListContainer = styled('ul')({
   maxHeight: '360px',
   overflowY: 'auto',
-  backgroundColor: '#fafbfc',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #fafbfc)',
   borderRadius: '8px',
-  borderTop: '1px solid #f0f1f3',
+  borderTop: '1px solid var(--veripass-ui-border, #f0f1f3)',
   padding: 0,
   margin: '0 -48px',
   listStyle: 'none',
@@ -30,7 +30,7 @@ const OrganizationListContainer = styled('ul')({
     width: '6px',
   },
   '&::-webkit-scrollbar-thumb': {
-    backgroundColor: '#ddd',
+    backgroundColor: 'var(--veripass-ui-border-strong, #ddd)',
     borderRadius: '4px',
   },
 });
@@ -40,10 +40,10 @@ const OrganizationRow = styled('li')({
   alignItems: 'center',
   padding: '12px 48px',
   cursor: 'pointer',
-  borderBottom: '1px solid #f3f4f6',
+  borderBottom: '1px solid var(--veripass-ui-border, #f3f4f6)',
   transition: 'background-color 0.15s ease',
   '&:hover': {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: 'var(--veripass-ui-bg-hover, #f3f4f6)',
   },
   '&:last-child': {
     borderBottom: 'none',
@@ -65,30 +65,30 @@ const OrganizationAvatarWrapper = styled('figure')(({ $avatarColor }) => ({
 
 const OrganizationName = styled('h6')({
   fontSize: '0.875rem',
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const OrganizationSlug = styled('p')({
   fontSize: '0.75rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   marginTop: '2px',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const OrganizationBadge = styled('span')(({ $isOwner }) => ({
-  backgroundColor: $isOwner ? '#eff6ff' : '#f9fafb',
-  color: $isOwner ? '#3b82f6' : '#6b7280',
+  backgroundColor: $isOwner ? '#eff6ff' : 'var(--veripass-ui-bg-muted, #f9fafb)',
+  color: $isOwner ? '#3b82f6' : 'var(--veripass-ui-text-secondary, #6b7280)',
   fontSize: '0.7rem',
   fontWeight: '500',
-  border: `1px solid ${$isOwner ? '#bfdbfe' : '#e5e7eb'}`,
+  border: `1px solid ${$isOwner ? '#bfdbfe' : 'var(--veripass-ui-border, #e5e7eb)'}`,
   marginRight: '12px',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 }));
 
 const OrganizationListFooter = styled('footer')({
-  borderTop: '1px solid #f0f1f3',
-  backgroundColor: '#fafbfc',
+  borderTop: '1px solid var(--veripass-ui-border, #f0f1f3)',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #fafbfc)',
   margin: '0 -48px -48px -48px',
   padding: '14px 48px',
   borderRadius: '0 0 16px 16px',
@@ -96,7 +96,7 @@ const OrganizationListFooter = styled('footer')({
 
 const FooterHelpText = styled('span')({
   fontSize: '0.8rem',
-  color: '#6b7280',
+  color: 'var(--veripass-ui-text-secondary, #6b7280)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -112,13 +112,13 @@ const FooterCreateLink = styled('a')(({ $customTheme }) => ({
 
 const ViewTitle = styled('h5')({
   fontSize: '0.8rem',
-  color: '#1a1a2e',
+  color: 'var(--veripass-ui-text-primary, #1a1a2e)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ViewSubtitle = styled('p')({
   fontSize: '0.85rem',
-  color: '#6b7280',
+  color: 'var(--veripass-ui-text-secondary, #6b7280)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -223,7 +223,7 @@ function VeripassTenancyChooseOrganizationComponent({
     <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
       <header className="veripass-mb-4">
         {ui.showTitle !== false && (
-          <ViewTitle className="veripass-fw-bold veripass-text-dark veripass-mb-2">
+          <ViewTitle className="veripass-fw-bold veripass-text-ink veripass-mb-2">
             {copy.chooseTitle || 'Choose your organization'}
           </ViewTitle>
         )}
@@ -250,7 +250,7 @@ function VeripassTenancyChooseOrganizationComponent({
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: '#9ca3af', fontSize: '1.25rem' }} />
+                  <SearchIcon sx={{ color: 'var(--veripass-ui-text-tertiary, #9ca3af)', fontSize: '1.25rem' }} />
                 </InputAdornment>
               ),
             }}
@@ -296,7 +296,7 @@ function VeripassTenancyChooseOrganizationComponent({
                   >
                     {organization.role || copy.chooseMemberLabel || 'Member'}
                   </OrganizationBadge>
-                  <ArrowForwardIosIcon sx={{ fontSize: '0.75rem', color: '#d1d5db' }} />
+                  <ArrowForwardIosIcon sx={{ fontSize: '0.75rem', color: 'var(--veripass-ui-text-disabled, #d1d5db)' }} />
                 </aside>
               </OrganizationRow>
             ))

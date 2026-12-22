@@ -1,22 +1,25 @@
 import { fill } from '../../../auth/access/shared/access.copy.js';
+import { intlLocaleOf, languageOf } from '../../../../i18n/locale.js';
 import { sentencesOf } from '../../account/shared/security-flow.js';
 
 import { CONDITION_KINDS, MATCHES, RULE_EVENTS } from '../shared/organization-security-flow.js';
 
-const languageOf = (locale) => String(locale || 'en').slice(0, 2);
 // 4 January 1970 was a Sunday: day 0 of a schedule.
 const SUNDAY = Date.UTC(1970, 0, 4);
 const DAY = 24 * 60 * 60 * 1000;
+// Chinese writes no space between words and joins clauses with a full-width comma.
+const JOINERS = Object.freeze({ zh: { word: '', clause: '，' } });
+const joinersOf = (locale) => JOINERS[languageOf(locale)] || { word: ' ', clause: ', ' };
 
 export const listTextOf = (values, locale) =>
-  new Intl.ListFormat(languageOf(locale), { style: 'long', type: 'conjunction' }).format(values);
+  new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(values);
 
 export const dayNameOf = (day, locale) =>
-  new Intl.DateTimeFormat(languageOf(locale), { weekday: 'long', timeZone: 'UTC' }).format(new Date(SUNDAY + day * DAY));
+  new Intl.DateTimeFormat(intlLocaleOf(locale), { weekday: 'long', timeZone: 'UTC' }).format(new Date(SUNDAY + day * DAY));
 
 export function countryNameOf(code, locale) {
   try {
-    return new Intl.DisplayNames([languageOf(locale)], { type: 'region' }).of(code) || code;
+    return new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region' }).of(code) || code;
   } catch (failure) {
     return code;
   }
@@ -82,7 +85,10 @@ export function ruleSummaryOf(rule, { copy, locale }) {
   const ruleTexts = copy.organization.rule;
   const events = rule.events.map((event) => (event === RULE_EVENTS.action ? texts.says.action : texts.says.sign_in));
   const conditions = rule.conditions.map((condition) => conditionTextOf(condition, { texts, ruleTexts, locale })).filter(Boolean);
-  const first = [`${texts.says[rule.effect] || ''} ${events.join(texts.says.and)}`.trim(), ...conditions].join(', ');
+  const joiners = joinersOf(locale);
+  const first = [`${texts.says[rule.effect] || ''}${joiners.word}${events.join(texts.says.and)}`.trim(), ...conditions].join(
+    joiners.clause,
+  );
 
   return sentencesOf([first, rule.exceptAdministrators ? texts.says.exceptAdministrators : '']);
 }

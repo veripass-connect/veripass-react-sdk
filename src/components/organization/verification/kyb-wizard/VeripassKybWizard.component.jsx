@@ -116,8 +116,8 @@ const LoadingFields = ({ label, colors }) => {
 /**
  * Business verification (KYB) wizard. The business enters its data step by step, every change is saved by itself, and
  * on submit Veripass decides the level: `unverified`, `basic` (registered, not verified) or `verified`. The owners and
- * the documents can be left for later. Works as a page (`mode="page"`) or a dialog (`mode="dialog"`), in English and
- * Spanish (`locale`); `ui.copy` replaces any text.
+ * the documents can be left for later. Works as a page (`mode="page"`) or a dialog (`mode="dialog"`), in English,
+ * Spanish and Chinese (`locale`); `ui.copy` replaces any text.
  */
 export const VeripassKybWizard = ({
   organizationId,

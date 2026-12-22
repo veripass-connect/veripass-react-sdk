@@ -77,6 +77,23 @@ person's organization allows, then calls `useAuth().login` and goes to `redirect
 configuration keys and what each one changes are in [docs/transport.md](docs/transport.md); where
 the session lives in the browser is in [docs/session.md](docs/session.md).
 
+## Languages and themes
+
+**Languages.** Every screen speaks English, Spanish and Simplified Chinese. Pass the host's language
+in `locale` (`en`, `es`, `zh`; tags such as `es-CO` or `zh-CN` work too, and any other language
+reads English) and replace any text with `ui.copy`, by the keys of the screen's `*.copy.js`.
+`tests/copy-parity.test.js` fails when a text file lacks a key or a `{placeholder}` in one of the
+three languages. The vault's recovery words stay in the language the phrase was made in: a Chinese
+screen shows the English word list.
+
+**Light, dark and system.** The SDK follows the host: it reads no setting of its own. When the host
+puts `data-bs-theme="dark"` on `<html>` (`@link-loom/react-shell` does it for dark, and for
+"system" when the device is dark), every screen takes the host's Link Loom tokens (`--ll-text-*`,
+`--ll-bg-*`, `--ll-border*`, `--ll-link`), or Veripass's own dark scale in a host without them. In
+light, and in a host without a dark mode, every colour stays as it was. The host's brand still comes
+through `ui.theme` as hex: pass a light brand in dark if the screens should keep contrast. How the
+colours are written is in [docs/styles.md](docs/styles.md#light-dark-and-system).
+
 ## Storybook
 
 ```bash
@@ -253,7 +270,7 @@ Events on `window` (`VERIPASS_VERIFICATION_EVENTS`), both with `detail: { organi
 | `VeripassSignaturePad` | A handwritten signature as strokes: `onUse({ strokes })` |
 | `VeripassSecurityBiometrics` | "Face and voice" of the account security (already inside `VeripassAccountSecurity`) |
 
-Common props: `locale` (`en`, `es`), `ui.theme.brandPrimary`, `ui.copy`, `apiKey`, `environment`, `onEvent({ action, namespace: 'veripass', payload })`. Details in `docs/person-verification.md`.
+Common props: `locale` (`en`, `es`, `zh`), `ui.theme.brandPrimary`, `ui.copy`, `apiKey`, `environment`, `onEvent({ action, namespace: 'veripass', payload })`. Details in `docs/person-verification.md`.
 
 ## Teams and people
 

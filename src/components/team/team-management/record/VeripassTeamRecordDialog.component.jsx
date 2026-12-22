@@ -168,7 +168,7 @@ const MembersTab = ({ team, teams, organization, isReadOnly, look, texts, announ
               <li key={person.id} {...optionProps}>
                 <PeoplePerson person={person} isMuted={person.isMember} colors={colors} />
                 {person.isMember && (
-                  <Box component="span" sx={{ flex: 'none', fontSize: 13, color: '#8a93a2' }}>
+                  <Box component="span" sx={{ flex: 'none', fontSize: 13, color: 'var(--veripass-ui-text-tertiary, #8a93a2)' }}>
                     {copy.record.alreadyMember}
                   </Box>
                 )}
@@ -268,7 +268,7 @@ const DataTab = ({ team, draft, setDraft, error, isReadOnly, look, onDelete }) =
         sx={{
           gap: '12px',
           padding: '12px 14px',
-          border: '1px solid #fecdd3',
+          border: '1px solid var(--veripass-ui-danger-line, #fecdd3)',
           borderRadius: '10px',
           [PEOPLE_DIALOG_NARROW]: { flexWrap: 'wrap', '& > div:first-of-type': { flexBasis: '100%' } },
         }}

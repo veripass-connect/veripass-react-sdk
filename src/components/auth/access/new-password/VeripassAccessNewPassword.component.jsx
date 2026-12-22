@@ -325,7 +325,13 @@ export const VeripassAccessNewPassword = ({
   };
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       <div ref={containerRef}>{views[view]()}</div>
     </VeripassAccessShell>
   );

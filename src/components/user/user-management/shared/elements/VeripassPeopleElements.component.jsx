@@ -19,7 +19,12 @@ export const PEOPLE_DIALOG_NARROW = '@container veripass-dialog (max-width: 480p
 const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const VERIFIED_GREEN = '#0f5f59';
 const IDENTIFIED_AMBER = '#854d0e';
-const DISABLED_LOOK = { border: '1px solid #e2e8f0', backgroundColor: '#f4f6f9', color: '#8a93a2', cursor: 'not-allowed' };
+const DISABLED_LOOK = {
+  border: '1px solid var(--veripass-ui-border, #e2e8f0)',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
+  color: 'var(--veripass-ui-text-disabled, #8a93a2)',
+  cursor: 'not-allowed',
+};
 
 export const visuallyHidden = {
   position: 'absolute',
@@ -125,7 +130,7 @@ export const PeoplePerson = ({ person, size = 32, isMuted = false, fallbackName 
           fontSize: 14,
           lineHeight: '20px',
           fontWeight: 600,
-          color: isMuted ? '#8a93a2' : colors.ink,
+          color: isMuted ? 'var(--veripass-ui-text-tertiary, #8a93a2)' : colors.ink,
           overflowWrap: 'anywhere',
         }}
       >
@@ -134,7 +139,12 @@ export const PeoplePerson = ({ person, size = 32, isMuted = false, fallbackName 
       {person.email && (
         <Box
           component="span"
-          sx={{ fontSize: 13, lineHeight: '18px', color: isMuted ? '#8a93a2' : colors.soft, overflowWrap: 'anywhere' }}
+          sx={{
+            fontSize: 13,
+            lineHeight: '18px',
+            color: isMuted ? 'var(--veripass-ui-text-tertiary, #8a93a2)' : colors.soft,
+            overflowWrap: 'anywhere',
+          }}
         >
           {person.email}
         </Box>
@@ -513,7 +523,7 @@ export const PeopleTable = ({ label, columns, template, narrowTemplate = '1fr', 
         alignItems: 'center',
         padding: '8px 12px',
         borderRadius: '8px',
-        backgroundColor: '#f4f6f9',
+        backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
         [PEOPLE_NARROW]: visuallyHidden,
       }}
     >
@@ -592,7 +602,7 @@ export const PeopleSkeleton = ({ label, rows = 5, height = 44, colors }) => (
       <Box
         key={index}
         aria-hidden="true"
-        sx={{ height, borderRadius: '8px', backgroundColor: index ? colors.subtle : '#f4f6f9' }}
+        sx={{ height, borderRadius: '8px', backgroundColor: index ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
       />
     ))}
   </Box>
@@ -613,7 +623,7 @@ export const PeopleEmpty = ({ icon: Icon, title = '', text, action = null, color
           width: 44,
           height: 44,
           borderRadius: '10px',
-          backgroundColor: tone === 'block' ? '#fff1f2' : colors.tint,
+          backgroundColor: tone === 'block' ? 'var(--veripass-ui-error-bg, #fff1f2)' : colors.tint,
           color: tone === 'block' ? colors.danger : colors.accent,
         }}
       >

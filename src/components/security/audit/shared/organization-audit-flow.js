@@ -2,6 +2,8 @@
  * What the security log of an organization is made of, without a screen: the readers of what the
  * service answers, the filters of the list, how an entry is told and what an export is cut into.
  */
+import { intlLocaleOf } from '../../../../i18n/locale.js';
+
 export const AUDIT_PERMISSION = 'audit.read';
 
 export const AUDIT_ACTIONS = Object.freeze({
@@ -124,7 +126,6 @@ const DAY = 24 * 60 * 60 * 1000;
 const RULE_DENIED = 'access_rule_denied';
 const DATE_INPUT = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
 const nameOf = (value) => (typeof value === 'string' ? value : value?.name || '');
 const textOf = (value) => (typeof value === 'string' ? value : '');
 const numberOf = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : null);
@@ -513,7 +514,7 @@ export function hourOf(moment, { locale = 'en', hasSeconds = false } = {}) {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), {
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), {
     hour: '2-digit',
     minute: '2-digit',
     ...(hasSeconds ? { second: '2-digit' } : {}),
@@ -539,7 +540,7 @@ export function rowMomentOf(moment, { now = Date.now(), locale = 'en' } = {}) {
   }
 
   const isThisYear = new Date(moment).getFullYear() === new Date(now).getFullYear();
-  const day = new Intl.DateTimeFormat(languageOf(locale), {
+  const day = new Intl.DateTimeFormat(intlLocaleOf(locale), {
     day: 'numeric',
     month: 'long',
     ...(isThisYear ? {} : { year: 'numeric' }),
@@ -558,7 +559,7 @@ export function sealDayOf(day, locale = 'en') {
 
   const [, year, month, date] = found.map(Number);
 
-  return new Intl.DateTimeFormat(languageOf(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(year, month - 1, date)),
   );
 }
@@ -569,7 +570,7 @@ export function sealMomentOf(moment, locale = 'en') {
     return { day: '', hour: '' };
   }
 
-  const language = languageOf(locale);
+  const language = intlLocaleOf(locale);
 
   return {
     day: new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(moment)),
@@ -581,7 +582,7 @@ export function sealMomentOf(moment, locale = 'en') {
 
 /** A count as a person reads it ("12,840", "12.840"). */
 export const countOf = (value, locale = 'en') =>
-  new Intl.NumberFormat(languageOf(locale), { useGrouping: 'always', maximumFractionDigits: 0 }).format(Number(value) || 0);
+  new Intl.NumberFormat(intlLocaleOf(locale), { useGrouping: 'always', maximumFractionDigits: 0 }).format(Number(value) || 0);
 
 /* Seals and export */
 

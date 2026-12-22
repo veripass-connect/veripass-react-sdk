@@ -3,6 +3,7 @@ import { IconButton, Tooltip } from '@mui/material';
 import { ContentCopy as ContentCopyIcon, Check as CheckIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
 import { VeripassOrganizationEmptyState } from './VeripassOrganizationEmptyState.component';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -11,11 +12,13 @@ export const VeripassOrganizationMetadataItem = ({
   label = '',
   value = '',
   icon = null,
-  emptyText = 'Not published yet',
+  emptyText = '',
   copyable = false,
   onCopy = () => {},
+  locale = 'en',
   ...props
 }) => {
+  const copy = corporateIdentityCopyOf({ locale });
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -49,10 +52,10 @@ export const VeripassOrganizationMetadataItem = ({
             {value}
           </p>
         ) : (
-          <VeripassOrganizationEmptyState message={emptyText} variant="inline" />
+          <VeripassOrganizationEmptyState message={emptyText} variant="inline" locale={locale} />
         )}
         {copyable && hasValue && (
-          <Tooltip title={copied ? 'Copied' : 'Copy'} arrow placement="top">
+          <Tooltip title={copied ? copy.copied : copy.copy} arrow placement="top">
             <IconButton size="small" onClick={handleCopy} className="veripass-flex-shrink-0" sx={{ padding: '2px', color: THEME_COLORS.textMuted }}>
               {copied ? <CheckIcon sx={{ fontSize: 14, color: THEME_COLORS.success }} /> : <ContentCopyIcon sx={{ fontSize: 14 }} />}
             </IconButton>

@@ -1,4 +1,4 @@
-import { languageOf } from './people-flow.js';
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 
 /** Two-letter codes of the countries and territories of ISO 3166-1. Their names come from the browser, in the language of the screen. */
 const COUNTRY_CODES =
@@ -8,7 +8,7 @@ const COUNTRY_CODES =
 
 /** The countries a field offers: `{ code, name }`, by name in the language of the screen. */
 export function countriesOf(locale = 'en') {
-  const language = languageOf(locale);
+  const language = intlLocaleOf(locale);
 
   try {
     const names = new Intl.DisplayNames([language], { type: 'region' });

@@ -1,7 +1,7 @@
 import { merge } from '../../../auth/access/shared/access.copy.js';
 
 /**
- * The texts of the branding of an organization, in English and in Spanish. A host changes any of
+ * The texts of the branding of an organization, in English, Spanish and Chinese. A host changes any of
  * them through `labels`, with the same keys.
  */
 export const ORGANIZATION_BRANDING_COPY = Object.freeze({
@@ -48,6 +48,28 @@ export const ORGANIZATION_BRANDING_COPY = Object.freeze({
     cancel: 'Cancelar',
     saving: 'Guardando...',
     save: 'Guardar cambios',
+  },
+  zh: {
+    title: '机构品牌',
+    editingMode: '编辑中',
+    cancelEditing: '取消编辑',
+    editBranding: '编辑品牌',
+    finishEditsFirst: '请先保存或取消当前的编辑',
+    officialPalette: '官方配色',
+    primaryLogo: '主标志',
+    coverStyle: '封面',
+    organization: '组织',
+    primary: '主色',
+    accent: '强调色',
+    surface: '底色',
+    deepPurple: '深紫色',
+    mutedTeal: '灰青色',
+    lightGray: '浅灰色',
+    logoUrl: '标志网址',
+    coverUrl: '封面图片网址',
+    cancel: '取消',
+    saving: '正在保存...',
+    save: '保存更改',
   },
 });
 

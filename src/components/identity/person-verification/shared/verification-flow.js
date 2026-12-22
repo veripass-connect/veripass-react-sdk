@@ -4,6 +4,8 @@
  * is built and how large a sample may be.
  */
 
+import { intlLocaleOf, languageOf } from '../../../../i18n/locale.js';
+
 export const VERIFICATION_LEVELS = Object.freeze({ unverified: 'unverified', basic: 'basic', verified: 'verified' });
 
 /** How much Veripass trusts a verified person, as their public profile shows it: one of the three, or none while not verified. */
@@ -143,7 +145,7 @@ export const DATA_ERRORS = Object.freeze({
 });
 
 export const DOCUMENT_SIDES = Object.freeze({ front: 'front', back: 'back' });
-export const DATE_ORDERS = Object.freeze({ dayFirst: 'day_first', monthFirst: 'month_first' });
+export const DATE_ORDERS = Object.freeze({ dayFirst: 'day_first', monthFirst: 'month_first', yearFirst: 'year_first' });
 
 const DATA = VERIFICATION_PARTS.data;
 const DOCUMENT = VERIFICATION_PARTS.document;
@@ -189,7 +191,6 @@ const momentOf = (value) => {
 
   return Number.isFinite(milliseconds) && milliseconds > 0 ? milliseconds : null;
 };
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
 
 /* The case */
 
@@ -435,7 +436,10 @@ export function isSamePerson(entity, user) {
 
 /* Dates */
 
-export const dateOrderOf = (locale) => (languageOf(locale) === 'es' ? DATE_ORDERS.dayFirst : DATE_ORDERS.monthFirst);
+const DATE_ORDER_BY_LANGUAGE = Object.freeze({ es: DATE_ORDERS.dayFirst, zh: DATE_ORDERS.yearFirst });
+
+/** The order a person of the locale types a date in: day first in Spanish, year first in Chinese, month first in English. */
+export const dateOrderOf = (locale) => DATE_ORDER_BY_LANGUAGE[languageOf(locale)] || DATE_ORDERS.monthFirst;
 
 const pad = (value, length = 2) => String(value).padStart(length, '0');
 const isRealDate = (iso) => {
@@ -444,6 +448,19 @@ const isRealDate = (iso) => {
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso;
 };
 
+/* The three parts of a typed date, by the order the person types them in. */
+const DATE_PARTS_OF = Object.freeze({
+  [DATE_ORDERS.dayFirst]: ([day, month, year]) => ({ day, month, year }),
+  [DATE_ORDERS.monthFirst]: ([month, day, year]) => ({ day, month, year }),
+  [DATE_ORDERS.yearFirst]: ([year, month, day]) => ({ day, month, year }),
+});
+
+const DATE_TEXT_OF = Object.freeze({
+  [DATE_ORDERS.dayFirst]: ({ day, month, year }) => `${day}/${month}/${year}`,
+  [DATE_ORDERS.monthFirst]: ({ day, month, year }) => `${month}/${day}/${year}`,
+  [DATE_ORDERS.yearFirst]: ({ day, month, year }) => `${year}/${month}/${day}`,
+});
+
 /** A date typed with slashes, dashes or dots as `YYYY-MM-DD`, or '' when it is not a day that exists. */
 export function toIsoDate(text, order = DATE_ORDERS.dayFirst) {
   const parts = String(text ?? '')
@@ -451,12 +468,16 @@ export function toIsoDate(text, order = DATE_ORDERS.dayFirst) {
     .split(/[/.\-\s]+/)
     .filter(Boolean);
 
-  if (parts.length !== 3 || !parts.every((part) => /^\d+$/.test(part)) || parts[2].length !== 4) {
+  if (parts.length !== 3 || !parts.every((part) => /^\d+$/.test(part))) {
     return '';
   }
 
-  const [first, second, year] = parts;
-  const [day, month] = order === DATE_ORDERS.monthFirst ? [second, first] : [first, second];
+  const { day, month, year } = (DATE_PARTS_OF[order] || DATE_PARTS_OF[DATE_ORDERS.dayFirst])(parts);
+
+  if (year.length !== 4) {
+    return '';
+  }
+
   const iso = `${year}-${pad(month)}-${pad(day)}`;
 
   return isRealDate(iso) ? iso : '';
@@ -472,7 +493,7 @@ export function fromIsoDate(iso, order = DATE_ORDERS.dayFirst) {
 
   const [, year, month, day] = match;
 
-  return order === DATE_ORDERS.monthFirst ? `${month}/${day}/${year}` : `${day}/${month}/${year}`;
+  return (DATE_TEXT_OF[order] || DATE_TEXT_OF[DATE_ORDERS.dayFirst])({ day, month, year });
 }
 
 /** Whole years between a birth date (`YYYY-MM-DD`) and `now`, in UTC as the service counts them. */
@@ -495,7 +516,7 @@ export function longDayOf(value, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), { dateStyle: 'long', ...(isIso ? { timeZone: 'UTC' } : {}) }).format(
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long', ...(isIso ? { timeZone: 'UTC' } : {}) }).format(
     new Date(milliseconds),
   );
 }
@@ -504,7 +525,7 @@ export function longDayOf(value, locale = 'en') {
 
 const countryNameOf = (code, locale) => {
   try {
-    return new Intl.DisplayNames([languageOf(locale)], { type: 'region' }).of(String(code).toUpperCase()) || '';
+    return new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region' }).of(String(code).toUpperCase()) || '';
   } catch (failure) {
     return '';
   }

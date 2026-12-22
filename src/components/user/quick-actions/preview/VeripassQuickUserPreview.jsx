@@ -109,7 +109,7 @@ const OpenAccountButton = ({ person, look, onNavigate, onOpened }) => {
  * @param {Function} [props.onNavigate] Called with `('account', id)` to open the account. Without it the browser goes to the page of the account in the portal.
  * @param {Function} [props.setIsOpen] Called with `false` to close the place it is shown in. Without it "Close" is not drawn.
  * @param {{ theme: Object, copy: Object }} [props.ui]
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ id: string, name: string }} [props.organization] The organization of who looks, when the host knows it.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.apiKey]

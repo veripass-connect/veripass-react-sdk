@@ -38,7 +38,7 @@ A hook answers the state and the actions without drawing anything. A component i
 the approved look. A host that draws its own screen and keeps only the capture takes
 `FaceCaptureStage`, `VoiceCaptureStage` and `SignaturePad`, which draw what their hook answers.
 
-Texts: `PERSON_VERIFICATION_COPY`, `personVerificationCopyOf` (`en`, `es`);
+Texts: `PERSON_VERIFICATION_COPY`, `personVerificationCopyOf` (`en`, `es`, `zh`);
 `SECURITY_BIOMETRICS_COPY`, `securityBiometricsCopyOf` for the group of the account. The names of
 levels, parts, events and limits are in `shared/verification-flow.js` (`VERIFICATION_LEVELS`,
 `VERIFICATION_PARTS`, `VERIFICATION_EVENTS`, `SAMPLE_LIMITS`, `SIGNATURE_LIMITS`).

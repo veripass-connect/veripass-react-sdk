@@ -3,12 +3,12 @@ import styled from 'styled-components';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 const CardContainer = styled('article')(({ $selected, $customTheme }) => ({
-  border: `1px solid ${$selected ? $customTheme?.brandPrimary || '#000000' : '#e2e8f0'}`,
+  border: `1px solid ${$selected ? $customTheme?.brandPrimary || '#000000' : 'var(--veripass-ui-border, #e2e8f0)'}`,
   borderRadius: '8px',
   padding: '16px 20px',
   cursor: 'pointer',
   transition: 'all 0.2s ease-in-out',
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--veripass-ui-bg-surface, #ffffff)',
   display: 'flex',
   alignItems: 'center',
   flexDirection: 'row',
@@ -18,23 +18,23 @@ const CardContainer = styled('article')(({ $selected, $customTheme }) => ({
 }));
 
 const CardIconWrapper = styled('figure')({
-  color: '#1e293b',
+  color: 'var(--veripass-ui-text-primary, #1e293b)',
   width: '40px',
   height: '40px',
   borderRadius: '50%',
-  backgroundColor: '#f8fafc',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f8fafc)',
   flexShrink: 0,
 });
 
 const CardTitle = styled('h6')({
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontSize: '0.95rem',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const CardDescription = styled('p')({
   fontSize: '0.8rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 

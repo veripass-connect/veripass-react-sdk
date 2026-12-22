@@ -39,7 +39,7 @@ const EMPTY_FORM = { firstName: '', lastName: '', email: '', password: '', hasAc
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showTitle`, `termsUrl`, `privacyUrl`, `loginUrl`, `onLoginClick`.
- * @param {string} [props.locale='en'] Language of the texts (`en`, `es`).
+ * @param {string} [props.locale='en'] Language of the texts (`en`, `es`, `zh`).
  * @param {{ name?: string, logoSrc?: string, slogan?: string }} [props.organization]
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
@@ -362,7 +362,13 @@ export const VeripassAccessSignUp = ({
   }
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       {views[view]()}
     </VeripassAccessShell>
   );

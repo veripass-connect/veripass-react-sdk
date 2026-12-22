@@ -3,6 +3,8 @@
  * which way a person may prove who they are, and how a session, a device or a date is told.
  */
 
+import { intlLocaleOf } from '../../../../i18n/locale.js';
+
 export const SECURITY_SECTIONS = Object.freeze({
   password: 'password',
   passkeys: 'passkeys',
@@ -52,6 +54,8 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const RELATIVE_LIMIT_DAYS = 7;
 const ACTIVE_NOW_MILLISECONDS = 5 * MINUTE;
+const CJK_END = /[\u3000-\u9fff\uff00-\uffef]$/;
+const CJK_START = /^[\u3000-\u9fff\uff00-\uffef]/;
 
 const BROWSERS = [
   { name: 'Edge', pattern: /\bEdg(e|A|iOS)?\// },
@@ -72,7 +76,6 @@ const SYSTEMS = [
   { name: 'Linux', pattern: /\bLinux\b/ },
 ];
 
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
 const statusOf = (answer) => Number(answer?.status) || 0;
 const nameOf = (value) => (typeof value === 'string' ? value : value?.name || '');
 const momentOf = (value) => {
@@ -223,13 +226,23 @@ export const isPasswordProof = (method) => [PROOF_METHODS.password, PROOF_METHOD
 
 export const isSentProof = (method) => [PROOF_METHODS.emailCode, PROOF_METHODS.phoneCode].includes(method);
 
-/** Several short sentences as one line: a piece that already ends in a full stop ("Acme S.A.S.") does not get a second one. */
+/**
+ * Several short sentences as one line: a piece that already ends in a full stop ("Acme S.A.S.") does not get a second one.
+ * Chinese pieces are joined with a full-width stop and no space.
+ */
 export const sentencesOf = (pieces = []) =>
   pieces
     .map((piece) => String(piece ?? '').trim())
     .filter(Boolean)
-    .map((piece, index, all) => (index < all.length - 1 ? piece.replace(/\.$/, '') : piece))
-    .join('. ');
+    .reduce((line, piece) => {
+      if (!line) {
+        return piece;
+      }
+
+      const head = line.replace(/[.。]$/, '');
+
+      return CJK_END.test(head) || CJK_START.test(piece) ? `${head}。${piece}` : `${head}. ${piece}`;
+    }, '');
 
 /** The browser and the system a session or a device says it is, or empty strings when it does not say. */
 export function deviceOf(userAgent = '') {
@@ -252,7 +265,7 @@ export function countryOf(code, locale = 'en') {
   }
 
   try {
-    return new Intl.DisplayNames([languageOf(locale)], { type: 'region' }).of(cleaned) || '';
+    return new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region' }).of(cleaned) || '';
   } catch (failure) {
     return '';
   }
@@ -262,7 +275,7 @@ export function countryOf(code, locale = 'en') {
 export function dayOf(moment, locale = 'en') {
   const milliseconds = momentOf(moment);
 
-  return milliseconds ? new Intl.DateTimeFormat(languageOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds)) : '';
+  return milliseconds ? new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds)) : '';
 }
 
 /**
@@ -277,7 +290,7 @@ export function whenOf(moment, { now = Date.now(), locale = 'en' } = {}) {
   }
 
   const elapsed = Math.max(0, now - milliseconds);
-  const relative = new Intl.RelativeTimeFormat(languageOf(locale), { numeric: 'auto' });
+  const relative = new Intl.RelativeTimeFormat(intlLocaleOf(locale), { numeric: 'auto' });
 
   if (elapsed < HOUR) {
     return { kind: 'relative', text: relative.format(-Math.max(1, Math.round(elapsed / MINUTE)), 'minute') };
@@ -377,7 +390,7 @@ export function phraseOf(things = [], locale = 'en') {
   const lowered = things.map((thing) => String(thing).charAt(0).toLowerCase() + String(thing).slice(1));
 
   try {
-    return new Intl.ListFormat(languageOf(locale), { style: 'long', type: 'conjunction' }).format(lowered);
+    return new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(lowered);
   } catch (failure) {
     return lowered.join(', ');
   }

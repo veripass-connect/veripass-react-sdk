@@ -15,24 +15,24 @@ export const THEME_COLORS = {
   warning: '#F59E0B',
   warningDark: '#92400E',
   purple: '#8B5CF6',
-  textPrimary: '#1e293b',
-  textSecondary: '#6B7280',
-  textMuted: '#94a3b8',
-  textBody: '#374151', // Gray 700 (long-form paragraphs)
-  textBodyMuted: '#4B5563', // Gray 600 (secondary paragraphs)
-  textStrong: '#111827', // Gray 900 (active toggle / card titles)
+  textPrimary: 'var(--veripass-ui-text-primary, #1e293b)',
+  textSecondary: 'var(--veripass-ui-text-secondary, #6B7280)',
+  textMuted: 'var(--veripass-ui-text-tertiary, #94a3b8)',
+  textBody: 'var(--veripass-ui-text-primary, #374151)', // Gray 700 (long-form paragraphs)
+  textBodyMuted: 'var(--veripass-ui-text-secondary, #4B5563)', // Gray 600 (secondary paragraphs)
+  textStrong: 'var(--veripass-ui-text-primary, #111827)', // Gray 900 (active toggle / card titles)
   white: '#FFFFFF',
-  surfacePrimary: '#ffffff',
-  surfaceSecondary: '#E5E7EB',
-  surfaceLight: '#f8fafc',
-  surfaceCard: '#F9FAFB', // Gray 50 (inset cards, soft row borders)
-  surfaceMuted: '#F5F7F9', // Detail shell meta band background
-  surfaceTrack: '#F3F4F6', // Gray 100 (progress tracks, subtle borders)
-  surfaceToggle: '#E2E4E8',
-  border: '#e2e8f0',
-  borderLight: '#f1f5f9',
-  borderMuted: '#E5E7EB', // Gray 200 borders
-  borderDashed: '#D1D5DB', // Gray 300 dashed borders
+  surfacePrimary: 'var(--veripass-ui-bg-surface, #ffffff)',
+  surfaceSecondary: 'var(--veripass-ui-border, #E5E7EB)',
+  surfaceLight: 'var(--veripass-ui-bg-muted, #f8fafc)',
+  surfaceCard: 'var(--veripass-ui-bg-muted, #F9FAFB)', // Gray 50 (inset cards, soft row borders)
+  surfaceMuted: 'var(--veripass-ui-bg-muted, #F5F7F9)', // Detail shell meta band background
+  surfaceTrack: 'var(--veripass-ui-bg-muted, #F3F4F6)', // Gray 100 (progress tracks, subtle borders)
+  surfaceToggle: 'var(--veripass-ui-bg-selected, #E2E4E8)',
+  border: 'var(--veripass-ui-border, #e2e8f0)',
+  borderLight: 'var(--veripass-ui-border, #f1f5f9)',
+  borderMuted: 'var(--veripass-ui-border, #E5E7EB)', // Gray 200 borders
+  borderDashed: 'var(--veripass-ui-border-strong, #D1D5DB)', // Gray 300 dashed borders
   verified: '#30BBB7',
   verifiedBg: '#f0fdfa',
   pendingBg: '#fffbeb',

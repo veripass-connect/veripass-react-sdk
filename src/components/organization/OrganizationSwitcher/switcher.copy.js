@@ -1,7 +1,7 @@
 import { merge } from '../../auth/access/shared/access.copy.js';
 
 /**
- * Texts of the organization switcher, per locale. A host picks the language with the `locale` prop
+ * Texts of the organization switcher, per locale (`en`, `es`, `zh`). A host picks the language with the `locale` prop
  * (`en` by default) and replaces any text with `ui.copy`, by the same keys. `{name}` marks are filled
  * by `fill`: `{organization}` is the organization the text is about, `{active}` the one the person is
  * in, `{count}` a number.
@@ -66,6 +66,36 @@ export const SWITCHER_COPY = {
     fixedMode: 'Contexto fijo',
     fixedModeDescription: 'Trabajar dentro de una organización',
     fixedContextLabel: 'Contexto fijo',
+  },
+  zh: {
+    switchOrganization: '切换组织',
+    triggerCondensed: '组织：{organization}。切换',
+    organizations: '组织',
+    searchOrganizations: '搜索组织',
+    current: '当前',
+    recent: '最近',
+    all: '全部',
+    allCount: '全部（{count}）',
+    manage: '管理',
+    noOrganizations: '没有叫这个名字的组织。',
+    noneYet: '还没有组织。',
+    loading: '正在加载你的组织',
+    changing: '正在切换到 {organization}',
+    switchFailed: '无法切换到 {organization}。你仍在 {active}。',
+    loadFailed: '无法加载组织。请关闭后重试。',
+    createOrganization: '创建组织',
+    seeAll: '查看我的所有组织',
+    pendingIn: '{count} 项待处理',
+    defaultOrganization: '组织',
+    defaultRole: '成员',
+    myAccount: '我的账户',
+    adminModes: '你以管理员身份工作的范围',
+    globalAdministratorRole: '全局管理员',
+    globalMode: '全局',
+    globalModeDescription: '在所有组织中工作',
+    fixedMode: '固定上下文',
+    fixedModeDescription: '在单个组织内工作',
+    fixedContextLabel: '固定上下文',
   },
 };
 

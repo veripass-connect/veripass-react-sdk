@@ -116,7 +116,7 @@ the guided "create an organization" and "create a person" dialogs are built on i
 `src/components/organization/verification/kyb-wizard/`: `VeripassKybWizard.component.jsx` (loading,
 saving, moving between steps, sending, the results), `kyb-wizard.helpers.js` (pure: the draft, what
 each step misses, what stops "Continue", the payload of each step, the level it would get),
-`kyb-wizard.copy.js` (`en`, `es`), `isic-catalog.js`, `steps/` (one file per step) and `shared/`
+`kyb-wizard.copy.js` (`en`, `es`, `zh`), `isic-catalog.js`, `steps/` (one file per step) and `shared/`
 (`KybSelect`, `KybCountrySelect`, `KybElements`: the grid of fields, the "why" line, a soft block,
 an error line).
 

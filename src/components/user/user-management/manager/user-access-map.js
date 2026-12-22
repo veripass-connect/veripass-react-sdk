@@ -2,6 +2,7 @@
  * What a person can do and why, without React: their organizations, the roles they hold in each
  * and what a role allows. Everything is read from lists asked once, never one request per row.
  */
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 import { momentOf } from '../shared/people-flow.js';
 
 /** The roles every organization is born with: they reach the whole organization, not one application. */
@@ -69,7 +70,7 @@ export function accessMapOf({ memberships = [], assignments = [], locale = 'en' 
 
   return [...organizations.values()]
     .filter((organization) => organization.id)
-    .sort((left, right) => left.name.localeCompare(right.name, locale, { sensitivity: 'base' }));
+    .sort((left, right) => left.name.localeCompare(right.name, intlLocaleOf(locale), { sensitivity: 'base' }));
 }
 
 /** How many roles a person holds in an organization and in how many applications. */

@@ -166,7 +166,13 @@ export const VeripassAccessFederatedReturn = ({
   const finalSignInUrl = ui?.signInUrl || signInUrl || '#';
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       {status === STATUSES.working ? (
         <AccessStack gap={20}>
           <AccessSpinner label={copy.common.loading} colors={colors} />

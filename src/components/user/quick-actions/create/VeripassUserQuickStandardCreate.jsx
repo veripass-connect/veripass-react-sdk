@@ -109,7 +109,7 @@ const useCreate = ({ ui, locale, services, apiKey, environment, organization, se
  * @component
  * @param {Object} props
  * @param {{ showHeader: boolean, theme: Object, copy: Object }} [props.ui] `showHeader` draws the title and its sentence.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ id: string, name: string }} [props.organization] The organization the person is left a member of. Without
  *   it the form only creates the account and the host adds it where it belongs.
  * @param {boolean} [props.sendsSignInEmail=true] Sends a new account the link to create its password.

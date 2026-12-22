@@ -50,7 +50,7 @@ const ProgressStepContainer = styled('div')({
 const ProgressText = styled('span')(
   ({ $isLast, $duration }) => css`
     font-size: 0.875rem;
-    color: #64748b;
+    color: var(--veripass-ui-text-secondary, #64748b);
     font-weight: 500;
     position: absolute;
     font-family:

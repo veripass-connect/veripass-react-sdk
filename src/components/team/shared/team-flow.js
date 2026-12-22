@@ -2,6 +2,7 @@
  * What the team screens decide, without React: how teams, their memberships and the people of an
  * organization are put together, who leads, who can still be added and what a new team needs.
  */
+import { intlLocaleOf } from '../../../i18n/locale.js';
 import { foldText, matchesText } from '../../user/user-management/shared/people-flow.js';
 import { SCOPE_KINDS, roleNameOf, roleScopeOf } from '../../user/user-management/manager/user-access-map.js';
 
@@ -75,7 +76,7 @@ export function membersOf({ teamId, memberships = [], people = [], locale = 'en'
     .sort(
       (left, right) =>
         Number(right.role === TEAM_ROLES.lead) - Number(left.role === TEAM_ROLES.lead) ||
-        left.person.name.localeCompare(right.person.name, locale, { sensitivity: 'base' }),
+        left.person.name.localeCompare(right.person.name, intlLocaleOf(locale), { sensitivity: 'base' }),
     );
 }
 
@@ -100,7 +101,9 @@ export function teamRolesOf({ assignments = [], detail = null, locale = 'en' } =
     ]);
   });
 
-  byTeam.forEach((roles) => roles.sort((left, right) => left.name.localeCompare(right.name, locale, { sensitivity: 'base' })));
+  byTeam.forEach((roles) =>
+    roles.sort((left, right) => left.name.localeCompare(right.name, intlLocaleOf(locale), { sensitivity: 'base' })),
+  );
 
   return byTeam;
 }
@@ -162,7 +165,7 @@ export function teamRowsOf({ teams = [], memberships = [], people = [], roles = 
         leader: members.find((member) => member.role === TEAM_ROLES.lead)?.person || null,
       };
     })
-    .sort((left, right) => left.name.localeCompare(right.name, locale, { sensitivity: 'base' }));
+    .sort((left, right) => left.name.localeCompare(right.name, intlLocaleOf(locale), { sensitivity: 'base' }));
 }
 
 export const matchesTeam = (row, search = '') => matchesText([row.name, row.slug, row.description], search);

@@ -3,6 +3,8 @@ import React from 'react';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { PeopleField } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
+import { intlLocaleOf } from '../../../../../i18n/locale.js';
+
 import { KybCountrySelect } from '../shared/KybCountrySelect.component';
 import { KybGrid, KybWhy } from '../shared/KybElements.component';
 import { localize, taxIdProblem, formatTaxId, filled, INFORMAL_LEGAL_FORM } from '../kyb-wizard.helpers';
@@ -13,7 +15,7 @@ export const countryNameOf = (countryCode, locale = 'en') => {
   }
 
   try {
-    return new Intl.DisplayNames([locale], { type: 'region' }).of(countryCode) || countryCode;
+    return new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region' }).of(countryCode) || countryCode;
   } catch (error) {
     return countryCode;
   }
@@ -24,7 +26,7 @@ const verifiedCountriesOf = (packs, locale) => {
   const names = (packs || []).map((item) => countryNameOf(item.country_code, locale)).filter(Boolean);
 
   try {
-    return new Intl.ListFormat([locale], { style: 'long', type: 'conjunction' }).format(names);
+    return new Intl.ListFormat([intlLocaleOf(locale)], { style: 'long', type: 'conjunction' }).format(names);
   } catch (error) {
     return names.join(', ');
   }

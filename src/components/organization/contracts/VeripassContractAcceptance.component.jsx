@@ -3,6 +3,7 @@ import { Button, Checkbox, FormControlLabel } from '@mui/material';
 import { Gavel as GavelIcon, CheckCircle as AcceptedIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
 import { VeripassContractViewer } from './VeripassContractViewer.component';
+import { contractsCopyOf, fillContractsCopy } from './contracts.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -21,8 +22,10 @@ export const VeripassContractAcceptance = ({
   isAccepting = false,
   environment = 'production',
   apiKey = '',
+  locale = 'en',
   ...props
 }) => {
+  const copy = contractsCopyOf({ locale, copy: ui?.copy });
   // UI States
   const [checkedContracts, setCheckedContracts] = useState({});
   const [viewerContract, setViewerContract] = useState(null);
@@ -59,8 +62,8 @@ export const VeripassContractAcceptance = ({
     return (
       <div className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-text-center veripass-py-4" {...props}>
         <AcceptedIcon sx={{ fontSize: 48, color: THEME_COLORS.success, mb: 1 }} />
-        <h6 className="veripass-fw-bold veripass-mb-1" style={{ color: THEME_COLORS.textPrimary }}>All contracts accepted</h6>
-        <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.8rem' }}>You have accepted all required contracts and agreements.</p>
+        <h6 className="veripass-fw-bold veripass-mb-1" style={{ color: THEME_COLORS.textPrimary }}>{copy.allAccepted}</h6>
+        <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.8rem' }}>{copy.allAcceptedBody}</p>
       </div>
     );
   }
@@ -71,9 +74,9 @@ export const VeripassContractAcceptance = ({
         <GavelIcon sx={{ fontSize: 20, color: THEME_COLORS.warning }} />
         <div>
           <h6 className="veripass-fw-bold veripass-mb-0" style={{ color: THEME_COLORS.textPrimary }}>
-            {pendingContracts.length} contract{pendingContracts.length > 1 ? 's' : ''} pending acceptance
+            {fillContractsCopy(pendingContracts.length > 1 ? copy.pendingMany : copy.pendingOne, { count: pendingContracts.length })}
           </h6>
-          <small className="veripass-text-muted" style={{ fontSize: '0.75rem' }}>Review and accept the following agreements to continue.</small>
+          <small className="veripass-text-muted" style={{ fontSize: '0.75rem' }}>{copy.reviewBody}</small>
         </div>
       </div>
 
@@ -91,7 +94,7 @@ export const VeripassContractAcceptance = ({
               }
               label={
                 <span style={{ fontSize: '0.8rem', color: THEME_COLORS.textPrimary }}>
-                  {contract.name || 'Untitled Contract'}
+                  {contract.name || copy.untitled}
                   <small className="veripass-text-muted veripass-ms-2" style={{ fontSize: '0.7rem' }}>v{contract.version || '1.0'}</small>
                 </span>
               }
@@ -102,7 +105,7 @@ export const VeripassContractAcceptance = ({
                 onClick={(e) => { e.stopPropagation(); handleReadContract(contract); }}
                 sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary, fontSize: '0.7rem', minWidth: 'auto' }}
               >
-                Read
+                {copy.read}
               </Button>
             )}
           </div>
@@ -124,7 +127,7 @@ export const VeripassContractAcceptance = ({
           '&.Mui-disabled': { backgroundColor: THEME_COLORS.surfaceSecondary },
         }}
       >
-        {isAccepting ? 'Accepting...' : 'Accept all contracts'}
+        {isAccepting ? copy.accepting : copy.acceptAll}
       </Button>
 
       <VeripassContractViewer
@@ -134,6 +137,8 @@ export const VeripassContractAcceptance = ({
         itemOnAction={handleViewerAction}
         environment={environment}
         apiKey={apiKey}
+        locale={locale}
+        ui={{ copy: ui?.copy }}
       />
     </div>
   );

@@ -28,7 +28,7 @@ where all of them always are. Source in `src/components/security/account/`.
 
 A hook answers the state and the actions without drawing anything, for a product that wants its own
 interface. A section component is that hook plus the approved look. Texts: `SECURITY_COPY`,
-`securityCopyOf` (`en`, `es`). Names of the sections: `SECURITY_SECTIONS`.
+`securityCopyOf` (`en`, `es`, `zh`). Names of the sections: `SECURITY_SECTIONS`.
 
 ```jsx
 import { VeripassAccountSecurity, SECURITY_SECTIONS } from '@veripass/react-sdk';

@@ -167,7 +167,7 @@ const Panel = ({ organizationId, organizationName, sections, defaultOpen, look, 
  * @param {string[]} [props.sections] Which sections it shows, of `APPLICATION_SECTIONS`. All by default.
  * @param {string} [props.defaultOpen] A section opened from the start.
  * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=true] Draws the page behind the panel. False when the host already has one.
  * @param {boolean} [props.hasHeading=true] Draws the title and its sentence. False when the host has its own.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).

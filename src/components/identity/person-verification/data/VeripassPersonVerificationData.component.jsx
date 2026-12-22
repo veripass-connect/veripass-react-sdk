@@ -195,7 +195,7 @@ export const PersonVerificationDataStep = ({ state, copy, colors, progress = nul
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.
  * @param {string} [props.environment] Environment of the services.

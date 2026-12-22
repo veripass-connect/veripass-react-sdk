@@ -335,7 +335,7 @@ export const FaceCaptureStep = ({
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Object} [props.media] Stand-in of the camera (tests, stories).
  * @param {Function} [props.poseDetector] A model of poses of the host. See `useFaceCapture`.

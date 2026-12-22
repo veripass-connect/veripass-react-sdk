@@ -3,6 +3,7 @@
  * texts of the screen and of what the entry holds. Nothing here asks the service.
  */
 import { fill } from '../../../auth/access/shared/access.copy.js';
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 import { countryOf, dayOf, deviceOf } from '../../account/shared/security-flow.js';
 
 import {
@@ -18,11 +19,10 @@ import {
   whoOf,
 } from './organization-audit-flow.js';
 
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
 
 /** Some names as a sentence lists them ("ES256 and ML-DSA-65"). */
 export const listTextOf = (items = [], locale = 'en') =>
-  new Intl.ListFormat(languageOf(locale), { style: 'long', type: 'conjunction' }).format(items.filter(Boolean));
+  new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(items.filter(Boolean));
 
 /** What happened, as the list says it. */
 export function whatTextOf(entry, texts, { titles = {} } = {}) {

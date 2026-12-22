@@ -4,18 +4,18 @@ export const SectionCard = styled.section`
   ${(props) =>
     props.$showShell
       ? `
-    border: 1px solid #f2f2f2;
+    border: 1px solid var(--veripass-ui-border, #f2f2f2);
     border-radius: 8px;
     padding: 2.25rem;
     box-shadow: 0 0.75rem 6rem rgba(56, 65, 74, 0.03);
-    background: #ffffff;
+    background: var(--veripass-ui-bg-surface, #ffffff);
   `
       : ''}
 `;
 
 export const SectionDivider = styled.hr`
   border: 0;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--veripass-ui-border, #f1f5f9);
   margin: 1.5rem 0;
 `;
 
@@ -29,13 +29,13 @@ export const LabelText = styled.span`
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--veripass-ui-text-secondary, #64748b);
 `;
 
 export const ValueText = styled.span`
   font-size: 0.95rem;
   font-weight: 500;
-  color: #1e293b;
+  color: var(--veripass-ui-text-primary, #1e293b);
 `;
 
 export const NAMESPACE = 'veripass-corporate-identity';

@@ -1,7 +1,10 @@
+import { languageOf } from '../../../../i18n/locale.js';
+
 /**
- * Texts of the access screens, per locale. A host picks the language with the `locale` prop (`en`
- * by default) and replaces any text with `ui.copy`, which has the same shape. An unknown locale
- * falls back to its two-letter base and then to English. `{name}` marks are filled by `fill`.
+ * Texts of the access screens, per locale (`en`, `es`, `zh`). A host picks the language with the
+ * `locale` prop (`en` by default) and replaces any text with `ui.copy`, which has the same shape. A
+ * locale is read by its language ('es-CO' reads Spanish); an unknown one reads English. `{name}`
+ * marks are filled by `fill`.
  */
 export const ACCESS_COPY = {
   en: {
@@ -28,6 +31,7 @@ export const ACCESS_COPY = {
       useAnotherMethod: 'Use another method',
       useAnotherAccount: 'Sign in with another account',
       backToSignIn: 'Back to sign in',
+      poweredBy: 'Powered by',
     },
     signIn: {
       title: 'Sign in',
@@ -233,6 +237,7 @@ export const ACCESS_COPY = {
       useAnotherMethod: 'Usar otro método',
       useAnotherAccount: 'Entrar con otra cuenta',
       backToSignIn: 'Volver al inicio de sesión',
+      poweredBy: 'Con la tecnología de',
     },
     signIn: {
       title: 'Inicia sesión',
@@ -415,6 +420,211 @@ export const ACCESS_COPY = {
       signUpFailed: 'No pudimos crear la cuenta. Si ya tienes una, inicia sesión.',
     },
   },
+  zh: {
+    common: {
+      email: '电子邮箱',
+      emailPlaceholder: 'name@company.com',
+      password: '密码',
+      showPassword: '显示密码',
+      hidePassword: '隐藏密码',
+      continue: '继续',
+      verify: '验证',
+      change: '更改',
+      or: '或',
+      loading: '正在加载',
+      codeLabel: '6 位验证码',
+      digit: '第 {position} 位',
+      resendIn: '没有收到？{time} 后可以重新获取',
+      resend: '重新发送验证码',
+      firstName: '名字',
+      lastName: '姓氏',
+      signIn: '登录',
+      ruleMet: '已满足',
+      rulePending: '未满足',
+      useAnotherMethod: '使用其他方式',
+      useAnotherAccount: '使用其他账号登录',
+      backToSignIn: '返回登录',
+      poweredBy: '技术支持',
+    },
+    signIn: {
+      title: '登录',
+      identifyLead: '输入你的电子邮箱以继续。',
+      noAccount: '还没有账号？',
+      createAccount: '创建账号',
+      withPasskey: '使用通行密钥登录',
+      passkeyHint: '使用此设备的指纹、面容或 PIN。',
+      orPassword: '或使用密码',
+      forgotPassword: '忘记密码？',
+      submit: '登录',
+      sendCode: '通过邮件给我发送验证码',
+      orContinueWith: '或通过以下方式继续',
+      continueWith: '通过 {provider} 继续',
+      organizationProvider: '单点登录',
+      passwordOf: '使用哪个密码登录',
+      veripass: 'Veripass',
+      veripassPassword: 'Veripass 密码',
+      directory: '组织目录',
+      directoryPassword: '目录密码',
+      directoryUser: '目录用户名',
+      directoryHelp: '就是你登录工作电脑时使用的密码。Veripass 不会保存它。',
+      directoryForgot: '如果忘记了，请联系 {organization} 的目录管理员重置。',
+      directoryOnly: '{organization} 使用其目录密码登录。',
+      yourOrganization: '你的组织',
+      retry: '重试',
+    },
+    code: {
+      title: '查看你的邮箱',
+      lead: '我们已向 {destination} 发送 6 位验证码，10 分钟内有效。',
+    },
+    second: {
+      title: '两步验证',
+      authenticatorLead: '输入身份验证器应用中的验证码。',
+      emailLead: '输入我们发送到 {destination} 的 6 位验证码。',
+      phoneLead: '输入我们发送到 {destination} 的 6 位验证码。',
+      passkeyLead: '使用此设备的指纹、面容或 PIN 确认。',
+      recoveryLead: '输入你开启两步验证时保存的恢复码之一。每个恢复码只能使用一次。',
+      passwordLead: '输入密码以完成登录。',
+      usePasskey: '使用通行密钥确认',
+      recoveryLabel: '恢复码',
+      others: '其他验证方式',
+      methods: {
+        authenticator: { title: '身份验证器应用', hint: '应用中的 6 位验证码' },
+        passkey: { title: '通行密钥', hint: '此设备的指纹、面容或 PIN' },
+        email_code: { title: '邮件验证码', hint: '发送到 {destination}' },
+        phone_code: { title: '短信验证码', hint: '发送到 {destination}' },
+        recovery_code: { title: '恢复码', hint: '你保存的恢复码之一' },
+        password: { title: '密码', hint: '你的账号密码' },
+        approval: { title: '在 veripass.me 中批准', hint: '我们会向你的手机发送通知' },
+      },
+    },
+    approval: {
+      title: '在手机上批准',
+      lead: '在手机上打开 veripass.me，点按这个数字。',
+      numberLabel: '数字 {number}',
+      waiting: '正在等待你的回应，{time} 后过期',
+      closedHint: '即使 veripass.me 已关闭，我们也会通知你。',
+      requesting: '正在发送请求',
+      otherMethod: '使用其他方式',
+      deniedTitle: '未获批准',
+      deniedLead: '此次登录在 veripass.me 中被拒绝，或点按了其他数字。',
+      deniedNotice: '你没有登录成功。如果是你本人，请重新请求批准或使用其他方式。',
+      again: '重新请求批准',
+      expiredTitle: '请求已过期',
+      expiredLead: '2 分钟内没有在 veripass.me 中收到回应。',
+      failed: '无法发送请求。请重试或使用其他方式。',
+    },
+    proveEmail: {
+      title: '确认这个邮箱属于你',
+      lead: '密码正确。登录前，请输入我们发送到 {destination} 的 6 位验证码。只需验证这一次。',
+      submit: '确认并登录',
+    },
+    providerOnly: {
+      notice: '{organization} 使用自己的身份提供商登录。',
+      noticeUnnamed: '你的组织使用自己的身份提供商登录。',
+      hint: '我们会带你前往你所在组织的登录页面。',
+    },
+    notRegistered: {
+      title: '你的账号暂时无法访问 {application}',
+      lead: '你已用 Veripass 账号成功登录，但此应用只接受其组织登记的人员。你的账号没有任何变动。',
+      hint: '请联系 {organization} 的管理员，用这个邮箱为你开通 {application} 的访问权限：',
+      thisApplication: '此应用',
+    },
+    denied: {
+      title: '无法从这里登录',
+      lead: '邮箱和密码正确，但你所在组织的访问规则不允许此次登录。',
+      hint: '可能与网络、国家/地区、时间或设备有关。如果你认为这是误判，请联系你所在组织的管理员。',
+    },
+    signUp: {
+      title: '创建账号',
+      lead: '一个身份，通行你所有的组织。',
+      quickLead: '输入你的邮箱，我们会给你发送验证码，无需设置密码。',
+      quickSubmit: '继续',
+      quickCodeTitle: '查看你的邮箱',
+      terms: '我接受{terms}和{privacy}。',
+      termsLink: '服务条款',
+      privacyLink: '隐私政策',
+      submit: '创建账号',
+      haveAccount: '已有账号？',
+      signIn: '登录',
+      ruleLength: '至少 {count} 个字符',
+      ruleHint: '一句较长的短语比零散的符号更安全',
+    },
+    verifyEmail: {
+      title: '确认你的邮箱',
+      lead: '我们已向 {destination} 发送 6 位验证码。输入后即可创建账号，10 分钟内有效。',
+      submit: '创建我的账号',
+      useAnotherEmail: '使用其他邮箱',
+    },
+    recover: {
+      title: '找回访问权限',
+      lead: '输入你的邮箱，我们会发送一个链接，用于设置新密码。',
+      submit: '发送链接',
+      sent: '如果该邮箱有对应账号，链接已在发送途中。链接 30 分钟内有效，且只能使用一次。',
+      resendIn: '{time} 后可重新发送',
+      resend: '重新发送',
+    },
+    newPassword: {
+      title: '设置新密码',
+      label: '新密码',
+      repeat: '再次输入密码',
+      ruleMatch: '两次输入的密码一致',
+      submit: '保存密码',
+      hint: '保存后，你在其他设备上的会话将被关闭。',
+      doneTitle: '密码已更改',
+      doneLead: '请使用新密码登录。',
+      invalidTitle: '此链接已失效',
+      invalidLead: '链接已被使用或已过期。请重新获取。',
+      askAgain: '获取新链接',
+      protecting: '正在保护你的账号',
+      protectedNotice: '我们已关闭你在所有设备上的会话。设置新密码即可完成。',
+      protectFailedTitle: '暂时无法保护你的账号',
+    },
+    unlock: {
+      title: '会话已锁定',
+      lead: '确认是你本人，即可从刚才的位置继续。',
+      withPasskey: '使用通行密钥解锁',
+      submit: '解锁',
+    },
+    federatedReturn: {
+      title: '正在完成登录',
+      lead: '我们正在核对你的身份提供商返回的结果，只需几秒钟。',
+      failedTitle: '无法完成登录',
+      failedLead: '你的身份提供商没有确认你的身份，或请求已过期。没有打开任何会话。',
+      retry: '重试',
+      otherWay: '使用其他方式登录',
+    },
+    signedOut: {
+      title: '你已退出登录',
+      lead: '你在此设备上的会话已关闭。',
+      submit: '重新登录',
+    },
+    errors: {
+      emailRequired: '请输入你的邮箱。',
+      emailInvalid: '这看起来不是有效的邮箱地址。',
+      passwordRequired: '请输入你的密码。',
+      codeRequired: '请输入 6 位验证码。',
+      recoveryRequired: '请输入恢复码。',
+      badCredential: '邮箱或密码不正确。',
+      badDirectoryCredential: '用户名或密码与目录中的不一致。',
+      usernameRequired: '请输入你的目录用户名。',
+      directoryUnreachable: '无法连接 {organization} 的目录，你的密码未经核对。请稍后重试，或使用其他方式登录。',
+      badCode: '验证码不正确或已过期。',
+      tooManyAttempts: '尝试次数过多。{time} 后可以重试。',
+      tooManyAttemptsNoTime: '尝试次数过多。请稍等片刻再试。',
+      unreachable: '无法连接到服务。请检查网络连接后重试。',
+      failed: '我们这边出了点问题。请重试。',
+      passkeyCancelled: '通行密钥未确认。你可以重试。',
+      passkeyUnavailable: '此设备无法在这里使用通行密钥。请使用其他方式。',
+      providerFailed: '无法通过该提供商开始登录。请重试。',
+      expired: '此步骤已过期。请重新开始。',
+      passwordShort: '请至少使用 {count} 个字符。',
+      passwordWeak: '这个密码太容易被猜到。试试更长的短语。',
+      passwordMismatch: '两次输入的密码不一致。',
+      termsRequired: '请接受条款以创建账号。',
+      badProof: '不正确。请重试。',
+      signUpFailed: '无法创建账号。如果你已有账号，请直接登录。',
+    },
+  },
 };
 
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -439,9 +649,7 @@ export function merge(base, overrides) {
 
 /** The texts of a locale with the host's replacements on top. Keys the SDK does not know are ignored. */
 export function accessCopyOf({ locale = 'en', copy = null } = {}) {
-  const base = ACCESS_COPY[locale] || ACCESS_COPY[String(locale || '').slice(0, 2)] || ACCESS_COPY.en;
-
-  return merge(base, copy);
+  return merge(ACCESS_COPY[languageOf(locale)], copy);
 }
 
 /* A name that ends in a full stop ("Acme S.A.S.") before the stop of the sentence. */

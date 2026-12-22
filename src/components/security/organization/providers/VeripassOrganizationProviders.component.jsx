@@ -15,7 +15,7 @@ import {
   SecurityRow,
   SecurityToggle,
 } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
-import { LIST_STATES } from '@components/security/account/shared/security-flow';
+import { LIST_STATES, sentencesOf } from '@components/security/account/shared/security-flow';
 import { PeopleButton } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 import { listTextOf } from '../rules/rule-texts';
@@ -51,7 +51,7 @@ function summaryOf({ state, isOpen, texts, locale }) {
     return connectedText;
   }
 
-  return `${connectedText || texts.noneConnected}. ${draftsText}`;
+  return sentencesOf([connectedText || texts.noneConnected, draftsText]);
 }
 
 function connectedSummaryOf({ connectors, texts, locale }) {
@@ -79,11 +79,11 @@ function entrySummaryOf(connector, { texts, locale }) {
   const protocol = texts.protocols[connector.protocol] || '';
 
   if (connector.protocol === PROTOCOLS.ldap) {
-    return `${protocol}. ${texts.directory}`;
+    return sentencesOf([protocol, texts.directory]);
   }
 
   return connector.domains.length
-    ? `${protocol}. ${fill(texts.forDomains, { domains: listTextOf(connector.domains, locale) })}`
+    ? sentencesOf([protocol, fill(texts.forDomains, { domains: listTextOf(connector.domains, locale) })])
     : protocol;
 }
 

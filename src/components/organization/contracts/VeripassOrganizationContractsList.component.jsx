@@ -8,6 +8,7 @@ import {
 } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
 import { VeripassContractViewer } from './VeripassContractViewer.component';
+import { contractsCopyOf, fillContractsCopy } from './contracts.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -15,8 +16,8 @@ import '@styles/styles.css';
 const NAMESPACE = 'veripass-contracts-list';
 
 const STATUS_MAP = {
-  signed: { label: 'Accepted', color: THEME_COLORS.success, icon: AcceptedIcon },
-  pending: { label: 'Pending', color: THEME_COLORS.warning, icon: PendingIcon },
+  signed: { labelKey: 'accepted', color: THEME_COLORS.success, icon: AcceptedIcon },
+  pending: { labelKey: 'pending', color: THEME_COLORS.warning, icon: PendingIcon },
 };
 
 export const VeripassOrganizationContractsList = ({
@@ -26,8 +27,10 @@ export const VeripassOrganizationContractsList = ({
   itemOnAction = () => {},
   environment = 'production',
   apiKey = '',
+  locale = 'en',
   ...props
 }) => {
+  const copy = contractsCopyOf({ locale, copy: ui?.copy });
   // UI States
   const [selectedContract, setSelectedContract] = useState(null);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -51,7 +54,7 @@ export const VeripassOrganizationContractsList = ({
     return (
       <div className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-justify-content-center veripass-text-center veripass-py-5" {...props}>
         <ContractIcon sx={{ fontSize: 48, color: THEME_COLORS.surfaceSecondary, mb: 1 }} />
-        <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.85rem' }}>No contracts found for this application.</p>
+        <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.85rem' }}>{copy.noContracts}</p>
       </div>
     );
   }
@@ -67,7 +70,7 @@ export const VeripassOrganizationContractsList = ({
           <div
             key={contract.id}
             className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-p-3 veripass-rounded-3 veripass-border"
-            style={{ backgroundColor: isAccepted ? '#f8fffe' : THEME_COLORS.surfaceLight, cursor: 'pointer', borderColor: THEME_COLORS.border }}
+            style={{ backgroundColor: isAccepted ? 'var(--veripass-ui-done-bg, #f8fffe)' : THEME_COLORS.surfaceLight, cursor: 'pointer', borderColor: THEME_COLORS.border }}
             onClick={() => handleContractClick(contract)}
             role="button"
             tabIndex={0}
@@ -78,10 +81,10 @@ export const VeripassOrganizationContractsList = ({
               </div>
               <div className="veripass-overflow-hidden">
                 <strong className="veripass-d-block veripass-text-truncate" style={{ fontSize: '0.85rem', color: THEME_COLORS.textPrimary }}>
-                  {contract.name || 'Untitled Contract'}
+                  {contract.name || copy.untitled}
                 </strong>
                 <small className="veripass-text-muted" style={{ fontSize: '0.7rem' }}>
-                  Version {contract.version || '1.0'}
+                  {fillContractsCopy(copy.version, { version: contract.version || '1.0' })}
                 </small>
               </div>
             </div>
@@ -89,7 +92,7 @@ export const VeripassOrganizationContractsList = ({
             <div className="veripass-d-flex veripass-align-items-center veripass-gap-2 veripass-flex-shrink-0">
               <Chip
                 icon={<StatusIcon sx={{ fontSize: 14 }} />}
-                label={statusConfig.label}
+                label={copy[statusConfig.labelKey]}
                 size="small"
                 sx={{
                   backgroundColor: `${statusConfig.color}20`,
@@ -114,6 +117,8 @@ export const VeripassOrganizationContractsList = ({
         itemOnAction={handleViewerAction}
         environment={environment}
         apiKey={apiKey}
+        locale={locale}
+        ui={{ copy: ui?.copy }}
       />
     </div>
   );

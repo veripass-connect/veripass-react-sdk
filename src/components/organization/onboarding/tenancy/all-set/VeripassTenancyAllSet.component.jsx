@@ -77,7 +77,7 @@ const OrbitRing = styled('div')`
 `;
 
 const SummaryCard = styled('article')({
-  backgroundColor: '#f8f9fa',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f8f9fa)',
   borderRadius: '8px',
   padding: '16px 20px',
   marginBottom: '32px',
@@ -89,26 +89,26 @@ const SummaryCard = styled('article')({
 
 const ViewTitle = styled('h2')({
   fontSize: '2rem',
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ViewSubtitle = styled('p')({
   fontSize: '1.05rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const SummaryOrgName = styled('span')({
   fontSize: '0.95rem',
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ActiveBadge = styled('span')({
   fontSize: '0.7rem',
-  color: '#15803d',
-  backgroundColor: '#dcfce7',
+  color: 'var(--veripass-ui-done-fg, #15803d)',
+  backgroundColor: 'var(--veripass-ui-done-bg, #dcfce7)',
   borderRadius: '4px',
   padding: '2px 8px',
   letterSpacing: '0.05em',
@@ -125,21 +125,21 @@ const CountdownContainer = styled('div')({
 
 const CountdownLabel = styled('span')({
   fontSize: '0.85rem',
-  color: '#4b5563',
+  color: 'var(--veripass-ui-text-secondary, #4b5563)',
   fontWeight: '500',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const CountdownValue = styled('span')({
   fontSize: '0.85rem',
-  color: '#111827',
+  color: 'var(--veripass-ui-text-primary, #111827)',
   fontWeight: '600',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const ProgressBarContainer = styled('div')({
   height: '4px',
-  backgroundColor: '#f3f4f6',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f3f4f6)',
   borderRadius: '2px',
   overflow: 'hidden',
 });
@@ -157,7 +157,7 @@ const ActionParagraph = styled('p')({
 });
 
 const ActionLink = styled('a')({
-  color: '#6b7280',
+  color: 'var(--veripass-ui-text-secondary, #6b7280)',
   textDecoration: 'none',
   fontWeight: '500',
   display: 'flex',
@@ -166,29 +166,29 @@ const ActionLink = styled('a')({
 });
 
 const SupportFooter = styled('footer')({
-  backgroundColor: '#f8f9fa',
+  backgroundColor: 'var(--veripass-ui-bg-muted, #f8f9fa)',
   borderRadius: '0 0 16px 16px',
   margin: '0 -48px -48px -48px',
   padding: '16px 48px',
   textAlign: 'center',
-  borderTop: '1px solid #f3f4f6',
+  borderTop: '1px solid var(--veripass-ui-border, #f3f4f6)',
 });
 
 const SupportText = styled('p')({
   fontSize: '0.75rem',
-  color: '#9ca3af',
+  color: 'var(--veripass-ui-text-tertiary, #9ca3af)',
   margin: 0,
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const SupportLink = styled('a')({
-  color: '#6b7280',
+  color: 'var(--veripass-ui-text-secondary, #6b7280)',
   textDecoration: 'underline',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const BulletSeparator = styled('span')({
-  color: '#d1d5db',
+  color: 'var(--veripass-ui-text-disabled, #d1d5db)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -261,7 +261,7 @@ function VeripassTenancyAllSetComponent({
 
       <header className="veripass-mb-4 veripass-pt-4">
         {ui.showTitle !== false && (
-          <ViewTitle className="veripass-fw-bold veripass-text-dark veripass-mb-2">
+          <ViewTitle className="veripass-fw-bold veripass-text-ink veripass-mb-2">
             {copy.allSetTitle || "You're all set"}
           </ViewTitle>
         )}
@@ -274,7 +274,7 @@ function VeripassTenancyAllSetComponent({
 
       {organization?.name && (
         <SummaryCard>
-          <CorporateFareIcon sx={{ color: '#64748b', fontSize: '1.25rem' }} />
+          <CorporateFareIcon sx={{ color: 'var(--veripass-ui-text-secondary, #64748b)', fontSize: '1.25rem' }} />
           <SummaryOrgName className="veripass-fw-bold">{organization.name}</SummaryOrgName>
           <BulletSeparator>•</BulletSeparator>
           <ActiveBadge>{copy.allSetActiveBadge || 'ACTIVE'}</ActiveBadge>

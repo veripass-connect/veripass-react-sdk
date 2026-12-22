@@ -2,6 +2,7 @@ import React from 'react';
 import { IconButton, Tooltip } from '@mui/material';
 import { EditOutlined as EditOutlinedIcon, Close as CloseIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '@constants/theme';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -15,8 +16,12 @@ export const VeripassOrganizationSectionHeader = ({
   editDisabled = false,
   onEditClick = () => {},
   onCancelClick = () => {},
+  locale = 'en',
+  copy: copyOverrides = null,
   ...props
 }) => {
+  const copy = corporateIdentityCopyOf({ locale, copy: copyOverrides });
+
   return (
     <header className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-pb-2 veripass-mb-3 veripass-border-bottom" {...props}>
       <div className="veripass-d-flex veripass-align-items-center veripass-gap-2">
@@ -30,12 +35,12 @@ export const VeripassOrganizationSectionHeader = ({
           <>
             <span
               className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-pill veripass-fw-semibold"
-              style={{ fontSize: '0.65rem', backgroundColor: THEME_COLORS.verifiedBg, color: THEME_COLORS.successDark, border: `1px solid ${THEME_COLORS.success}40` }}
+              style={{ fontSize: '0.65rem', backgroundColor: 'var(--veripass-ui-done-bg, #f0fdfa)', color: 'var(--veripass-ui-done-fg, #299E9C)', border: `1px solid ${THEME_COLORS.success}40` }}
             >
               <EditOutlinedIcon sx={{ fontSize: 11 }} />
-              Editing Mode
+              {copy.editingMode}
             </span>
-            <Tooltip title="Cancel editing" arrow>
+            <Tooltip title={copy.cancelEditing} arrow>
               <IconButton size="small" onClick={onCancelClick} sx={{ color: THEME_COLORS.textSecondary }}>
                 <CloseIcon sx={{ fontSize: 16 }} />
               </IconButton>
@@ -44,7 +49,7 @@ export const VeripassOrganizationSectionHeader = ({
         )}
 
         {isEditable && !isEditing && (
-          <Tooltip title={editDisabled ? 'Save or cancel current edits first' : 'Edit'} arrow>
+          <Tooltip title={editDisabled ? copy.finishEditsFirst : copy.edit} arrow>
             <span>
               <IconButton
                 size="small"

@@ -26,7 +26,7 @@ import { useOauthSignIn } from './useOauthSignIn.hook';
  * @param {string} [props.apiKey] The publishable api-key of the product.
  * @param {string} [props.environment]
  * @param {Object} [props.settings] Settings of the services of the SDK.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.ui] As `VeripassAccessSignIn`: `theme`, `logo`, `heroImage`, `copy`, `providers`.
  * @param {function(Object): void} [props.onFederatedRedirect] As `VeripassAccessSignIn`.
  * @param {{ describe: Function, complete: Function }} [props.service] Instead of the service of the SDK, for stories.
@@ -57,7 +57,7 @@ export const VeripassOauthSignIn = ({
     const isReturning = request.phase === OAUTH_SIGN_IN_PHASES.returning;
 
     return (
-      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme}>
+      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
         <AccessStack gap={20}>
           <AccessSpinner label={isReturning ? copy.returning : consentCopy.loading.label} colors={colors} />
           <AccessHeading

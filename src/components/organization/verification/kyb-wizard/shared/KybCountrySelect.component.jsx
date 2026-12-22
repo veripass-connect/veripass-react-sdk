@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { intlLocaleOf } from '../../../../../i18n/locale.js';
+
 import { KybSelect } from './KybSelect.component';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -40,7 +42,7 @@ const NON_COUNTRIES = new Set([
 const countryOptionsOf = (locale) => {
   let names;
   try {
-    names = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' });
+    names = new Intl.DisplayNames([intlLocaleOf(locale)], { type: 'region', fallback: 'none' });
   } catch (error) {
     return [];
   }
@@ -56,7 +58,7 @@ const countryOptionsOf = (locale) => {
     }
   }
 
-  return options.sort((left, right) => left.label.localeCompare(right.label, locale));
+  return options.sort((left, right) => left.label.localeCompare(right.label, intlLocaleOf(locale)));
 };
 
 /** A country: an autocomplete whose value is the ISO alpha-2 code, named in the person's language. */

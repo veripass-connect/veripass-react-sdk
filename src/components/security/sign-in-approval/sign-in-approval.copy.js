@@ -1,4 +1,5 @@
 import { merge } from '../../auth/access/shared/access.copy.js';
+import { languageOf } from '../../../i18n/locale.js';
 
 /** Texts of `VeripassSignInApprovalRequest` (veripass.me), per locale. `{name}` marks are filled by `fill`. */
 export const SIGN_IN_APPROVAL_COPY = {
@@ -104,11 +105,58 @@ export const SIGN_IN_APPROVAL_COPY = {
     close: 'Cerrar',
     dialog: 'Solicitud de inicio de sesión',
   },
+  zh: {
+    toast: '有人正在从 {device} 登录你的账户。',
+    toastUnknown: '有人正在登录你的账户。',
+    review: '查看',
+    title: '是你在登录吗？',
+    facts: { where: '设备', from: '地区', into: '登录到', when: '时间' },
+    device: '{system} 上的 {browser}',
+    unknownDevice: '未知设备',
+    justNow: '几秒钟前',
+    tapNumber: '请点按另一块屏幕上显示的数字。',
+    numbers: '数字',
+    expiresIn: '{time} 后过期',
+    notMe: '不是我',
+    notMeHint: '如果不是你在登录，请点按「不是我」。未经你的批准，任何人都无法登录。',
+    approve: '批准',
+    approveHint: '我们会请你确认是本人操作。',
+    approveWith: {
+      passkey: { label: '使用通行密钥批准', hint: '使用这部手机的指纹、面容或 PIN 码确认。' },
+      authenticator: {
+        label: '使用身份验证器应用批准',
+        hint: '使用身份验证器应用中的 6 位验证码确认。',
+      },
+      email_code: { label: '使用电子邮件验证码批准', hint: '使用我们通过电子邮件发送的 6 位验证码确认。' },
+      phone_code: {
+        label: '使用短信验证码批准',
+        hint: '使用我们通过短信发送的 6 位验证码确认。',
+      },
+      password: { label: '使用密码批准', hint: '使用你的账户密码确认。' },
+      directory: { label: '使用目录密码批准', hint: '使用你工作电脑的密码确认。' },
+    },
+    approvedTitle: '已批准',
+    approvedText: '{device} 已登录 {application}。你可以关闭此通知。',
+    showSessions: '查看我的会话',
+    wrongTitle: '数字不对',
+    wrongText: '为了你的安全，我们已取消这次登录。如果是你本人，请在另一块屏幕上重试。',
+    reviewSecurity: '检查我的安全设置',
+    deniedTitle: '没有人登录',
+    deniedText: '你已拒绝来自 {country} 的 {device} 的登录。如果不是你本人，说明有人知道你的密码。',
+    deniedTextNoCountry: '你已拒绝来自 {device} 的登录。如果不是你本人，说明有人知道你的密码。',
+    changePassword: '修改我的密码',
+    expiredTitle: '此请求已过期',
+    expiredText: '已过 2 分钟仍未回应。如果你正在登录，请在另一块屏幕上重新发起请求。',
+    answeredTitle: '此请求已处理',
+    answeredText: '此请求已在其他标签页或设备上处理。',
+    failed: '无法发送你的回应，没有任何更改。请重试。',
+    close: '关闭',
+    dialog: '登录请求',
+  },
 };
 
 export function signInApprovalCopyOf({ locale = 'en', copy = null } = {}) {
-  const base =
-    SIGN_IN_APPROVAL_COPY[locale] || SIGN_IN_APPROVAL_COPY[String(locale || '').slice(0, 2)] || SIGN_IN_APPROVAL_COPY.en;
+  const base = SIGN_IN_APPROVAL_COPY[locale] || SIGN_IN_APPROVAL_COPY[languageOf(locale)] || SIGN_IN_APPROVAL_COPY.en;
 
   return merge(base, copy);
 }

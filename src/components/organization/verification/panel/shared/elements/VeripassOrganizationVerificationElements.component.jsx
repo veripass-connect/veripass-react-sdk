@@ -46,9 +46,9 @@ export const VerificationMark = ({ state, children, colors }) => {
 /** The big mark at the head of the card of the company, in the tone of where it stands. */
 export const VerificationHeadMark = ({ icon: Icon, tone, colors }) => {
   const looks = {
-    good: { backgroundColor: '#ecfdf5', color: VERIFICATION_TONES.good },
-    warn: { backgroundColor: '#fffbeb', color: VERIFICATION_TONES.warn },
-    bad: { backgroundColor: '#fff1f2', color: VERIFICATION_TONES.bad },
+    good: { backgroundColor: 'var(--veripass-ui-done-bg, #ecfdf5)', color: VERIFICATION_TONES.good },
+    warn: { backgroundColor: 'var(--veripass-ui-warn-bg, #fffbeb)', color: VERIFICATION_TONES.warn },
+    bad: { backgroundColor: 'var(--veripass-ui-error-bg, #fff1f2)', color: VERIFICATION_TONES.bad },
     plain: { backgroundColor: colors.tint, color: colors.soft },
   };
 
@@ -113,7 +113,9 @@ export const VerificationStep = ({ icon: Icon, title, summary, state, mark, colo
   </Box>
 );
 
-const Bar = ({ width, height = 12 }) => <Box sx={{ width, height, borderRadius: '6px', backgroundColor: '#e2e8f0' }} />;
+const Bar = ({ width, height = 12 }) => (
+  <Box sx={{ width, height, borderRadius: '6px', backgroundColor: 'var(--veripass-ui-bg-selected, #e2e8f0)' }} />
+);
 
 /** The card of the company while it loads. Readers hear one sentence. */
 export const VerificationCompanySkeleton = ({ label, colors }) => (
@@ -132,7 +134,15 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
       {label}
     </Box>
     <Box aria-hidden="true" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
-      <Box sx={{ width: 48, height: 48, flex: 'none', borderRadius: '12px', backgroundColor: '#e2e8f0' }} />
+      <Box
+        sx={{
+          width: 48,
+          height: 48,
+          flex: 'none',
+          borderRadius: '12px',
+          backgroundColor: 'var(--veripass-ui-bg-selected, #e2e8f0)',
+        }}
+      />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, gap: '8px' }}>
         <Bar width="24%" height={14} />
         <Bar width="46%" height={10} />
@@ -153,7 +163,15 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
           className="veripass-d-flex veripass-align-items-center"
           sx={{ gap: '12px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
         >
-          <Box sx={{ width: 36, height: 36, flex: 'none', borderRadius: '8px', backgroundColor: '#e2e8f0' }} />
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              flex: 'none',
+              borderRadius: '8px',
+              backgroundColor: 'var(--veripass-ui-bg-selected, #e2e8f0)',
+            }}
+          />
           <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, gap: '8px' }}>
             <Bar width="38%" />
             <Bar width="64%" height={10} />

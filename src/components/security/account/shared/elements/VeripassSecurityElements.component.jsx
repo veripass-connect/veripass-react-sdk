@@ -12,7 +12,7 @@ import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
 
 export const SECURITY_FONT = 'Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-export const SECURITY_PAGE_BACKGROUND = '#f1f4f8';
+export const SECURITY_PAGE_BACKGROUND = 'var(--veripass-ui-bg-page, #f1f4f8)';
 const NARROW = '@container veripass-security (max-width: 520px)';
 const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const COPIED_MILLISECONDS = 2000;
@@ -32,7 +32,7 @@ const visuallyHidden = {
 const buttonLooks = (colors) => ({
   plain: { border: `1px solid ${colors.line}`, backgroundColor: colors.surface, color: colors.ink },
   main: { border: 0, backgroundColor: colors.accent, color: colors.accentForeground },
-  danger: { border: '1px solid #fecdd3', backgroundColor: colors.surface, color: colors.danger },
+  danger: { border: '1px solid var(--veripass-ui-danger-line, #fecdd3)', backgroundColor: colors.surface, color: colors.danger },
   quiet: { border: 0, backgroundColor: 'transparent', color: colors.link },
 });
 
@@ -99,7 +99,11 @@ export const SecurityButton = ({
         '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
         '&.Mui-disabled': isBusy
           ? { ...look, opacity: 0.85 }
-          : { border: `1px solid ${colors.hair}`, backgroundColor: '#f4f6f9', color: '#8a93a2' },
+          : {
+              border: `1px solid ${colors.hair}`,
+              backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
+              color: 'var(--veripass-ui-text-disabled, #8a93a2)',
+            },
         ...sx,
       }}
       {...props}
@@ -367,7 +371,7 @@ export const SecurityFailure = ({ message, retryLabel, onRetry, colors }) => (
       gap: '12px',
       padding: '10px 12px',
       borderRadius: '8px',
-      backgroundColor: '#fff1f2',
+      backgroundColor: 'var(--veripass-ui-error-bg, #fff1f2)',
       color: colors.danger,
       fontSize: 14,
       lineHeight: '20px',
@@ -456,6 +460,7 @@ export const SecurityDialog = ({
           margin: '16px',
           borderRadius: '14px',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+          backgroundColor: colors.surface,
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
           color: colors.ink,

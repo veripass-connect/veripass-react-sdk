@@ -111,7 +111,7 @@ dialog says so on the tab where the condition is and saves nothing.
 
 `src/components/security/organization/`: the panel, one folder per section (component and hook),
 `shared/organization-security-flow.js` (pure: payloads, problems, summaries),
-`shared/organization-security.copy.js` (`en`, `es`), `shared/elements/` (the rows and dialogs),
+`shared/organization-security.copy.js` (`en`, `es`, `zh`), `shared/elements/` (the rows and dialogs),
 `rules/rule-texts.js`. The pure modules import with relative paths and the `.js` extension so
 `node --test` can load them.
 

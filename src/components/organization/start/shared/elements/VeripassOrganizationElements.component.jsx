@@ -138,7 +138,7 @@ export const OrganizationChoice = ({ value, icon: Icon, title, hint, isSelected 
         height: 20,
         boxSizing: 'border-box',
         borderRadius: '50%',
-        border: `2px solid ${isSelected ? colors.accent : '#94a3b8'}`,
+        border: `2px solid ${isSelected ? colors.accent : 'var(--veripass-ui-border-strong, #94a3b8)'}`,
         flex: 'none',
       }}
     >
@@ -373,7 +373,10 @@ export const OrganizationProgress = ({ items, runningLabel, colors }) => (
             className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
             sx={{ width: 22, height: 22, flex: 'none' }}
           >
-            <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#94a3b8' }} />
+            <Box
+              component="span"
+              sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'var(--veripass-ui-text-tertiary, #94a3b8)' }}
+            />
           </Box>
         )}
         {item.text}
@@ -401,6 +404,7 @@ export const OrganizationSwitch = ({ id, title, hint, checked, onChange, colors 
       onChange={(event) => onChange(event.target.checked)}
       inputProps={{ 'aria-labelledby': id, role: 'switch' }}
       sx={{
+        '& .MuiSwitch-track': { backgroundColor: 'var(--veripass-ui-text-tertiary, #000)' },
         '& .MuiSwitch-switchBase.Mui-checked': { color: colors.accentForeground },
         '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: colors.accent, opacity: 1 },
       }}

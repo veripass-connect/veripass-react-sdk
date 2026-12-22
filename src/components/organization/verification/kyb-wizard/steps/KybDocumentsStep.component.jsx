@@ -11,7 +11,7 @@ import { PeopleButton } from '@components/user/user-management/shared/elements/V
 import { KybWhy } from '../shared/KybElements.component';
 import { localize, filled, ACCEPTED_DOCUMENT_TYPES, MAX_DOCUMENT_MB, documentOf } from '../kyb-wizard.helpers';
 
-const UPLOADED_GREEN = '#0f5f59';
+const UPLOADED_GREEN = 'var(--veripass-ui-done-fg, #0f5f59)';
 
 const isTouchDevice = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
 

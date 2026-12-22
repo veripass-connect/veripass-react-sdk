@@ -187,6 +187,8 @@ export {
 export {
   KYB_WIZARD_DEFAULT_COPY,
   KYB_WIZARD_COPY_ES,
+  KYB_WIZARD_COPY_ZH,
+  KYB_WIZARD_COPY,
 } from './components/organization/verification/kyb-wizard/kyb-wizard.copy.js';
 export {
   ISIC_SECTIONS,
@@ -349,6 +351,8 @@ export {
   focusedEntryOf,
   SIGN_IN_APPROVAL_PUSH_TYPE,
 } from './components/security/sign-in-approval/sign-in-approval-flow.js';
+
+export { SUPPORTED_LOCALES, languageOf, intlLocaleOf } from './i18n/locale.js';
 
 import './styles/fonts.css';
 import './styles/styles.css';

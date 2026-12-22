@@ -15,14 +15,14 @@ const ViewTitle = styled('h4')(({ $compact }) => ({
   margin: '0 0 8px',
   fontSize: $compact ? '1.5rem' : '2rem',
   lineHeight: 1.2,
-  color: '#0f172a',
+  color: 'var(--veripass-ui-text-primary, #0f172a)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 }));
 
 const ViewSubtitle = styled('p')(({ $compact }) => ({
   margin: 0,
   fontSize: $compact ? '0.95rem' : '1.05rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 }));
 
@@ -44,19 +44,19 @@ const StyledTextField = styled(TextField)({
 
 const SlugAutoBadge = styled('span')({
   fontSize: '0.75rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
 const FooterDivider = styled('hr')({
   border: 'none',
-  borderTop: '1px solid #f3f4f6',
+  borderTop: '1px solid var(--veripass-ui-border, #f3f4f6)',
   margin: '24px 0 16px 0',
   width: '100%',
 });
 
 const SecurityBadge = styled('figure')({
-  color: '#9ca3af',
+  color: 'var(--veripass-ui-text-tertiary, #9ca3af)',
   margin: 0,
 });
 
@@ -86,7 +86,7 @@ const FooterNote = styled('div')({
   gap: '6px',
   margin: '16px 0 0',
   fontSize: '0.8rem',
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -111,7 +111,7 @@ const COMPACT_BUTTON_STYLE = {
 const HostNotice = styled('p')({
   margin: '8px 0 0',
   fontSize: '0.875rem',
-  color: '#475569',
+  color: 'var(--veripass-ui-text-secondary, #475569)',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });
 
@@ -309,7 +309,7 @@ function VeripassTenancyCreateOrganizationComponent({
               color="inherit"
               onClick={onCancel}
               disabled={isLoading}
-              sx={{ textTransform: 'none', color: '#475569', height: 36, fontSize: '0.875rem' }}
+              sx={{ textTransform: 'none', color: 'var(--veripass-ui-text-secondary, #475569)', height: 36, fontSize: '0.875rem' }}
             >
               {copy.cancelLabel || 'Cancel'}
             </Button>

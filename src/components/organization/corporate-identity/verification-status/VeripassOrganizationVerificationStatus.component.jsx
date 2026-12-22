@@ -8,6 +8,7 @@ import {
 import { Button } from '@mui/material';
 import { THEME_COLORS } from '@constants/theme';
 import { SectionCard, ACTIONS, NAMESPACE } from '../VeripassOrganizationCorporateIdentity.styles';
+import { corporateIdentityCopyOf } from '../corporate-identity.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -27,23 +28,6 @@ const IconTile = styled.div.attrs({
   background-color: ${(props) => props.$bg};
 `;
 
-const DEFAULT_COPY = {
-  verifiedTitle: 'Verified organization',
-  verifiedLabel: 'Verified by Veripass',
-  verifiedBody:
-    'This organization completed its Veripass verification and is recognized as an official trusted entity in the Veripass ecosystem.',
-  verifiedFooter: 'Verification complete',
-  basicTitle: 'Registered, not verified',
-  basicLabel: 'Not verified by Veripass',
-  basicBody: 'It can operate with low limits. Upload its documents and owners so Veripass verifies it and the limits go away.',
-  basicAction: 'Raise level',
-  unverifiedTitle: 'Verification pending',
-  unverifiedLabel: 'Not verified yet',
-  unverifiedBody: 'Verify the business in a few minutes: Veripass checks it automatically, with no waiting for a person.',
-  unverifiedAction: 'Verify',
-  unverifiedNoActionBody: 'This organization has not been verified by Veripass yet.',
-};
-
 /** The organization's verification level: `verification_level` (string or `{ name }`), else `is_verified`. */
 export const verificationLevelOf = (organization) => {
   const profile = organization?.organization_profile || organization?.profile || {};
@@ -58,22 +42,22 @@ export const verificationLevelOf = (organization) => {
 
 const VISUALS = {
   verified: {
-    bg: THEME_COLORS.verifiedBg,
-    color: THEME_COLORS.successDark,
+    bg: 'var(--veripass-ui-done-bg, #f0fdfa)',
+    color: 'var(--veripass-ui-done-fg, #299E9C)',
     tile: THEME_COLORS.successDark,
     iconColor: '#ffffff',
     Icon: VerifiedUserIcon,
   },
   basic: {
-    bg: THEME_COLORS.pendingBg,
-    color: THEME_COLORS.warningDark,
+    bg: 'var(--veripass-ui-warn-bg, #fffbeb)',
+    color: 'var(--veripass-ui-warn-fg, #92400E)',
     tile: `${THEME_COLORS.warning}30`,
     iconColor: THEME_COLORS.warning,
     Icon: StorefrontOutlinedIcon,
   },
   unverified: {
-    bg: THEME_COLORS.pendingBg,
-    color: THEME_COLORS.warningDark,
+    bg: 'var(--veripass-ui-warn-bg, #fffbeb)',
+    color: 'var(--veripass-ui-warn-fg, #92400E)',
     tile: `${THEME_COLORS.warning}30`,
     iconColor: THEME_COLORS.warning,
     Icon: ErrorOutlineIcon,
@@ -86,10 +70,11 @@ export const VeripassOrganizationVerificationStatus = ({
   mode = 'viewer',
   onVerify,
   itemOnAction = () => {},
+  locale = 'en',
   ...props
 }) => {
   // Models
-  const copy = { ...DEFAULT_COPY, ...(ui?.copy || {}) };
+  const copy = corporateIdentityCopyOf({ locale, section: 'verificationStatus', copy: ui?.copy });
   const level = verificationLevelOf(organization);
   const visual = VISUALS[level];
   const Icon = visual.Icon;

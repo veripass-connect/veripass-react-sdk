@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { Close as CloseIcon, Verified as VerifiedIcon } from '@mui/icons-material';
 import ReactMarkdown from 'react-markdown';
@@ -13,12 +13,14 @@ import {
 } from '../../../services/identity/identity-contract/contract-signing';
 import { useAuth } from '../../../hooks/useAuth.hook.jsx';
 import { THEME_COLORS } from '@constants/theme';
+import { contractSigningCopyOf } from './contract-signing.copy.js';
 
 const LOAD_STATES = Object.freeze({ loading: 'loading', ready: 'ready', missing: 'missing', failed: 'failed' });
 
 /**
  * Signing page body: review the document, confirm with the TOTP code, sign or decline,
  * then go back to `returnPath` (only local paths or allowed origins are followed).
+ * `locale` (`en`, `es` or `zh`) picks the language and `ui.copy` replaces any text.
  */
 export const VeripassContractSigning = ({
   contractId = '',
@@ -31,7 +33,10 @@ export const VeripassContractSigning = ({
     window.location.assign(destination);
   },
   onBack = () => {},
+  ui = null,
+  locale = 'en',
 }) => {
+  const copy = useMemo(() => contractSigningCopyOf({ locale, copy: ui?.copy }), [locale, ui?.copy]);
   const { user } = useAuth();
   const identity = user?.identity || user?.id || '';
   const [loadState, setLoadState] = useState(LOAD_STATES.loading);
@@ -71,11 +76,12 @@ export const VeripassContractSigning = ({
     setIsWorking(true);
     setErrorMessage('');
     const service = buildService();
-    const response = action === 'sign' ? await service.sign({ id: contractId, otp: otp.trim() }) : await service.decline({ id: contractId });
+    const response =
+      action === 'sign' ? await service.sign({ id: contractId, otp: otp.trim() }) : await service.decline({ id: contractId });
     setIsWorking(false);
 
     if (!response?.success) {
-      setErrorMessage(response?.message || 'We could not complete this. Check the code and try again.');
+      setErrorMessage(response?.message || copy.actionFailed);
       return;
     }
 
@@ -98,12 +104,10 @@ export const VeripassContractSigning = ({
     return (
       <Stack spacing={2} alignItems="flex-start" sx={{ py: 4 }}>
         <Alert severity={loadState === LOAD_STATES.failed ? 'error' : 'info'} sx={{ width: '100%' }}>
-          {loadState === LOAD_STATES.failed
-            ? 'We could not load your contracts.'
-            : 'This contract is not available for your account.'}
+          {loadState === LOAD_STATES.failed ? copy.loadFailed : copy.missing}
         </Alert>
-        {loadState === LOAD_STATES.failed && <Button onClick={loadContract}>Try again</Button>}
-        <Button onClick={leave}>Go back</Button>
+        {loadState === LOAD_STATES.failed && <Button onClick={loadContract}>{copy.retry}</Button>}
+        <Button onClick={leave}>{copy.back}</Button>
       </Stack>
     );
   }
@@ -117,9 +121,13 @@ export const VeripassContractSigning = ({
     <Stack spacing={2.5} sx={{ maxWidth: 760, mx: 'auto', py: 2 }}>
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
         <Typography variant="h6" sx={{ color: THEME_COLORS.textPrimary, flex: 1, minWidth: 200 }}>
-          {contract.name || contract.title || 'Contract'}
+          {contract.name || contract.title || copy.documentFallback}
         </Typography>
-        <Chip size="small" label={contract.status?.title || contract.status?.name} sx={{ bgcolor: contract.status?.color, color: '#fff' }} />
+        <Chip
+          size="small"
+          label={contract.status?.title || contract.status?.name}
+          sx={{ bgcolor: contract.status?.color, color: '#fff' }}
+        />
       </Stack>
 
       <Box sx={{ border: '1px solid #e2e8f0', borderRadius: 2, p: 2, maxHeight: '45vh', overflow: 'auto' }}>
@@ -127,7 +135,7 @@ export const VeripassContractSigning = ({
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{contract.content}</ReactMarkdown>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            {document.storage_ref ? 'The document is stored with this contract.' : 'This contract has no readable text.'}
+            {document.storage_ref ? copy.storedDocument : copy.noText}
           </Typography>
         )}
       </Box>
@@ -140,32 +148,37 @@ export const VeripassContractSigning = ({
 
       {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
 
-      {!isSignable && (
-        <Alert severity="info">
-          {mySigner?.status === 'signed' ? 'You already signed this contract.' : 'This contract is not waiting for your signature.'}
-        </Alert>
-      )}
+      {!isSignable && <Alert severity="info">{mySigner?.status === 'signed' ? copy.alreadySigned : copy.notWaiting}</Alert>}
 
       {isSignable && (
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
           <TextField
             size="small"
-            label="Authenticator code"
+            label={copy.code}
             value={otp}
             onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
             inputProps={{ inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 6 }}
             sx={{ width: { xs: '100%', sm: 200 } }}
           />
-          <Button variant="contained" startIcon={<VerifiedIcon />} disabled={!isValidOtp(otp) || isWorking} onClick={() => submit('sign')}>
-            Sign
+          <Button
+            variant="contained"
+            startIcon={<VerifiedIcon />}
+            disabled={!isValidOtp(otp) || isWorking}
+            onClick={() => submit('sign')}
+          >
+            {copy.sign}
           </Button>
           <Button color="error" startIcon={<CloseIcon />} disabled={isWorking} onClick={() => submit('decline')}>
-            Decline
+            {copy.decline}
           </Button>
         </Stack>
       )}
 
-      {!isSignable && <Button onClick={leave} sx={{ alignSelf: 'flex-start' }}>Go back</Button>}
+      {!isSignable && (
+        <Button onClick={leave} sx={{ alignSelf: 'flex-start' }}>
+          {copy.back}
+        </Button>
+      )}
     </Stack>
   );
 };

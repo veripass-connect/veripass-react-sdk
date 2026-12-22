@@ -2,6 +2,8 @@
  * Pure rules of the screens where a person starts in an organization: which step comes next, how an
  * identifier is written and what each answer of the service means. No React and no network here.
  */
+import { intlLocaleOf } from '../../../../i18n/locale.js';
+
 export const START_VIEWS = Object.freeze({
   hub: 'hub',
   denied: 'denied',
@@ -318,5 +320,5 @@ export function dayOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(String(locale).startsWith('es') ? 'es' : 'en', { dateStyle: 'long' }).format(new Date(moment));
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long' }).format(new Date(moment));
 }

@@ -21,7 +21,7 @@ const SlugError = styled('div')({
 });
 
 const SlugInfo = styled('div')({
-  color: '#64748b',
+  color: 'var(--veripass-ui-text-secondary, #64748b)',
   fontSize: '0.8rem',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 });

@@ -16,7 +16,11 @@ import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
 
 export const VERIFICATION_FONT = 'Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-export const VERIFICATION_TONES = Object.freeze({ good: '#166534', warn: '#92400e', bad: '#9f1239' });
+export const VERIFICATION_TONES = Object.freeze({
+  good: 'var(--veripass-ui-done-fg, #166534)',
+  warn: 'var(--veripass-ui-warn-fg, #92400e)',
+  bad: 'var(--veripass-ui-error-fg, #9f1239)',
+});
 export const VERIFICATION_NARROW = '@container veripass-verification (max-width: 520px)';
 export const FRAME_KINDS = Object.freeze({ dialog: 'dialog', inline: 'inline', page: 'page' });
 
@@ -525,7 +529,9 @@ const shouldersOf = (half, scale) => {
   const top = half + 44 * scale;
   const reach = 52 * scale;
 
-  return `M${half - reach} ${half + 96 * scale}C${half - reach} ${top + 8 * scale} ${half - 24 * scale} ${top} ${half} ${top}C${half + 24 * scale} ${top} ${half + reach} ${top + 8 * scale} ${half + reach} ${half + 96 * scale}Z`;
+  return `M${half - reach} ${half + 96 * scale}C${half - reach} ${top + 8 * scale} ${half - 24 * scale} ${top} ${half} ${top}C${
+    half + 24 * scale
+  } ${top} ${half + reach} ${top + 8 * scale} ${half + reach} ${half + 96 * scale}Z`;
 };
 
 /**

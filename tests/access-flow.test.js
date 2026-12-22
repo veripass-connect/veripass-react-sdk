@@ -190,7 +190,7 @@ test('the brand of the host is used only when it is a colour', () => {
   assert.equal(accessThemeOf().accent, VERIPASS_BRAND);
   assert.equal(accessThemeOf({ brandPrimary: '#0f766e' }).accent, '#0f766e');
   assert.equal(accessThemeOf({ brandPrimary: 'url(x)' }).accent, VERIPASS_BRAND);
-  assert.equal(accessThemeOf({ linkColor: 'red; background: x' }).link, '#193796');
+  assert.equal(accessThemeOf({ linkColor: 'red; background: x' }).link, 'var(--veripass-ui-link, #193796)');
 });
 
 test('never asks a password shorter than 8, and says which rules a password meets', () => {

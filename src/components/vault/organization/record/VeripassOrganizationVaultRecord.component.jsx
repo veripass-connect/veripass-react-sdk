@@ -286,7 +286,7 @@ const RotationPanel = ({ rotation, record, copy, colors, locale }) => {
           <VaultText colors={colors} role="status" color={colors.ink}>
             {fill(copy.remove.progress, { done: rotation.done, total })}
           </VaultText>
-          <Box sx={{ height: 6, borderRadius: '3px', backgroundColor: '#e2e8f0' }}>
+          <Box sx={{ height: 6, borderRadius: '3px', backgroundColor: 'var(--veripass-ui-border, #e2e8f0)' }}>
             <Box sx={{ width: `${width}%`, height: '100%', borderRadius: '3px', backgroundColor: colors.accent }} />
           </Box>
         </Box>
@@ -303,7 +303,12 @@ const RotationPanel = ({ rotation, record, copy, colors, locale }) => {
                 key={text}
                 component="li"
                 className="veripass-d-flex veripass-align-items-center"
-                sx={{ gap: '8px', fontSize: 13, lineHeight: '18px', color: isDone ? '#0f5f59' : colors.soft }}
+                sx={{
+                  gap: '8px',
+                  fontSize: 13,
+                  lineHeight: '18px',
+                  color: isDone ? 'var(--veripass-ui-done-fg, #0f5f59)' : colors.soft,
+                }}
               >
                 <CheckOutlinedIcon aria-hidden="true" sx={{ fontSize: 16, visibility: isDone ? 'visible' : 'hidden' }} />
                 {fill(text, { people: rotation.people })}
@@ -443,7 +448,7 @@ const AccessRow = ({ row, organization, record, copy, colors, userId, canManage,
             fontSize: 13,
             lineHeight: '18px',
             fontWeight: 600,
-            color: row.isPending ? '#92400e' : colors.accent,
+            color: row.isPending ? 'var(--veripass-ui-warn-fg, #92400e)' : colors.accent,
           }}
         >
           {flag}

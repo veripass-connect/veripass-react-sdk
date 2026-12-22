@@ -94,7 +94,7 @@ and `list`, `issue` and `revoke` on `ApiKeyService`.
 
 `src/components/security/applications/`: the panel and its hook, one folder per row (`clients/`,
 `resources/`, `keys/`, `grants/`), `shared/organization-applications-flow.js` (pure: reading the
-answers, payloads, problems, summaries), `shared/organization-applications.copy.js` (`en`, `es`)
+answers, payloads, problems, summaries), `shared/organization-applications.copy.js` (`en`, `es`, `zh`)
 and `shared/elements/`. It reuses the rows, dialogs and guard of the organization-security panel.
 
 ## Stories and tests

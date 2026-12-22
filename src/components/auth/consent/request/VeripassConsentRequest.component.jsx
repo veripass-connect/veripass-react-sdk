@@ -23,7 +23,7 @@ import { useConsentRequest } from './useConsentRequest.hook';
  * @param {Object} props
  * @param {string} [props.apiKey] The publishable api-key of the product.
  * @param {Object} [props.settings] Settings of the services of the SDK.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.ui] `theme`, `logo`, `heroImage`, `copy`, as `VeripassAccessConsent`.
  * @param {{ describe: Function, decide: Function }} [props.service] Instead of the service of the SDK, for stories.
  * @param {string} [props.ticket] The ticket, instead of reading it from the address.
@@ -44,7 +44,7 @@ export const VeripassConsentRequest = ({
 
   if (request.phase === CONSENT_REQUEST_PHASES.loading) {
     return (
-      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme}>
+      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
         <AccessStack gap={20}>
           <AccessSpinner label={copy.loading.label} colors={colors} />
           <AccessHeading title={copy.loading.title} lead={copy.loading.lead} colors={colors} />

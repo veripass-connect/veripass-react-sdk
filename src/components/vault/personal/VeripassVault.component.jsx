@@ -78,7 +78,7 @@ function useVaultNotice() {
  * 1040 px of its own width it shows the list and the open item side by side.
  *
  * @param {Object} [props.ui] `{ copy, theme, securityCopy }` to change texts and colours.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.surface] Where actions of the device are reported from (`VAULT_SURFACES`).
  * @param {Function} [props.onEvent] Receives `(name, payload)` of `VAULT_EVENTS`; never a secret.

@@ -19,7 +19,11 @@ import '@styles/fonts.css';
 export const VAULT_WIDE = '@container veripass-vault (min-width: 1040px)';
 export const VAULT_NARROW = '@container veripass-vault (max-width: 520px)';
 export const VAULT_MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-export const VAULT_TONES = Object.freeze({ warn: '#92400e', bad: '#9f1239', good: '#166534' });
+export const VAULT_TONES = Object.freeze({
+  warn: 'var(--veripass-ui-warn-fg, #92400e)',
+  bad: 'var(--veripass-ui-error-fg, #9f1239)',
+  good: 'var(--veripass-ui-done-fg, #166534)',
+});
 
 export const visuallyHidden = {
   position: 'absolute',
@@ -470,7 +474,7 @@ export const VaultDanger = ({ children, colors }) => (
       gap: '10px',
       padding: '12px 14px',
       borderRadius: '8px',
-      backgroundColor: '#fff1f2',
+      backgroundColor: 'var(--veripass-ui-error-bg, #fff1f2)',
       color: colors.danger,
       fontSize: 14,
       lineHeight: '20px',

@@ -94,7 +94,7 @@ function cellsOf({ row, isReadOnly, accessState, look, onOpen }) {
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.readOnly=false] Who looks cannot create or change teams.
  * @param {boolean} [props.readOnlyAccess] Who looks cannot manage members, so cannot change the roles a team gives.
  *   By default, the same as `readOnly`.

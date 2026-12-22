@@ -13,21 +13,19 @@ const AVATAR_SIZE = 28;
 const AVATAR_RADIUS = 7;
 const ROW_HEIGHT = 44;
 const SKELETON_WIDTHS = [150, 110, 170];
-// The one hue of the letters that is not a token of the family.
-const PLUM = '#3A2E4F';
 
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 const focusRing = (colors, offset = 2) => ({ outline: `2px solid ${colors.accent}`, outlineOffset: offset });
 
-const avatarHuesOf = (colors) => [
-  colors.accent,
-  colors.link,
-  ACCESS_TONES.done.foreground,
-  ACCESS_TONES.warn.foreground,
-  ACCESS_TONES.error.foreground,
-  ACCESS_TONES.info.foreground,
-  PLUM,
-];
+// The letters sit on solid hues that read on a light and on a dark ground, so they are fixed colours
+// (the classic light values of the tones), never the theme's variables.
+const AVATAR_HUES = Object.freeze(['#0f5f59', '#854d0e', '#9f1239', '#334155', '#3A2E4F']);
+const AVATAR_LINK = '#193796';
+const AVATAR_LETTERS = '#ffffff';
+
+const solidOf = (color, fallback) => (String(color || '').startsWith('var(') ? fallback : color);
+
+const avatarHuesOf = (colors) => [colors.accent, solidOf(colors.link, AVATAR_LINK), ...AVATAR_HUES];
 
 /**
  * The logo of an organization, or its letters on a colour that is always the same for it. `tint`
@@ -37,7 +35,7 @@ export const SwitcherAvatar = ({ organization, colors, tint = null, children = n
   const [failedSrc, setFailedSrc] = useState('');
   const hasLogo = Boolean(organization.logoSrc) && organization.logoSrc !== failedSrc;
   const background = tint?.background || avatarColorOf(organization.id, avatarHuesOf(colors));
-  const foreground = tint?.foreground || (background === colors.accent ? colors.accentForeground : colors.surface);
+  const foreground = tint?.foreground || (background === colors.accent ? colors.accentForeground : AVATAR_LETTERS);
 
   return (
     <Box component="span" className="veripass-position-relative veripass-d-flex" sx={{ flex: 'none' }}>

@@ -1,3 +1,5 @@
+import { intlLocaleOf } from '../../../../i18n/locale.js';
+
 /**
  * What the applications of an organization are made of, without a screen: the readers of what the
  * service answers, the drafts a record edits, what is wrong with one and what is sent back.
@@ -74,7 +76,7 @@ export const tabsOf = (family) => Object.values(family === CLIENT_FAMILIES.servi
 /** Some names in one phrase, as the language joins them: "a, b and c". */
 export function namesOf(names = [], locale = 'en') {
   try {
-    return new Intl.ListFormat(String(locale || 'en').slice(0, 2), { style: 'long', type: 'conjunction' }).format(names);
+    return new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(names);
   } catch (failure) {
     return names.join(', ');
   }
@@ -88,9 +90,7 @@ export function momentTextOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(String(locale || 'en').slice(0, 2), { dateStyle: 'long', timeStyle: 'short' }).format(
-    milliseconds,
-  );
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long', timeStyle: 'short' }).format(milliseconds);
 }
 
 /* Clients */

@@ -38,7 +38,7 @@ const AVATAR_SIZE = 64;
  * @param {Object} props.veripassIdentity The person: `{ id, identity, profile }`, as the session keeps them.
  * @param {Function} [props.onNavigate] Called with `('profile-edit', id)` for "Edit my profile". Without it the button says why it cannot.
  * @param {{ theme: Object, copy: Object }} [props.ui]
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {string} [props.publicProfileOrigin] Where public profiles live.
  */
 export const VeripassUserProfileView = ({

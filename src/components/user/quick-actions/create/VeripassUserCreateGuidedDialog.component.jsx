@@ -454,7 +454,7 @@ const Guided = ({
  *   `{ warnings, isNew, failedTeams, invitation }` (see `useUserQuickCreate`).
  * @param {Function} [props.onOpenAccount] Called with the account by "Open their account". Without it the button says why it cannot.
  * @param {{ theme: Object, copy: Object }} [props.ui]
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ id: string, name: string }} [props.organization] The organization the person is left a member of. Without
  *   it the dialog only creates the account and does not ask for a role or teams.
  * @param {boolean} [props.sendsSignInEmail=true] Sends a new account the link to create its password.

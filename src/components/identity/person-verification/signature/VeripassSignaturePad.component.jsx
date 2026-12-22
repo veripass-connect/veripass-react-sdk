@@ -66,7 +66,7 @@ export const SignaturePad = ({ state, label, colors }) => (
  * @param {boolean} [props.isOpen] Whether the dialog is open. Leave it out to draw the piece in the page.
  * @param {string} [props.documentName] What is being signed, shown under the box.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Function} [props.onUse] Called with `{ strokes }` when the person uses the signature.
  * @param {Function} [props.onClose] Called when the person closes the dialog.
  */

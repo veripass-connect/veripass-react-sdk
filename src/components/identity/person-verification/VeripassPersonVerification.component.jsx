@@ -197,7 +197,7 @@ const Assistant = ({ look, capture, ...args }) => {
  * @param {Function} [props.onClose] Called when the person leaves. Without it the assistant offers no way out of its own.
  * @param {Function} [props.onFinished] Called with `{ level, isVerified }` once the case was sent and decided.
  * @param {Object} [props.ui] `{ theme, copy }`. `theme.brandPrimary` is the colour of the host; the default is `#101C42`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {string} [props.continueUrl] Page of the host that mounts `VeripassPersonVerificationPhone`, for the step handed to a phone.
  * @param {number} [props.pollMilliseconds] How often the state of the link of the phone is asked.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).

@@ -21,7 +21,7 @@ export const SIDES = Object.freeze({ below: 'below', above: 'above', beside: 'be
 export const SEARCH_INDEX = -1;
 
 const CLOSED_STATUSES = Object.freeze(['deleted', 'inactive', 'archived']);
-const PLAIN_ROLES = Object.freeze(['member', 'miembro', 'user', 'usuario']);
+const PLAIN_ROLES = Object.freeze(['member', 'miembro', 'user', 'usuario', '成员', '用户']);
 
 const plain = (text) =>
   String(text || '')

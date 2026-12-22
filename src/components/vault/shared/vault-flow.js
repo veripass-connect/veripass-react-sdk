@@ -3,6 +3,7 @@
  * tabs, counts, dates and the texts of the organization vaults. Relative imports with `.js` so the
  * node tests load it.
  */
+import { intlLocaleOf, languageOf } from '../../../i18n/locale.js';
 import { domainOf, ITEM_KINDS } from '../../../utils/vault-crypto/vault-items.js';
 
 /** Where the personal vault is. */
@@ -136,19 +137,17 @@ export function millisecondsOf(moment) {
   return Number.isFinite(value) ? value : 0;
 }
 
-const languageOf = (locale) => (String(locale || '').startsWith('es') ? 'es' : 'en');
-
 export function dayText(moment, locale = 'en') {
   const milliseconds = millisecondsOf(moment);
 
-  return milliseconds ? new Intl.DateTimeFormat(languageOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds)) : '';
+  return milliseconds ? new Intl.DateTimeFormat(intlLocaleOf(locale), { dateStyle: 'long' }).format(new Date(milliseconds)) : '';
 }
 
 export function timeText(moment, locale = 'en') {
   const milliseconds = millisecondsOf(moment);
 
   return milliseconds
-    ? new Intl.DateTimeFormat(languageOf(locale), { hour: 'numeric', minute: '2-digit', hour12: true }).format(
+    ? new Intl.DateTimeFormat(intlLocaleOf(locale), { hour: 'numeric', minute: '2-digit', hour12: true }).format(
         new Date(milliseconds),
       )
     : '';
@@ -167,21 +166,22 @@ export function momentText(
 
   const startOfToday = new Date(now).setHours(0, 0, 0, 0);
   const dayLength = 24 * 60 * 60 * 1000;
+  const joint = languageOf(locale) === 'zh' ? ' ' : ', ';
 
   if (milliseconds >= startOfToday) {
-    return `${today}, ${timeText(milliseconds, locale)}`;
+    return `${today}${joint}${timeText(milliseconds, locale)}`;
   }
 
   if (milliseconds >= startOfToday - dayLength) {
-    return isPrecise ? `${yesterday}, ${timeText(milliseconds, locale)}` : yesterday;
+    return isPrecise ? `${yesterday}${joint}${timeText(milliseconds, locale)}` : yesterday;
   }
 
   if (isPrecise) {
-    const day = new Intl.DateTimeFormat(languageOf(locale), { day: 'numeric', month: 'short', year: 'numeric' })
+    const day = new Intl.DateTimeFormat(intlLocaleOf(locale), { day: 'numeric', month: 'short', year: 'numeric' })
       .format(new Date(milliseconds))
       .replace(/ de /g, ' ');
 
-    return `${day}, ${timeText(milliseconds, locale)}`;
+    return `${day}${joint}${timeText(milliseconds, locale)}`;
   }
 
   return dayText(milliseconds, locale);
@@ -219,7 +219,7 @@ export const sortedEntries = (entries = [], locale = 'en') =>
   [...entries].sort(
     (left, right) =>
       changedOf(right) - changedOf(left) ||
-      String(left.content.name || '').localeCompare(String(right.content.name || ''), languageOf(locale), {
+      String(left.content.name || '').localeCompare(String(right.content.name || ''), intlLocaleOf(locale), {
         sensitivity: 'base',
       }),
   );

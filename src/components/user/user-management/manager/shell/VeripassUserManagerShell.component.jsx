@@ -111,13 +111,16 @@ const Navigation = ({ section, onSection, look }) => {
                   padding: '7px 10px',
                   borderRadius: '8px',
                   textDecoration: 'none',
-                  backgroundColor: isCurrent ? '#e6eaf1' : 'transparent',
+                  backgroundColor: isCurrent ? 'var(--veripass-ui-bg-selected, #e6eaf1)' : 'transparent',
                   fontFamily: 'inherit',
                   fontSize: 14,
                   lineHeight: '20px',
                   fontWeight: isCurrent ? 700 : 500,
                   color: colors.ink,
-                  '&:hover': { backgroundColor: isCurrent ? '#e6eaf1' : colors.tint, color: colors.ink },
+                  '&:hover': {
+                    backgroundColor: isCurrent ? 'var(--veripass-ui-bg-selected, #e6eaf1)' : colors.tint,
+                    color: colors.ink,
+                  },
                   '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
                 }}
               >

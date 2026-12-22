@@ -1,3 +1,4 @@
+import { intlLocaleOf, languageOf } from '../../../../i18n/locale.js';
 import { findIsicEntry } from './isic-catalog.js';
 
 export const NAMESPACE = 'veripass-kyb-wizard';
@@ -258,9 +259,12 @@ const VOLUME_BOUNDS = {
   COP: [20000000, 100000000, 500000000, 2000000000],
 };
 
+// Spanish amounts keep the Colombian layout ("$ 20.000.000") the wizard always showed.
+const moneyLocaleOf = (locale) => (languageOf(locale) === 'es' ? 'es-CO' : intlLocaleOf(locale));
+
 const formatMoney = (amount, currency, locale) => {
   try {
-    return new Intl.NumberFormat(locale === 'es' ? 'es-CO' : 'en-US', {
+    return new Intl.NumberFormat(moneyLocaleOf(locale), {
       style: 'currency',
       currency,
       currencyDisplay: 'narrowSymbol',
@@ -543,7 +547,7 @@ export const dateTextOf = (value, locale) => {
     return '';
   }
 
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 };
 
 export const BASIC_STEPS = ['company', 'location', 'activity', 'representative'];

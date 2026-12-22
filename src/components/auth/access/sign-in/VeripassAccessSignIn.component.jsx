@@ -77,7 +77,7 @@ const providerMarkOf = (provider) =>
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showRegister`, `showForgotPass`, `providers`, `applicationName` (the name of the product, for a person it does not know). Merged over the defaults.
- * @param {string} [props.locale='en'] Language of the texts (`en`, `es`).
+ * @param {string} [props.locale='en'] Language of the texts (`en`, `es`, `zh`).
  * @param {{ name?: string, logoSrc?: string, slogan?: string }} [props.organization]
  * @param {string} [props.organizationSlug] When the product already knows the organization.
  * @param {string} [props.apiKey]
@@ -768,7 +768,13 @@ export const VeripassAccessSignIn = ({
   };
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       {(views[view] || views[ACCESS_VIEWS.identify])()}
     </VeripassAccessShell>
   );

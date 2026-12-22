@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DocViewer, { DocViewerRenderers } from '@cyntler/react-doc-viewer';
 import { THEME_COLORS } from '@constants/theme';
+import { contractsCopyOf, fillContractsCopy } from './contracts.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
@@ -26,8 +27,11 @@ export const VeripassContractViewer = ({
   itemOnAction = () => {},
   environment = 'production',
   apiKey = '',
+  locale = 'en',
   ...props
 }) => {
+  const copy = contractsCopyOf({ locale, copy: ui?.copy });
+
   if (!contract) {
     return null;
   }
@@ -36,8 +40,8 @@ export const VeripassContractViewer = ({
   const hasContent = contract.content && contract.content.trim().length > 0;
   const hasUrl = contract.url && contract.url.trim().length > 0;
   const statusConfig = isAccepted
-    ? { label: 'Accepted', color: THEME_COLORS.success, icon: AcceptedIcon }
-    : { label: 'Pending', color: THEME_COLORS.warning, icon: PendingIcon };
+    ? { label: copy.accepted, color: THEME_COLORS.success, icon: AcceptedIcon }
+    : { label: copy.pending, color: THEME_COLORS.warning, icon: PendingIcon };
   const StatusIcon = statusConfig.icon;
 
   // Functions
@@ -63,10 +67,10 @@ export const VeripassContractViewer = ({
           <ContractIcon sx={{ fontSize: 22, color: THEME_COLORS.textSecondary }} />
           <div className="veripass-overflow-hidden">
             <Typography variant="h6" className="veripass-fw-bold veripass-text-truncate" sx={{ color: THEME_COLORS.textPrimary, fontSize: '1rem' }}>
-              {contract.name || 'Contract'}
+              {contract.name || copy.contract}
             </Typography>
             <Typography variant="caption" sx={{ color: THEME_COLORS.textSecondary }}>
-              Version {contract.version || '1.0'}
+              {fillContractsCopy(copy.version, { version: contract.version || '1.0' })}
             </Typography>
           </div>
         </div>
@@ -96,7 +100,7 @@ export const VeripassContractViewer = ({
         {!hasContent && !hasUrl && (
           <div className="veripass-d-flex veripass-flex-column veripass-align-items-center veripass-justify-content-center veripass-text-center veripass-py-5">
             <ContractIcon sx={{ fontSize: 48, color: THEME_COLORS.surfaceSecondary, mb: 1 }} />
-            <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.85rem' }}>No content available for this contract.</p>
+            <p className="veripass-text-muted veripass-mb-0" style={{ fontSize: '0.85rem' }}>{copy.noContent}</p>
           </div>
         )}
       </DialogContent>

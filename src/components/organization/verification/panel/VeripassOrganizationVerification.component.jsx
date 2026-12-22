@@ -176,7 +176,7 @@ const Panel = ({ organizationId, organizationName, onOpenPerson, onEvent, ui, lo
  * @param {Function} [props.onEvent] Receives the events of the assistant of the company (`KYB_WIZARD_ACTIONS`) and
  *   `VERIFICATION_PANEL_EVENTS.asked` (`{ organization_id, audience, user_ids }`) once people were asked to verify.
  * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=true] Draws the page behind the panel. False when the host already has one.
  * @param {boolean} [props.hasHeading=true] Draws the title and its sentence. False when the host has its own.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories): `{ verificationService, requestService }`.

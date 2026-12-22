@@ -2,6 +2,7 @@
  * What the guided "create a person" dialog decides, without React: the roles and the teams a
  * person can be left with, the steps of its banner and what the review tells.
  */
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 import { roleOptionsOf, teamRolesOf } from '../../../team/shared/team-flow.js';
 import { SCOPE_KINDS, organizationDetailOf } from '../../user-management/manager/user-access-map.js';
 
@@ -57,7 +58,7 @@ export function teamChoicesOf({
     .filter(isLive)
     .map((team) => ({ id: team.id, name: team.name || team.slug || '', roles: given.get(team.id) || [] }))
     .filter((team) => team.name)
-    .sort((left, right) => left.name.localeCompare(right.name, locale, { sensitivity: 'base' }));
+    .sort((left, right) => left.name.localeCompare(right.name, intlLocaleOf(locale), { sensitivity: 'base' }));
 }
 
 /** The steps of the banner. Without an organization nobody is given a role or a team: that step is not there. */

@@ -1,7 +1,8 @@
 import { merge } from '../../../auth/access/shared/access.copy.js';
+import { languageOf } from '../../../../i18n/locale.js';
 
 /**
- * The sentences of the group "Face and voice" of the account security, in English and in Spanish.
+ * The sentences of the group "Face and voice" of the account security, in English, Spanish and Chinese.
  * A host changes any of them through `ui.copy.biometrics`, with the same keys.
  */
 export const SECURITY_BIOMETRICS_COPY = Object.freeze({
@@ -67,13 +68,41 @@ export const SECURITY_BIOMETRICS_COPY = Object.freeze({
     erasedFace: 'Borramos la plantilla de tu rostro.',
     erasedVoice: 'Borramos la plantilla de tu voz.',
   },
+  zh: {
+    group: '面容和声音',
+    faceTitle: '面容',
+    faceEnrolled: '已于 {day} 录入',
+    faceEnrolledPlain: '已录入',
+    faceNone: '未录入',
+    faceEntryTitle: '你的面容加密模板',
+    faceEntrySummary: '用于验证你的身份并确认敏感操作',
+    faceHint: '如果删除它，你的账户将不再处于已验证状态，直到你重新录入。',
+    voiceTitle: '声音',
+    voiceEnrolled: '已于 {day} 录入',
+    voiceEnrolledPlain: '已录入',
+    voiceNone: '未录入。它只是一个辅助信号，绝不会单独使用',
+    voiceEntryTitle: '你的声音加密模板',
+    voiceEntrySummary: '确认敏感操作时多一个验证信号',
+    enroll: '录入',
+    enrollFace: '录入你的面容',
+    enrollVoice: '录入你的声音',
+    erase: '删除',
+    eraseFaceNamed: '删除你的面容模板',
+    eraseVoiceNamed: '删除你的声音模板',
+    eraseFaceTitle: '删除你的面容',
+    eraseFaceLead: '模板会立即删除且无法恢复。在你重新录入面容之前，你的账户将不再处于已验证状态。',
+    eraseVoiceTitle: '删除你的声音',
+    eraseVoiceLead: '模板会立即删除且无法恢复。',
+    eraseNote: '删除前，我们会请你确认是本人操作。',
+    eraseFailed: '无法删除，请稍后重试。',
+    erasedFace: '已删除你的面容模板。',
+    erasedVoice: '已删除你的声音模板。',
+  },
 });
 
 /** The texts of a locale with the overrides of a host on top. An unknown locale falls back to its language, then to English. */
 export function securityBiometricsCopyOf({ locale = 'en', copy = null } = {}) {
-  const language = String(locale || 'en').toLowerCase();
-  const base =
-    SECURITY_BIOMETRICS_COPY[language] || SECURITY_BIOMETRICS_COPY[language.slice(0, 2)] || SECURITY_BIOMETRICS_COPY.en;
+  const base = SECURITY_BIOMETRICS_COPY[languageOf(locale)] || SECURITY_BIOMETRICS_COPY.en;
 
   return merge(base, copy);
 }

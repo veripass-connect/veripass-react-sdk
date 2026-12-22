@@ -4,20 +4,22 @@ import { Box } from '@mui/material';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { PeopleField } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
+import { languageOf } from '../../../../../i18n/locale.js';
+
 import { KybGrid, KybWhy } from '../shared/KybElements.component';
 import { KybSelect } from '../shared/KybSelect.component';
 import { ISIC_DIVISIONS, searchIsicDivisions, findIsicEntry } from '../isic-catalog';
 import { localize, filled, isPastDate, todayIso, SIZE_OPTIONS, INFORMAL_LEGAL_FORM } from '../kyb-wizard.helpers';
 import { countryNameOf } from './KybCompanyStep.component';
 
-const labelIn = (entry, locale) => (String(locale).startsWith('es') ? entry.es : entry.en);
+const labelIn = (entry, locale) => entry[languageOf(locale)] || entry.en;
 
 export const isicOptionsFor = (locale) =>
   ISIC_DIVISIONS.map((item) => ({
     code: item.code,
     digits: item.digits,
     label: labelIn(item, locale),
-    keywords: `${item.en} ${item.es} ${item.keywords}`,
+    keywords: `${item.en} ${item.es} ${item.zh} ${item.keywords}`,
   }));
 
 export const KybActivityStep = ({ draft, update, pack, locale, t, showErrors, touched, touch, look }) => {

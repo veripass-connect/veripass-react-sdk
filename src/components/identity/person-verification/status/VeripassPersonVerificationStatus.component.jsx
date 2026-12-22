@@ -377,7 +377,7 @@ export const PersonVerificationRequestsView = ({ requests, copy, colors, onDismi
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.
  * @param {string} [props.environment] Environment of the services.
@@ -447,7 +447,7 @@ export const VeripassPersonVerificationCard = ({
  * @param {string} [props.organization] Who asks for the verification, named in the notice.
  * @param {boolean} [props.hidesVerified=false] Draws nothing once the person is verified.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * Every other prop goes to the assistant it opens, as in `VeripassPersonVerificationCard`.
  */
 export const VeripassPersonVerificationBanner = ({
@@ -490,7 +490,7 @@ export const VeripassPersonVerificationBanner = ({
  * @param {boolean} [props.disabled=false] Keeps the button in its place without letting it open.
  * @param {string} [props.why] Why it is disabled, said in its tooltip and to a screen reader.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * Every other prop goes to the assistant it opens, as in `VeripassPersonVerificationCard`.
  */
 export const VeripassPersonVerificationButton = ({ disabled = false, why = '', ui = null, locale = 'en', ...assistant }) => {
@@ -533,7 +533,7 @@ export const VeripassPersonVerificationButton = ({ disabled = false, why = '', u
  * @param {string} [props.label] Replaces the words of the seal.
  * @param {string} [props.className] Classes of the host.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  */
 export const VeripassPersonVerificationSeal = ({
   level = '',
@@ -577,7 +577,7 @@ const RECORD_LOOKS = Object.freeze({
  * @param {string} [props.level] `unverified`, `basic` or `verified`. It wins over the record.
  * @param {Object} [props.sx] Styles of the host for the root.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * Every other prop goes to the assistant it opens, as in `VeripassPersonVerificationCard`.
  */
 export const VeripassPersonVerificationRecord = ({

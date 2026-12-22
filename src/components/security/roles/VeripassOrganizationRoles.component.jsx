@@ -33,7 +33,7 @@ import {
   countText,
 } from './dialogs/VeripassRoleDialogs.component';
 import { ApplicationPermissionsList } from './permissions/ApplicationPermissionsList.component';
-import { VERIPASS_ROLES_SHOWN, emptyApplicationOf, sentenceOf } from './shared/organization-roles-flow';
+import { VERIPASS_ROLES_SHOWN, emptyApplicationOf, sentenceOf, titleStopOf } from './shared/organization-roles-flow';
 import { organizationRolesCopyOf } from './shared/organization-roles.copy';
 import { useOrganizationRoles } from './useOrganizationRoles.hook';
 
@@ -175,7 +175,7 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
     <AccessStack gap={12}>
       {isVeripassApplication ? (
         <AccessNotice tone="info">
-          <strong>{texts.veripassApplication.rolesTitle}.</strong> {texts.veripassApplication.roles}
+          <strong>{titleStopOf(texts.veripassApplication.rolesTitle)}</strong> {texts.veripassApplication.roles}
         </AccessNotice>
       ) : (
         <ColumnHeading title={texts.veripass.title} lead={texts.veripass.lead} colors={colors} />
@@ -287,7 +287,7 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
       {done && <AccessNotice tone="done">{done}</AccessNotice>}
       {isReadOnly && (
         <AccessNotice tone="info">
-          <strong>{texts.panel.readOnlyTitle}.</strong> {texts.panel.readOnly}
+          <strong>{titleStopOf(texts.panel.readOnlyTitle)}</strong> {texts.panel.readOnly}
         </AccessNotice>
       )}
       {reviewCount > 0 && !applicationId && (
@@ -418,7 +418,7 @@ function useShownOrganization({ organizationId, organizationName }) {
  * @param {string} [props.applicationName] Name of that application, when the organization does not list it.
  * @param {Function} [props.onGiveRole] Called with `{ role }` from a role of Veripass: the host opens where roles are given.
  * @param {Object} [props.ui] `{ theme, copy }`; texts are replaced through `copy.roles`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=true] Draws the page behind the panel.
  * @param {boolean} [props.hasHeading=true] Draws the title and its sentence.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
@@ -491,7 +491,7 @@ export const VeripassOrganizationRoles = ({
  * @param {string} [props.organizationId] The organization. By default the active one of the session.
  * @param {string} [props.organizationName] Its name.
  * @param {Object} [props.ui] `{ theme, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=false] Draws the page behind the list.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {string} [props.apiKey] Key of the product, when its services ask for one.
@@ -573,7 +573,7 @@ const PermissionsPanel = ({ organizationId, applicationId, applicationName, look
       {done && <AccessNotice tone="done">{done}</AccessNotice>}
       {roles.isReadOnly && (
         <AccessNotice tone="info">
-          <strong>{texts.panel.readOnlyTitle}.</strong> {texts.panel.readOnly}
+          <strong>{titleStopOf(texts.panel.readOnlyTitle)}</strong> {texts.panel.readOnly}
         </AccessNotice>
       )}
       {roles.layers.veripassApplicationIds.includes(applicationId) ? (

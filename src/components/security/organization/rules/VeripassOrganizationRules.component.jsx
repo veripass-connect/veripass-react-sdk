@@ -16,7 +16,7 @@ import {
   SecurityRow,
   SecurityToggle,
 } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
-import { LIST_STATES } from '@components/security/account/shared/security-flow';
+import { LIST_STATES, sentencesOf } from '@components/security/account/shared/security-flow';
 import { PeopleButton } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
 import { ruleSummaryOf } from './rule-texts';
@@ -42,7 +42,7 @@ function summaryOf({ state, isOpen, texts }) {
     return texts.opened;
   }
 
-  return state.rules.length ? `${ruleCountsOf(state.rules, texts)}. ${texts.only}` : texts.none;
+  return state.rules.length ? sentencesOf([ruleCountsOf(state.rules, texts), texts.only]) : texts.none;
 }
 
 /**

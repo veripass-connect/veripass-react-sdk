@@ -26,7 +26,7 @@ const ProfileIdentityFullName = styled(KarlaTypography)`
 `;
 
 const ProfileIdentityBio = styled(Typography)`
-  color: #646b71 !important;
+  color: var(--veripass-ui-text-secondary, #646b71) !important;
   font-size: 0.9rem;
   margin-top: 4px;
 `;
@@ -115,7 +115,7 @@ export const VeripassOrganizationProfilePreview = ({
             <section className="profile-info-container veripass-row veripass-justify-content-between">
               <section className="veripass-col-10 veripass-d-flex">
                 <article className="avatar-wrapper veripass-mx-4">
-                  <Avatar src={avatarUrl} sx={{ width: 98, height: 98, bgcolor: '#fff' }} alt="User avatar" />
+                  <Avatar src={avatarUrl} sx={{ width: 98, height: 98, bgcolor: 'var(--veripass-ui-bg-surface, #fff)' }} alt="User avatar" />
                 </article>
                 <article className="profile-info veripass-d-flex veripass-align-items-end veripass-flex-fill veripass-overflow-hidden">
                   <div className="veripass-d-flex veripass-flex-column  veripass-w-100">
@@ -195,7 +195,7 @@ export const VeripassOrganizationProfilePreview = ({
                       <Typography variant="body1" style={{ marginBottom: 0 }}>
                         <strong>{identity?.identity}</strong>
                       </Typography>
-                      <Typography style={{ marginBottom: 0, color: '#646b71 !important' }} sx={{ color: '#646b71 !important' }}>
+                      <Typography style={{ marginBottom: 0, color: 'var(--veripass-ui-text-secondary, #646b71) !important' }} sx={{ color: 'var(--veripass-ui-text-secondary, #646b71) !important' }}>
                         https://me.veripass.com.co/{identity?.organization_profile?.slug}
                       </Typography>
                     </div>
@@ -228,7 +228,7 @@ export const VeripassOrganizationProfilePreview = ({
                         {/* <SnapData dataKey={label} dataValue={value} /> */}
                       </Box>
                       <Box component="dd" sx={{ m: 0 }}>
-                        <Typography variant="body1" style={{ color: '#363636' }}>
+                        <Typography variant="body1" style={{ color: 'var(--veripass-ui-text-primary, #363636)' }}>
                           <strong>{value}</strong>
                         </Typography>
                       </Box>

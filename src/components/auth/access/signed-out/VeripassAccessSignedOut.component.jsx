@@ -44,7 +44,13 @@ export const VeripassAccessSignedOut = ({
   }, []);
 
   return (
-    <VeripassAccessShell heroImage={heroImage || ui?.heroImage} logo={organization?.logoSrc || ui?.logo?.src} theme={ui?.theme}>
+    <VeripassAccessShell
+      heroImage={heroImage || ui?.heroImage}
+      logo={organization?.logoSrc || ui?.logo?.src}
+      theme={ui?.theme}
+      locale={locale}
+      copy={ui?.copy}
+    >
       <AccessStack gap={20}>
         <AccessMark tone="done" glyph={CheckOutlinedIcon} />
         <AccessHeading title={copy.signedOut.title} lead={copy.signedOut.lead} colors={colors} headingRef={headingRef} />

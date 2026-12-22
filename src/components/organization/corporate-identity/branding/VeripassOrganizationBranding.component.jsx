@@ -45,7 +45,7 @@ export const DEFAULT_BRANDING_LABELS = ORGANIZATION_BRANDING_COPY.en;
 /**
  * The palette, logo and cover of an organization, and editing them in admin mode.
  *
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.labels] Any of the texts, by the keys of `organization-branding.copy.js`, on top of those of the locale.
  */
 export const VeripassOrganizationBranding = ({
@@ -86,12 +86,12 @@ export const VeripassOrganizationBranding = ({
     ? [
         { label: labels.primary, color: brandColors.primary },
         { label: labels.accent, color: brandColors.accent || THEME_COLORS.success },
-        { label: labels.surface, color: brandColors.surface || THEME_COLORS.surfaceSecondary },
+        { label: labels.surface, color: brandColors.surface || '#E5E7EB' },
       ]
     : [
         { label: labels.deepPurple, color: brandPrimary },
         { label: labels.mutedTeal, color: THEME_COLORS.success },
-        { label: labels.lightGray, color: THEME_COLORS.surfaceSecondary },
+        { label: labels.lightGray, color: '#E5E7EB' },
       ];
 
   // Functions
@@ -117,7 +117,7 @@ export const VeripassOrganizationBranding = ({
         brand_colors: {
           primary: brandColors?.primary || brandPrimary,
           accent: brandColors?.accent || THEME_COLORS.success,
-          surface: brandColors?.surface || THEME_COLORS.surfaceSecondary,
+          surface: brandColors?.surface || '#E5E7EB',
         },
       });
     }
@@ -135,7 +135,7 @@ export const VeripassOrganizationBranding = ({
           <div className="veripass-d-flex veripass-align-items-center veripass-gap-2">
             {isEditing && (
               <>
-                <span className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-pill veripass-fw-semibold" style={{ fontSize: '0.65rem', backgroundColor: THEME_COLORS.verifiedBg, color: THEME_COLORS.successDark, border: `1px solid ${THEME_COLORS.success}40` }}>
+                <span className="veripass-d-inline-flex veripass-align-items-center veripass-gap-1 veripass-px-2 veripass-py-1 veripass-rounded-pill veripass-fw-semibold" style={{ fontSize: '0.65rem', backgroundColor: 'var(--veripass-ui-done-bg, #f0fdfa)', color: 'var(--veripass-ui-done-fg, #299E9C)', border: `1px solid ${THEME_COLORS.success}40` }}>
                   <EditOutlinedIcon sx={{ fontSize: 11 }} /> {labels.editingMode}
                 </span>
                 <Tooltip title={labels.cancelEditing} arrow>
@@ -160,7 +160,7 @@ export const VeripassOrganizationBranding = ({
         {!isEditing && (
           <div className="veripass-row">
             <div className="veripass-col-12 veripass-col-sm-4 veripass-col-md-4 veripass-mb-3 veripass-mb-sm-0">
-              <div className="veripass-h-100 veripass-p-3 veripass-bg-light" style={{ borderRadius: 20 }}>
+              <div className="veripass-h-100 veripass-p-3 veripass-bg-muted" style={{ borderRadius: 20 }}>
                 <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-3" style={{ fontSize: '0.65rem', letterSpacing: '0.05em' }}>{labels.officialPalette}</small>
                 <div className="veripass-d-flex veripass-gap-3 veripass-flex-wrap">
                   {paletteColors.map((swatch) => (
@@ -173,11 +173,11 @@ export const VeripassOrganizationBranding = ({
               </div>
             </div>
             <div className="veripass-col-12 veripass-col-sm-8 veripass-col-md-8">
-              <div className="veripass-h-100 veripass-p-3 veripass-bg-light" style={{ borderRadius: 20 }}>
+              <div className="veripass-h-100 veripass-p-3 veripass-bg-muted" style={{ borderRadius: 20 }}>
                 <div className="veripass-row">
                   <div className="veripass-col-12 veripass-col-sm-7 veripass-col-md-7 veripass-mb-3 veripass-mb-sm-0">
                     <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-2" style={{ fontSize: '0.65rem', letterSpacing: '0.05em' }}>{labels.primaryLogo}</small>
-                    <div className="veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-p-3 veripass-bg-white" style={{ borderRadius: 16, minHeight: 90 }}>
+                    <div className="veripass-d-flex veripass-align-items-center veripass-justify-content-center veripass-p-3 veripass-bg-surface" style={{ borderRadius: 16, minHeight: 90 }}>
                       {logoUrl ? (
                         <img src={logoUrl} alt={displayName} style={{ maxHeight: 60, maxWidth: '100%', objectFit: 'contain' }} />
                       ) : (
@@ -190,7 +190,7 @@ export const VeripassOrganizationBranding = ({
                   </div>
                   <div className="veripass-col-12 veripass-col-sm-5 veripass-col-md-5">
                     <small className="veripass-text-uppercase veripass-text-muted veripass-fw-semibold veripass-d-block veripass-mb-2" style={{ fontSize: '0.65rem', letterSpacing: '0.05em' }}>{labels.coverStyle}</small>
-                    <div className="veripass-bg-white" style={{ height: 90, borderRadius: 16, background: coverUrl ? `url(${coverUrl}) center/cover no-repeat` : undefined, backgroundColor: coverUrl ? undefined : '#ffffff' }} />
+                    <div className="veripass-bg-surface" style={{ height: 90, borderRadius: 16, background: coverUrl ? `url(${coverUrl}) center/cover no-repeat` : undefined, backgroundColor: coverUrl ? undefined : 'var(--veripass-ui-bg-surface, #ffffff)' }} />
                   </div>
                 </div>
               </div>

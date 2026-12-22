@@ -3,6 +3,7 @@
  * how a person is named and drawn, and how a count or a date is told.
  */
 import { ACTION_OUTCOMES, dayOf, initialsOf, readActionAnswer } from '../../../security/account/shared/security-flow.js';
+import { intlLocaleOf } from '../../../../i18n/locale.js';
 
 export const LOAD_STATES = Object.freeze({
   loading: 'loading',
@@ -20,12 +21,9 @@ export const VERIFICATION_LEVELS = Object.freeze({ verified: 'verified', identif
 export const AVATAR_HUES = Object.freeze(['#101C42', '#3a2e4f', '#0f5f59', '#7c2d12', '#1e3a8a']);
 
 const STATUS_FORBIDDEN = 403;
-const LANGUAGES = Object.freeze({ es: 'es', en: 'en' });
 
 const statusOf = (answer) => Number(answer?.status) || 0;
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
-
-export const languageOf = (locale) => (String(locale || '').startsWith(LANGUAGES.es) ? LANGUAGES.es : LANGUAGES.en);
 
 /** The items of a list answer, or null when the answer cannot be read: never an empty list by mistake. */
 export function itemsOf(answer) {
@@ -140,7 +138,7 @@ export function shortDayOf(moment, locale = 'en') {
     return '';
   }
 
-  return new Intl.DateTimeFormat(languageOf(locale), { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { day: 'numeric', month: 'short', year: 'numeric' })
     .format(new Date(milliseconds))
     .replace(/\./g, '');
 }
@@ -153,7 +151,7 @@ export function momentTextOf(moment, { now = Date.now(), locale = 'en' } = {}) {
     return null;
   }
 
-  const hour = new Intl.DateTimeFormat(languageOf(locale), { hour: 'numeric', minute: '2-digit', hour12: false }).format(
+  const hour = new Intl.DateTimeFormat(intlLocaleOf(locale), { hour: 'numeric', minute: '2-digit', hour12: false }).format(
     new Date(milliseconds),
   );
   const isToday = milliseconds >= new Date(now).setHours(0, 0, 0, 0) && milliseconds <= now;
@@ -212,7 +210,7 @@ export function namesPhraseOf(names = [], locale = 'en') {
   const kept = names.map((name) => textOf(String(name ?? ''))).filter(Boolean);
 
   try {
-    return new Intl.ListFormat(languageOf(locale), { style: 'long', type: 'conjunction' }).format(kept);
+    return new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(kept);
   } catch (failure) {
     return kept.join(', ');
   }

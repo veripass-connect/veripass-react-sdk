@@ -7,6 +7,7 @@ import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlin
 import WorkspacesOutlinedIcon from '@mui/icons-material/WorkspacesOutlined';
 
 import { fill } from '@components/auth/access/shared/access.copy';
+import { intlLocaleOf, languageOf } from '../../../../i18n/locale.js';
 import { AccessNotice, AccessStack } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 import {
@@ -18,13 +19,24 @@ import {
   PeopleTabs,
 } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
 
-import { permissionGroupsOf, ROLE_PROBLEMS, sentenceOf } from '../shared/organization-roles-flow';
+import { permissionGroupsOf, ROLE_PROBLEMS, sentenceOf, titleStopOf } from '../shared/organization-roles-flow';
 
 const DIALOG_WIDTH = 560;
 const BODY_HEIGHT = 340;
 
 const countText = (count, texts) => (count === 1 ? texts.one : count ? fill(texts.many, { count }) : texts.none);
-const listText = (items, and) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`);
+// Chinese joins a list with its own marks ("甲、乙和丙"); the other languages keep "a, b and c".
+const listText = (items, and, locale) => {
+  if (items.length < 2) {
+    return items.join('');
+  }
+
+  if (languageOf(locale) === 'zh') {
+    return new Intl.ListFormat(intlLocaleOf(locale), { style: 'long', type: 'conjunction' }).format(items);
+  }
+
+  return `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`;
+};
 
 /** The people of a role, by name: never an id. */
 const PeopleList = ({ ids, names, texts, colors }) =>
@@ -139,7 +151,7 @@ export const VeripassRoleReviewDialog = ({
   onClose,
   look,
 }) => {
-  const { copy, colors } = look;
+  const { copy, colors, locale } = look;
   const texts = copy.roles;
   const [busy, setBusy] = React.useState('');
   const [problem, setProblem] = React.useState('');
@@ -178,6 +190,7 @@ export const VeripassRoleReviewDialog = ({
           const application = listText(
             [...new Set(person.roles.map((role) => applicationNames[role.appId] || texts.applications.unnamed))],
             texts.role.and,
+            locale,
           );
 
           return (
@@ -187,7 +200,7 @@ export const VeripassRoleReviewDialog = ({
                 <Box sx={{ minWidth: 0 }}>
                   <Box sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>{name}</Box>
                   <Box sx={{ fontSize: 13, color: colors.soft }}>
-                    {fill(texts.review.byRole, { role: listText(roleNames, texts.role.and) })}
+                    {fill(texts.review.byRole, { role: listText(roleNames, texts.role.and, locale) })}
                   </Box>
                 </Box>
               </Box>
@@ -254,7 +267,7 @@ export const VeripassApplicationRoleDialog = ({
   onClose,
   look,
 }) => {
-  const { copy, colors } = look;
+  const { copy, colors, locale } = look;
   const texts = copy.roles;
   const role = target?.role || null;
   const isNew = Boolean(target) && !role;
@@ -445,13 +458,14 @@ export const VeripassApplicationRoleDialog = ({
                 <AccessNotice tone="info">{sentenceOf(fill(texts.role.noPermissionsYet, values))}</AccessNotice>
               )}
               <AccessNotice tone="info">
-                <strong>{fill(texts.role.deliveryTitle, values)}.</strong>{' '}
+                <strong>{titleStopOf(fill(texts.role.deliveryTitle, values))}</strong>{' '}
                 {chosenPermissions.length
                   ? fill(texts.role.delivery, {
                       ...values,
                       permissions: listText(
                         chosenPermissions.map((permission) => permission.slug),
                         texts.role.and,
+                        locale,
                       ),
                     })
                   : fill(texts.role.deliveryNone, values)}

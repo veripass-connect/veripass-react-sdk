@@ -14,7 +14,7 @@ export const VeripassActionButton = styled(Button, {
     backgroundColor: customTheme?.brandPrimary ? `${customTheme.brandPrimary}CC` : '#333333',
   },
   '&.Mui-disabled': {
-    backgroundColor: '#f1f5f9',
-    color: '#94a3b8',
+    backgroundColor: 'var(--veripass-ui-bg-muted, #f1f5f9)',
+    color: 'var(--veripass-ui-text-disabled, #94a3b8)',
   },
 }));

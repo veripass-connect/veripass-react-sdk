@@ -36,7 +36,7 @@ const reasonOf = ({ identity, profile, copy }) => {
  * @param {Object} [props.ui] `showHeader` draws the title; `labels.headers.{title,subtitle}` and
  *   `labels.buttons.assignProfile.{default,loading}` replace its texts; `theme` and `copy` as in the rest of the SDK.
  * @param {{ identity: string }} props.entitySelected The person: their identity.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ id: string }} [props.organization] Only the profiles of this organization.
  * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload, error }`:
  *   `veripass-assign-access-profile::assigned` and `veripass-assign-access-profile::error`.

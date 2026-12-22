@@ -169,6 +169,13 @@ export function emptyApplicationOf({ id, name = '' }) {
   return { id, name, permissions: [], roles: [] };
 }
 
+/** A bold title that runs into its sentence, closed with the full stop of its language. */
+export const titleStopOf = (text) => {
+  const value = String(text || '');
+
+  return /[\u3000-\u9fff\uff00-\uffef]$/.test(value) ? `${value}。` : `${value}.`;
+};
+
 /** Writes the first letter in capitals, for a sentence that starts with a name. */
 export function sentenceOf(text) {
   const value = String(text || '');

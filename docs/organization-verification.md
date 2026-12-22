@@ -116,7 +116,7 @@ The flow module also exports what a host needs to draw its own list: `askStateOf
 `ask`, `remind`, `recent`, `verified`, `readOnly`), `askReasonOf`, `askedNoteOf`, `askAllReasonOf`,
 `askAllTextsOf` and `askedTextOf`.
 
-`organizationVerificationCopyOf({ locale, copy })` gives the texts (`en`, `es`) with the overrides of
+`organizationVerificationCopyOf({ locale, copy })` gives the texts (`en`, `es`, `zh`) with the overrides of
 the host applied.
 
 ## Files
@@ -125,7 +125,7 @@ the host applied.
 `useOrganizationVerification.hook.jsx`; `company/` (the card and the detail dialog); `people/` (the
 list, its hook and `VeripassVerificationAsk.component.jsx`, the dialog that asks); `shared/organization-verification-flow.js` (pure: reading the answers, the state
 of the company and of each step, the lines of the detail, the sentences that count people),
-`shared/organization-verification.copy.js` (`en`, `es`), `shared/elements/` (the marks, a step, the
+`shared/organization-verification.copy.js` (`en`, `es`, `zh`), `shared/elements/` (the marks, a step, the
 skeleton, a group of checks) and `shared/useOrganizationVerificationServices.hook.jsx`. The services
 are `IdentityVerificationService` and `IdentityVerificationRequestService`
 (`src/services/identity/`).

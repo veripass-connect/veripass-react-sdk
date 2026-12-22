@@ -43,7 +43,7 @@ import { useUserAccount } from './useUserAccount.hook';
  *   the team that gives a role) and `'contract-sign'` (`detail.contractId`).
  * @param {string} [props.contractSignPath] The page of the host where a contract is signed or read. The manager goes to
  *   `{contractSignPath}/{contractId}?return_path=…` through the router. Without it, `onNavigate('contract-sign')` is used.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {{ theme: Object, copy: Object }} [props.ui] The accent and any text to replace (`USER_MANAGER_COPY`).
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload }` after every change (`USER_EVENTS`).

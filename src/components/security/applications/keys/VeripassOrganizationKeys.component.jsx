@@ -9,7 +9,7 @@ import {
   SecurityEntry,
   SecuritySecret,
 } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
-import { dayOf, whenOf } from '@components/security/account/shared/security-flow';
+import { dayOf, sentencesOf, whenOf } from '@components/security/account/shared/security-flow';
 import { OrganizationChoice } from '@components/security/organization/shared/elements/VeripassOrganizationSecurityElements.component';
 import {
   PeopleAutocomplete,
@@ -43,12 +43,12 @@ function keySummaryOf(key, { texts, locale }) {
   const used = usedTextOf(key, { texts, locale });
 
   if (key.isFromBefore) {
-    return [texts.fromBefore, used].join('. ');
+    return sentencesOf([texts.fromBefore, used]);
   }
 
   const expires = key.expiresAt ? fill(texts.expires, { day: dayOf(key.expiresAt, locale) }) : texts.noExpiry;
 
-  return [texts.kinds[key.kind] || key.kind, key.hint, used, expires].filter(Boolean).join('. ');
+  return sentencesOf([texts.kinds[key.kind] || key.kind, key.hint, used, expires]);
 }
 
 function lifeLabelOf(days, texts) {

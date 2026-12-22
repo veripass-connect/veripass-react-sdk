@@ -62,7 +62,7 @@ function providerTextOf({ overview, copy }) {
  * @component
  * @param {Object} props
  * @param {Object} [props.ui] `{ theme: { brandPrimary, brandPrimaryForeground, linkColor }, copy }`.
- * @param {string} [props.locale='en'] `en` or `es`.
+ * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {boolean} [props.isFramed=true] Draws the page behind the panel. False when the host already has one.
  * @param {string} [props.defaultOpen] A section opened from the start: one of `SECURITY_SECTIONS`.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
