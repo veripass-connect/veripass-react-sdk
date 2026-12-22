@@ -47,6 +47,7 @@ const CreateForm = ({ create, organization, look, onCancel = null }) => {
   const warningTexts = {
     [CREATE_WARNINGS.email]: texts.emailFailed,
     [CREATE_WARNINGS.membership]: fill(texts.membershipFailed, { organization: organization?.name || '' }),
+    [CREATE_WARNINGS.invitation]: fill(texts.invitationFailed, { organization: organization?.name || '' }),
   };
 
   return (

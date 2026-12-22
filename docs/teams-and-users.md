@@ -16,17 +16,17 @@ one is drawn only when the host gave that way.
 
 ## What a product mounts
 
-| Name                                    | File                                                                                      | What it is                                                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `VeripassTeamManagementList`            | `src/components/team/team-management/list/VeripassTeamManagementList.jsx`                 | The teams of the organization: search, create, open one                       |
-| `VeripassMyPrincipalTeamList`           | `src/components/team/team-management/preview/VeripassMyPrincipalTeamList.jsx`             | The card "My team": the team of who looks and its people                      |
-| `VeripassUserManager` (default export)  | `src/components/user/user-management/manager/VeripassUserManager.component.jsx`           | The account of a person, in twelve sections chosen by the hash of the address |
-| `VeripassUserQuickStandardCreate`       | `src/components/user/quick-actions/create/VeripassUserQuickStandardCreate.jsx`            | "Create a person" as a form                                                   |
-| `VeripassUserCreateGuidedDialog` | `src/components/user/quick-actions/create/VeripassUserCreateGuidedDialog.component.jsx` | "Create a person" as the guided dialog, with its role and its teams ([guided-dialogs.md](guided-dialogs.md)). `VeripassUserQuickStandardCreateDialog` is the same component |
-| `VeripassQuickUserPreview`              | `src/components/user/quick-actions/preview/VeripassQuickUserPreview.jsx`                  | The quick view of a person as a card                                          |
-| `VeripassQuickUserPreviewDialog`        | same file                                                                                 | The same view as a dialog (new name, exported from `src/index.js`)            |
-| `VeripassAssignAccessProfile`           | `src/components/user/quick-actions/assign-access-profile/VeripassAssignAccessProfile.jsx` | Gives a person every role of an access profile                                |
-| `VeripassUserProfileView`               | `src/components/user/profile/VeripassUserProfileView.jsx`                                 | The person card: name, verification, document end, phone, public link         |
+| Name                                   | File                                                                                      | What it is                                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VeripassTeamManagementList`           | `src/components/team/team-management/list/VeripassTeamManagementList.jsx`                 | The teams of the organization: search, create, open one                                                                                                                     |
+| `VeripassMyPrincipalTeamList`          | `src/components/team/team-management/preview/VeripassMyPrincipalTeamList.jsx`             | The card "My team": the team of who looks and its people                                                                                                                    |
+| `VeripassUserManager` (default export) | `src/components/user/user-management/manager/VeripassUserManager.component.jsx`           | The account of a person, in twelve sections chosen by the hash of the address                                                                                               |
+| `VeripassUserQuickStandardCreate`      | `src/components/user/quick-actions/create/VeripassUserQuickStandardCreate.jsx`            | "Create a person" as a form                                                                                                                                                 |
+| `VeripassUserCreateGuidedDialog`       | `src/components/user/quick-actions/create/VeripassUserCreateGuidedDialog.component.jsx`   | "Create a person" as the guided dialog, with its role and its teams ([guided-dialogs.md](guided-dialogs.md)). `VeripassUserQuickStandardCreateDialog` is the same component |
+| `VeripassQuickUserPreview`             | `src/components/user/quick-actions/preview/VeripassQuickUserPreview.jsx`                  | The quick view of a person as a card                                                                                                                                        |
+| `VeripassQuickUserPreviewDialog`       | same file                                                                                 | The same view as a dialog (new name, exported from `src/index.js`)                                                                                                          |
+| `VeripassAssignAccessProfile`          | `src/components/user/quick-actions/assign-access-profile/VeripassAssignAccessProfile.jsx` | Gives a person every role of an access profile                                                                                                                              |
+| `VeripassUserProfileView`              | `src/components/user/profile/VeripassUserProfileView.jsx`                                 | The person card: name, verification, document end, phone, public link                                                                                                       |
 
 Every piece takes the same five props besides its own:
 
@@ -245,7 +245,8 @@ organization), `sendsSignInEmail` (default `true`), `setIsOpen` (called with `fa
 `onEvent`, and the common ones. The dialog is the guided one: see [guided-dialogs.md](guided-dialogs.md).
 
 The form asks for the document first. When the document belongs to an account that already exists
-the other fields are not needed: the person is found, not created again. A new account is created
+the other fields are not needed: the person is found, not created again, and with an organization
+they get an invitation to join it. A new account is created
 without a password and gets the email to create its own (`authStandard` `emailRecoverPassword`).
 When the account was created but the email or the membership failed, the form says so
 (`CREATE_WARNINGS`) and the event `created` is still sent.

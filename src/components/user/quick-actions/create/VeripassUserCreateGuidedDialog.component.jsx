@@ -27,7 +27,7 @@ import { usePeopleLook, usePeopleServices } from '@components/user/user-manageme
 
 import { CREATE_VIEWS, createStepsOf, reviewFactsOf } from './user-create-flow';
 import { useUserCreateAccess } from './useUserCreateAccess.hook';
-import { CREATE_WARNINGS, useUserQuickCreate } from './useUserQuickCreate.hook';
+import { CREATE_WARNINGS, INVITATION_STATES, useUserQuickCreate } from './useUserQuickCreate.hook';
 
 const DIALOG_HEIGHT = 540;
 const FIELDS_OF_PERSON = ['firstName', 'lastName', 'email', 'phone'];
@@ -51,7 +51,7 @@ const Guided = ({
   const resolved = usePeopleServices({ services, apiKey, environment });
   const { copy, colors } = look;
   const texts = copy.create.guided;
-  const hasAccessStep = Boolean(organization?.id);
+  const hasOrganization = Boolean(organization?.id);
   const organizationName = organization?.name || '';
   const [view, setView] = useState(CREATE_VIEWS.who);
   const [roleId, setRoleId] = useState(null);
@@ -80,6 +80,9 @@ const Guided = ({
     },
   });
   const { draft, errors } = create;
+  // A person who already has an account is only invited: a role or a team is given once they join.
+  const isInviting = created ? !created.isNew : create.isExisting;
+  const hasAccessStep = hasOrganization && !isInviting;
   const banner = createStepsOf({ view, hasAccessStep, texts });
   const over = view === CREATE_VIEWS.done ? '' : fill(texts.step, { current: banner.position, total: banner.total });
   const isWorking = create.isSaving || create.isChecking;
@@ -91,11 +94,17 @@ const Guided = ({
   }, [view]);
 
   const goOn = async () => {
-    if (isWorking || !(await create.check())) {
+    if (isWorking) {
       return;
     }
 
-    setView(hasAccessStep ? CREATE_VIEWS.access : CREATE_VIEWS.review);
+    const lookup = await create.check();
+
+    if (!lookup) {
+      return;
+    }
+
+    setView(hasOrganization && !lookup.account ? CREATE_VIEWS.access : CREATE_VIEWS.review);
   };
 
   const createAnother = () => {
@@ -276,7 +285,7 @@ const Guided = ({
   };
 
   const renderReview = () => ({
-    title: texts.reviewTitle,
+    title: isInviting && hasOrganization ? texts.reviewTitleInvite : texts.reviewTitle,
     lead: reviewLeadOf(),
     body: (
       <>
@@ -309,23 +318,37 @@ const Guided = ({
         {button(texts.back, () => setView(hasAccessStep ? CREATE_VIEWS.access : CREATE_VIEWS.who), {
           disabled: create.isSaving,
         })}
-        {button(texts.submit, primaryOf[CREATE_VIEWS.review], { kind: 'main', isBusy: isWorking })}
+        {button(isInviting && hasOrganization ? texts.submitInvite : texts.submit, primaryOf[CREATE_VIEWS.review], {
+          kind: 'main',
+          isBusy: isWorking,
+        })}
       </>
     ),
   });
 
   const doneTextsOf = () => {
     const place = { name: created.name, organization: organizationName };
+
+    if (created.invitation === INVITATION_STATES.sent) {
+      return { title: fill(texts.doneTitleInvited, place), lead: texts.doneLeadInvited };
+    }
+
+    if (created.invitation === INVITATION_STATES.member) {
+      return { title: fill(texts.doneTitleMember, place), lead: texts.doneLeadExisting };
+    }
+
+    if (!created.isNew) {
+      return { title: fill(texts.doneTitleExistingAlone, place), lead: organizationName ? '' : texts.doneLeadExisting };
+    }
+
     const hasJoined = organizationName && !created.warnings.includes(CREATE_WARNINGS.membership);
-    const aloneTitle = created.isNew ? texts.doneTitleAlone : texts.doneTitleExistingAlone;
     const hasEmailWarning = created.warnings.includes(CREATE_WARNINGS.email);
     // The warning about the email already says what to do: the sentence is not said twice.
     const sentLead = hasEmailWarning ? '' : texts.doneLead;
-    const newLead = sendsSignInEmail ? sentLead : texts.doneLeadNoEmail;
 
     return {
-      title: fill(hasJoined ? texts.doneTitle : aloneTitle, place),
-      lead: created.isNew ? newLead : texts.doneLeadExisting,
+      title: fill(hasJoined ? texts.doneTitle : texts.doneTitleAlone, place),
+      lead: sendsSignInEmail ? sentLead : texts.doneLeadNoEmail,
     };
   };
 
@@ -334,6 +357,7 @@ const Guided = ({
     const warningTexts = {
       [CREATE_WARNINGS.membership]: fill(copy.create.membershipFailed, { organization: organizationName }),
       [CREATE_WARNINGS.email]: copy.create.emailFailed,
+      [CREATE_WARNINGS.invitation]: fill(texts.invitationFailed, { name: created.name, organization: organizationName }),
       [CREATE_WARNINGS.role]: fill(texts.roleFailed, { role: created.roleName }),
       [CREATE_WARNINGS.team]: fill(texts.teamFailed, { teams: created.failedTeams.map((team) => team.name).join(', ') }),
     };
@@ -370,7 +394,8 @@ const Guided = ({
       actions: (
         <>
           {button(texts.another, createAnother)}
-          {button(texts.open, openAccount, { kind: 'main', reason: onOpenAccount ? '' : copy.preview.openReason })}
+          {created.account?.id &&
+            button(texts.open, openAccount, { kind: 'main', reason: onOpenAccount ? '' : copy.preview.openReason })}
         </>
       ),
     };
@@ -417,14 +442,16 @@ const Guided = ({
 /**
  * "Create a person" in a guided dialog: the brand banner with the steps on the left and one step
  * at a time on the right: who they are, what they can do in the organization (their role and
- * their teams), the review, and the person, created. An account that already has the document is
- * found and used as it is; a new one gets the email to create its password.
+ * their teams), the review, and the person, created. A new account gets the email to create its
+ * password. A person who already has an account keeps it as it is and, with an organization, gets
+ * an invitation to join it: they become a member when they accept.
  *
  * @component
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {Function} props.onClose Called when the person closes it.
- * @param {Function} [props.onCreated] Called with the account that was created or found, and `{ warnings, isNew, failedTeams }`.
+ * @param {Function} [props.onCreated] Called with the account that was created or found, and
+ *   `{ warnings, isNew, failedTeams, invitation }` (see `useUserQuickCreate`).
  * @param {Function} [props.onOpenAccount] Called with the account by "Open their account". Without it the button says why it cannot.
  * @param {{ theme: Object, copy: Object }} [props.ui]
  * @param {string} [props.locale='en'] `en` or `es`.

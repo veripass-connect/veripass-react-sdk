@@ -96,16 +96,22 @@ before keep their meaning; `mode`, `defaultCreateApp` and `onInvitePeople` are n
 
 ### The steps
 
-| Step             | What it shows                                                                              | What stops it                                              |
-| ---------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Who they are     | Document, first names, last names, email, phone. Leaving the document looks the account up | No document; for a new account, no names or no valid email |
-| What they can do | The role in the organization and the teams, with what each chosen team gives               | Nothing: both are optional                                 |
-| Review           | What was written, the role and the teams, and what happens with the email                  | The service refuses or fails: it says so and stays here    |
-| Created          | The person, what could not be done, "Create another" and "Open their account"              |                                                            |
+| Step             | What it shows                                                                                                                      | What stops it                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Who they are     | Document, first names, last names, email, phone. Leaving the document looks the account up                                         | No document; for a new account, no names or no valid email |
+| What they can do | The role in the organization and the teams, with what each chosen team gives. Not shown for an account that already exists         | Nothing: both are optional                                 |
+| Review           | What was written, the role and the teams, and what happens with the email                                                          | The service refuses or fails: it says so and stays here    |
+| Created          | The person, or the invitation, what could not be done, "Create another" and "Open their account" (only when the account was shown) |                                                            |
 
-- **An account that already exists** is found by its document and used as it is. Its fields are
-  off and are not filled in: of that person the dialog shows the name only, never their email or
-  phone, in the form and in the review.
+- **An account that already exists** keeps it as it is and, with an `organization`, gets an
+  invitation to join it (`organizationAdmission.invite`): they become a member when they accept,
+  and their role and teams are given then. The dialog learns it two ways. An account the person
+  creating can already see is found by its document: its fields are off and are not filled in, and
+  of that person the dialog shows the name only, never their email or phone; the review says
+  "Review and invite" and its button "Send invitation". An account they cannot see (only in other
+  organizations) is told by the service when creating (409, with nothing of the account): the
+  invitation goes to the email that was written. Someone already in the organization is told so
+  ("is already part of"). Without an `organization` nothing is sent.
 - **The role** is one of the roles that reach the whole organization, one per kind
   (`organizationRolesOf`). It starts on the role the organization marks as its default (`member`).
   A role of one application is given from the account of the person, where its application is
@@ -121,18 +127,21 @@ before keep their meaning; `mode`, `defaultCreateApp` and `onInvitePeople` are n
 
 In this order, each one only if the one before went through:
 
-| Request                                                                  | When                                            |
-| ------------------------------------------------------------------------ | ----------------------------------------------- |
-| `userManagement` `primary-national-id`                                   | Leaving the document, and again before creating |
-| `userManagement.create`                                                  | The document has no account                     |
-| `organizationMembership.create`                                          | There is an `organization`                      |
-| `applicationEntitlement.create`, then `applicationRoleAssignment.create` | A role was chosen and the membership exists     |
-| `teamUserMembership.create`, one per team                                | Teams were chosen and the membership exists     |
-| `authStandard.emailRecoverPassword`                                      | The account is new and `sendsSignInEmail`       |
+| Request                                                                  | When                                                      |
+| ------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `userManagement` `primary-national-id`                                   | Leaving the document, and again before creating           |
+| `userManagement.create`                                                  | The document has no account the person can see            |
+| `organizationAdmission.invite`                                           | The account already exists and there is an `organization` |
+| `organizationMembership.create`                                          | The account is new and there is an `organization`         |
+| `applicationEntitlement.create`, then `applicationRoleAssignment.create` | A role was chosen and the membership exists               |
+| `teamUserMembership.create`, one per team                                | Teams were chosen and the membership exists               |
+| `authStandard.emailRecoverPassword`                                      | The account is new and `sendsSignInEmail`                 |
 
 What fails after the account exists does not undo it: the last step lists it
-(`CREATE_WARNINGS`: `membershipFailed`, `roleFailed`, `teamFailed`, `emailFailed`) and `onCreated`
-receives the same list. Events are the ones of the form: `veripass-user-quick-standard::created`
+(`CREATE_WARNINGS`: `membershipFailed`, `invitationFailed`, `roleFailed`, `teamFailed`, `emailFailed`)
+and `onCreated` receives the same list, with `invitation` (`INVITATION_STATES`: `sent`, `member`, or
+`null`). For an account the service did not show, `onCreated` gets only the names and the email
+that were written, without an `id`. Events are the ones of the form: `veripass-user-quick-standard::created`
 and `::error`.
 
 ### Differences from the boards

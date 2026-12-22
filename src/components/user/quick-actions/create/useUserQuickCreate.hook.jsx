@@ -13,15 +13,24 @@ import {
 
 export const CREATE_WARNINGS = Object.freeze({
   email: 'emailFailed',
+  invitation: 'invitationFailed',
   membership: 'membershipFailed',
   role: 'roleFailed',
   team: 'teamFailed',
 });
 
+/** What happened to a person who already had an account, with an `organization`. */
+export const INVITATION_STATES = Object.freeze({ sent: 'sent', member: 'member' });
+
+const STATUS_CONFLICT = 409;
+const statusOf = (answer) => Number(answer?.status) || 0;
+
 /**
- * Creating a person: their document, their name and how to reach them. An account that already
- * has that document is found and used as it is. A new account has no password: its owner gets
- * the link to create one. With an `organization`, the person is left as a member of it.
+ * Creating a person: their document, their name and how to reach them. A new account has no
+ * password: its owner gets the link to create one, and with an `organization` it is left as a
+ * member of it. A person who already has an account, found by their document or told by the
+ * service, keeps it as it is: with an `organization` they get an invitation to join it, which they
+ * accept themselves.
  *
  * @param {Object} args
  * @param {Object} args.services What `usePeopleServices` answers.
@@ -30,8 +39,17 @@ export const CREATE_WARNINGS = Object.freeze({
  * @param {Function} [args.onEvent] Called with `{ action, namespace: 'veripass', payload, error }` (`USER_EVENTS.created`, `USER_EVENTS.createError`).
  *   `USER_EVENTS.created` also carries `warnings`: what could not be done after the account (`CREATE_WARNINGS`).
  * @param {Function} [args.onCreated] Called with the account once everything was done, and
- *   `{ warnings, isNew, failedTeams }`.
+ *   `{ warnings, isNew, failedTeams, invitation }`. `invitation` (`INVITATION_STATES`) says whether a
+ *   person who already had an account was invited or was a member already. Such an account carries
+ *   no `id` when the service did not show it: only the names and the email that were written.
  */
+/** What the person wrote about someone whose account the service does not show. */
+const personOfDraft = (draft) => ({
+  first_name: draft.firstName.trim(),
+  last_name: draft.lastName.trim(),
+  primary_email_address: draft.email.trim(),
+});
+
 export function useUserQuickCreate({ services, organization = null, sendsSignInEmail = true, onEvent = null, onCreated = null }) {
   const [draft, setDraft] = useState(emptyCreateDraft);
   const [errors, setErrors] = useState({});
@@ -102,10 +120,37 @@ export function useUserQuickCreate({ services, organization = null, sendsSignInE
     return teams.filter((team, index) => readSave(answers[index]).outcome !== SAVE_OUTCOMES.done);
   };
 
+  /** An account that already exists joins only when its owner accepts: they are invited. */
+  const invite = async (email) => {
+    if (!organization?.id) {
+      return { invitation: null, warnings: [] };
+    }
+
+    if (!email) {
+      return { invitation: null, warnings: [CREATE_WARNINGS.invitation] };
+    }
+
+    const answer = await services.organizationAdmissionService.invite({ organization_id: organization.id, email });
+
+    if (statusOf(answer) === STATUS_CONFLICT) {
+      return { invitation: INVITATION_STATES.member, warnings: [] };
+    }
+
+    return readSave(answer).outcome === SAVE_OUTCOMES.done
+      ? { invitation: INVITATION_STATES.sent, warnings: [] }
+      : { invitation: null, warnings: [CREATE_WARNINGS.invitation] };
+  };
+
   const afterAccount = async ({ account, isNew, role, teams }) => {
     const found = [];
     const failedTeams = [];
     const email = account?.profile?.primary_email_address || draft.email.trim();
+
+    if (!isNew) {
+      const invited = await invite(email);
+
+      return { warnings: invited.warnings, failedTeams, invitation: invited.invitation };
+    }
 
     if (organization?.id && account?.id) {
       const membership = readSave(
@@ -138,7 +183,7 @@ export function useUserQuickCreate({ services, organization = null, sendsSignInE
       }
     }
 
-    return { warnings: found, failedTeams };
+    return { warnings: found, failedTeams, invitation: null };
   };
 
   /** What is wrong with what was written, once the document was looked up. Answers the account found, or `false`. */
@@ -189,22 +234,31 @@ export function useUserQuickCreate({ services, organization = null, sendsSignInE
       : await services.userManagementService.create(
           createPayloadOf(draft, { profilePictures: PROFILE_PICTURES, coverImages: COVER_IMAGES }),
         );
+    // The service says the person already has an account it does not show: maybe in an
+    // organization the caller does not see. Nothing of it comes back; they are invited by the email written.
+    const hasAccount = !lookup.account && statusOf(answer) === STATUS_CONFLICT;
     const read = readSave(answer);
 
-    if (read.outcome !== SAVE_OUTCOMES.done || !answer.result) {
+    if (!hasAccount && (read.outcome !== SAVE_OUTCOMES.done || !answer.result)) {
       fail(read.outcome === SAVE_OUTCOMES.done ? SAVE_OUTCOMES.failed : read.outcome, answer);
       return;
     }
 
-    const isNew = !lookup.account;
-    const after = await afterAccount({ account: answer.result, isNew, role, teams });
+    const account = hasAccount ? { profile: personOfDraft(draft) } : answer.result;
+    const isNew = !lookup.account && !hasAccount;
+    const after = await afterAccount({ account, isNew, role, teams });
 
     setIsSaving(false);
     setWarnings(after.warnings);
     setDraft(emptyCreateDraft());
     setExisting(null);
     emit(USER_EVENTS.created, { payload: answer, warnings: after.warnings });
-    onCreated?.(answer.result, { warnings: after.warnings, isNew, failedTeams: after.failedTeams });
+    onCreated?.(account, {
+      warnings: after.warnings,
+      isNew,
+      failedTeams: after.failedTeams,
+      invitation: after.invitation,
+    });
   };
 
   return {
