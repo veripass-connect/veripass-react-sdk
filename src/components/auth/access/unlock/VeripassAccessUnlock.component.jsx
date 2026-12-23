@@ -1,13 +1,7 @@
 import React from 'react';
-import { useAuth } from '@hooks/useAuth.hook';
+import { personOfSession, useAuth } from '@hooks/useAuth.hook';
 
 import { VeripassAccessSignIn } from '../sign-in/VeripassAccessSignIn.component';
-
-const personOfSession = (user) => {
-  const profile = user?.payload?.profile || user?.profile || {};
-
-  return { name: profile.display_name || '', email: profile.primary_email_address || '' };
-};
 
 /**
  * The lock screen of a product: the person is known and proves it again with any of the ways their
@@ -16,15 +10,16 @@ const personOfSession = (user) => {
  *
  * @component
  * @param {Object} props Every prop of `VeripassAccessSignIn`, plus:
- * @param {{ name?: string, email: string }} [props.person] Who is locked. The person of the session when it is not given.
+ * @param {{ name?: string, email: string }} [props.person] Who is locked. When it is not given, the person of the locked
+ *   session (`useAuth().lockedPerson`), else the person of the open session.
  * @param {function(Object): void} [props.onUnlocked] Called with the new session. The default is `useAuth().login`.
  * @param {function(): void} [props.onUseAnotherAccount] The default signs out.
  */
 export const VeripassAccessUnlock = ({ person = null, onUnlocked = null, onUseAnotherAccount = null, ...props }) => {
   const authProvider = useAuth();
-  const who = person?.email ? person : personOfSession(authProvider?.user);
+  const who = (person?.email && person) || authProvider?.lockedPerson || personOfSession(authProvider?.user);
 
-  if (!who.email) {
+  if (!who?.email) {
     return <VeripassAccessSignIn {...props} onSignedIn={onUnlocked || props.onSignedIn} />;
   }
 

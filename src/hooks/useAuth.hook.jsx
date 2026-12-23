@@ -15,11 +15,16 @@ import {
 } from '../config/veripass-session-vault';
 import { RENEWAL, renewVeripassSession } from '../services/security/token/renew-session';
 import { withoutRefreshSecrets, withoutSessionSecrets } from './session-persistence';
+import { guardTargetOf, personOfSession } from './session-lock';
+
+export { personOfSession };
 
 // Hosts listen to it to drop whatever must not outlive the session (App Engine's offline cache, for one).
 const LOGOUT_EVENT = 'veripass::logout';
 
 const SESSION_STORAGE_KEY = 'veripass::auth::user-data';
+// Who a locked session belongs to ({ name, email }, no token): the lock screen asks that one person to prove it again.
+const LOCKED_PERSON_STORAGE_KEY = 'veripass::auth::locked-person';
 // A protected session is renewed this long before its access token ends, and tried again this often while offline.
 const RENEW_AHEAD_MILLISECONDS = 60 * 1000;
 const RENEW_RETRY_MILLISECONDS = 30 * 1000;
@@ -45,10 +50,23 @@ export const AuthContext = createContext();
  * @param {string} [props.basename=''] - The router basename the app is mounted under.
  * @param {React.ReactNode} [props.restoringFallback=null] - What to show while a protected session is
  *   restored after a reload (one request). Only used with `configureVeripass({ protectedSession: true })`.
+ * @param {string} [props.lockPath] - The lock screen, relative to `basename`. With it, a session that ends on its own
+ *   (its token expired, its renewal refused) is locked instead of signed out, `lock()` locks it on demand, and while
+ *   it is locked every page that is not public sends the person back to it. Without it nothing locks.
  * @returns {JSX.Element} The provider component for AuthContext.
  */
-export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename = '', restoringFallback = null }) => {
+export const AuthProvider = ({
+  children,
+  debug,
+  publicPaths,
+  loginPath,
+  basename = '',
+  restoringFallback = null,
+  lockPath = '',
+}) => {
   const publicUrlsList = useRef(resolvePublicPaths({ publicPaths, basename })).current;
+  const lockUrl = lockPath ? withBasename(basename, lockPath) : '';
+  const [lockedPerson, setLockedPerson] = useLocalStorage(LOCKED_PERSON_STORAGE_KEY, null);
   const [isInitialized, setIsInitialized] = useState(false);
   const isProtected = useRef(isSessionProtected()).current;
 
@@ -183,6 +201,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
     }
 
     setUser(user);
+    setLockedPerson(null);
 
     if (redirectUrl) {
       window.location.replace(redirectUrl);
@@ -194,7 +213,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
    * The request is not awaited and its failure is ignored, so signing out never waits on the network
    * and still works offline; the service closes the session whenever the request arrives.
    */
-  const logout = () => {
+  const closeSession = () => {
     if (user?.token) {
       new AuthStandardService().logout({}).catch(() => null);
     }
@@ -211,6 +230,35 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
     window.dispatchEvent(new Event(LOGOUT_EVENT));
   };
 
+  const logout = () => {
+    setLockedPerson(null);
+    closeSession();
+  };
+
+  /**
+   * Locks the session: it is closed on the service like a sign-out, but the person is remembered (name and e-mail,
+   * no token) and every page that is not public sends them to the lock screen until they prove it is them again, so
+   * going back in the browser does not reopen the page they left. Without `lockPath` it signs out.
+   */
+  const lock = () => {
+    const person = personOfSession(user) || lockedPerson;
+
+    if (!lockUrl || !person) {
+      logout();
+      return;
+    }
+
+    closeSession();
+    setLockedPerson(person);
+
+    if (window.location.pathname !== lockUrl) {
+      window.location.replace(lockUrl);
+    }
+  };
+
+  // A session that ends on its own is locked when the host has a lock screen, signed out otherwise.
+  const endExpiredSession = () => (lockUrl ? lock() : logout());
+
   // After a reload a protected session has no access token: one renewal brings it back before anything renders.
   useEffect(() => {
     if (!isRestoring) {
@@ -225,7 +273,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
       }
 
       if (renewal.status === RENEWAL.refused || renewal.status === RENEWAL.none) {
-        logout();
+        endExpiredSession();
       }
 
       setIsRestoring(false);
@@ -248,7 +296,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
       const renewal = await renewVeripassSession();
 
       if (renewal.status === RENEWAL.refused || renewal.status === RENEWAL.none) {
-        logout();
+        endExpiredSession();
         return;
       }
 
@@ -296,7 +344,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
       clearTimeout(timer);
 
       if (isTokenExpired(token)) {
-        logout();
+        endExpiredSession();
         return;
       }
 
@@ -367,19 +415,34 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
     };
   };
 
-  // Effect to redirect if user is null
+  // The guard: a page that is not public needs a session, and a locked session reaches only its lock screen. It runs
+  // again when the browser goes back or forward, which changes the page without changing the session.
   useEffect(() => {
-    if (isInitialized) {
-      const currentPath = window.location.pathname;
-      const isWhitelisted = isPublicPath(currentPath, publicUrlsList);
-
-      if (user === null && !isRestoring && !isWhitelisted) {
-        if (!debug) {
-          window.location.replace(resolveLoginUrl({ loginPath, basename }));
-        }
-      }
+    if (!isInitialized || isRestoring || debug) {
+      return undefined;
     }
-  }, [user, isInitialized, isRestoring]);
+
+    const guard = () => {
+      const pathname = window.location.pathname;
+      const target = guardTargetOf({
+        pathname,
+        isPublic: isPublicPath(pathname, publicUrlsList),
+        lockUrl,
+        lockedPerson,
+        user,
+        loginUrl: resolveLoginUrl({ loginPath, basename }),
+      });
+
+      if (target) {
+        window.location.replace(target);
+      }
+    };
+
+    guard();
+    window.addEventListener('popstate', guard);
+
+    return () => window.removeEventListener('popstate', guard);
+  }, [user, lockedPerson, isInitialized, isRestoring]);
 
   /**
    * Memoized value containing the user data and authentication functions.
@@ -388,6 +451,8 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
    * @property {object|null} user - The currently authenticated user or null if not authenticated.
    * @property {function(object): Promise<void>} login - Function to log in the user.
    * @property {function(): void} logout - Function to log out the user.
+   * @property {function(): void} lock - Locks the session (see `lockPath`).
+   * @property {{ name: string, email: string }|null} lockedPerson - Who the locked session belongs to, if it is locked.
    * @property {function(): object|null} getToken - Function to get the current user's token.
    * @property {function(): object} getContextAsHeaders - Function to get the context as headers.
    *
@@ -398,6 +463,8 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
       user,
       login,
       logout,
+      lock,
+      lockedPerson,
       getToken,
       getAuthDecision,
       getContextAsHeaders,
@@ -406,7 +473,7 @@ export const AuthProvider = ({ children, debug, publicPaths, loginPath, basename
       setAdminContext,
       clearAdminContext,
     }),
-    [user, adminContext, setAdminContext, clearAdminContext],
+    [user, lockedPerson, adminContext, setAdminContext, clearAdminContext],
   );
 
   // The children never see a person without their token: they would call the service and be refused.

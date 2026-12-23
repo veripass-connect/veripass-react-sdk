@@ -100,6 +100,25 @@ What it does not stop:
 The first load after turning it on signs people out once: the stored session has no refresh
 token to renew with, and its token is removed from `localStorage` at once.
 
+## Locking instead of signing out
+
+A host that gives `AuthProvider` a `lockPath` (its lock screen, under its public paths) locks a
+session that ends on its own instead of signing the person out: the token expired, the renewal was
+refused or there is none, or a restore after a reload failed. `useAuth().lock()` does the same on
+purpose (a "Lock" button, the lock page itself).
+
+- A lock closes the session like a sign-out (tokens, refresh token and key forgotten) and remembers
+  only who it was, `{ name, email }`, under `veripass::auth::locked-person` in `localStorage`, so
+  the lock screen can ask that person to confirm it is them.
+- While locked, every page that is not public goes to the lock screen, the back button included
+  (the guard runs again on `popstate`). `login()` and `logout()` clear the lock; "Sign in with
+  another account" on the lock screen calls `logout()`.
+- Without `lockPath` nothing changes: the session ends with a sign-out, as before.
+- `VeripassAccessUnlock` shows `useAuth().lockedPerson` when the session is already closed.
+
+The decision of the guard is `guardTargetOf` in `src/hooks/session-lock.js`, tested in
+`tests/session-lock.test.js`.
+
 ## When the browser cannot do it
 
 Without IndexedDB or WebCrypto (an old browser, some private modes), the tokens stay in memory:
@@ -114,7 +133,8 @@ and the service opens a session bound to no key.
 | `src/services/security/token/session-renewal.js` | One renewal at a time, the 409 of another tab, what each failure means                       |
 | `src/services/security/token/renew-session.js`   | `renewVeripassSession()`, the renewal against Veripass                                       |
 | `src/hooks/session-persistence.js`               | What is persisted of a protected session                                                     |
-| `src/hooks/useAuth.hook.jsx`                     | `AuthProvider`: restore after a reload, renew ahead of time, sign-out                        |
+| `src/hooks/useAuth.hook.jsx`                     | `AuthProvider`: restore after a reload, renew ahead of time, sign-out, lock                  |
+| `src/hooks/session-lock.js`                      | Who a locked session belongs to, and where the guard sends a page                            |
 | `src/services/base/api.service.js`               | Adds the proof to every request of a protected host and keeps the refresh token in the vault |
 
 ## Tests
@@ -146,7 +166,15 @@ the backend flow ran against a real service (`tests/integration/sessions/key-bou
   would stay in IndexedDB. Before turning it on, veripass.me needs `AuthProvider` over every page
   that acts as the person, its readers on `useAuth()` or `has_session`, and its sign-out through
   `useAuth().logout`.
-- **No host has it on.** Hosts reach the session through the SDK, so most need only the setting
-  and a look at their own requests (step 2). The few readers of their own are listed above.
+- **The portal is the first host with it on** (2026-12-22, with `lockPath`). Seen in the
+  laboratory: the first load signed the person out once; signing in with an e-mail code worked
+  once the backend accepted the address the portal calls (`proofHosts`, step 4); a reload restored
+  the session; the lock screen locked it, the back button and a typed address of a page went back
+  to it, and a code by e-mail unlocked it. Not seen: the renewal at minute 14 and a refused
+  renewal ending in the lock screen. The portal's own requests to Link Loom Cloud (billing, App
+  Engine) send the token without a proof; whether Link Loom accepts it was not checked.
+- **Other hosts do not have it on.** Hosts reach the session through the SDK, so most need only
+  the setting and a look at their own requests (step 2). The few readers of their own are listed
+  above.
 - **A refused request is not retried by the SDK's own services.** They rely on the renewal ahead
   of time.
