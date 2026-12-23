@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
+import { PANEL_TITLE_SX } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import {
@@ -56,7 +57,7 @@ const Header = ({ account, look }) => {
         colors={colors}
       />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="h1" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
+        <Box component="h2" sx={PANEL_TITLE_SX}>
           {name}
         </Box>
         <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>

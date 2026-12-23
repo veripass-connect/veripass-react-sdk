@@ -22,7 +22,7 @@ export const AuditSection = ({ title, children, colors }) => {
   return (
     <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
       <Box
-        component="h2"
+        component="h3"
         id={titleId}
         sx={{
           margin: 0,
@@ -102,7 +102,7 @@ export const AuditProof = ({ title, children, colors }) => {
       sx={{ gap: '8px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
     >
       <Box
-        component="h2"
+        component="h3"
         id={titleId}
         sx={{
           margin: 0,

@@ -6,6 +6,7 @@ import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
 import { qrCodeOf } from '@/utils/qr-code';
+import { PANEL_LEAD_SX, PANEL_TITLE_SX } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 
 import '@styles/bootstrap-namespaced.css';
@@ -299,7 +300,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
   return (
     <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
       <Box
-        component="h2"
+        component="h3"
         id={titleId}
         sx={{
           margin: 0,
@@ -327,10 +328,10 @@ export const SecurityGroup = ({ title, children, colors }) => {
 /** The title of the panel and the sentence under it. A narrow panel says the short one. */
 export const SecurityHeading = ({ title, lead, leadShort = '', colors }) => (
   <header>
-    <Box component="h1" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
+    <Box component="h2" sx={PANEL_TITLE_SX}>
       {title}
     </Box>
-    <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+    <Box component="p" sx={PANEL_LEAD_SX}>
       <Box component="span" sx={leadShort ? { [NARROW]: { display: 'none' } } : null}>
         {lead}
       </Box>

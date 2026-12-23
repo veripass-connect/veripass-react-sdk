@@ -97,3 +97,27 @@ export const GLASS = {
     borderRadius: 12,
   },
 };
+
+// The title of a panel and the sentence under it, as the Veripass portal draws its page titles: Karla 16 for the
+// title, the system font at 14 for the sentence. Each sets --veripass-font, which the SDK's own type rule follows.
+const PANEL_TITLE_FONT = 'Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const PANEL_TEXT_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif';
+
+export const PANEL_TITLE_SX = {
+  margin: 0,
+  '--veripass-font': PANEL_TITLE_FONT,
+  fontFamily: PANEL_TITLE_FONT,
+  fontSize: 16,
+  lineHeight: '18px',
+  fontWeight: 600,
+  color: 'var(--veripass-ui-text-primary, #343a40)',
+};
+
+export const PANEL_LEAD_SX = {
+  margin: '7px 0 0',
+  '--veripass-font': PANEL_TEXT_FONT,
+  fontFamily: PANEL_TEXT_FONT,
+  fontSize: 14,
+  lineHeight: '21px',
+  color: 'var(--veripass-ui-text-tertiary, #98a6ad)',
+};
