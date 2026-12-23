@@ -89,7 +89,7 @@ const Panel = ({ organizationId, organizationName, onOpenPerson, onEvent, ui, lo
         </AuditSection>
         <AuditSection title={texts.panel.groupPeople} colors={colors}>
           <PeopleCard colors={colors}>
-            <PeopleSkeleton label={texts.panel.loadingPeople} rows={5} height={44} colors={colors} />
+            <PeopleSkeleton label={texts.panel.loadingPeople} rows={5} height={40} colors={colors} />
           </PeopleCard>
         </AuditSection>
       </>
@@ -213,7 +213,7 @@ export const VeripassOrganizationVerification = ({
   return (
     <SecurityRoot colors={colors} padded={isFramed}>
       <Box sx={{ maxWidth: PAGE_WIDTH }}>
-        <AccessStack gap={24}>
+        <AccessStack gap={16}>
           {hasHeading && (
             <SecurityHeading
               title={texts.title}

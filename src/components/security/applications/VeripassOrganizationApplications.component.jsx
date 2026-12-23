@@ -205,7 +205,7 @@ export const VeripassOrganizationApplications = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed} sx={{ maxWidth: PANEL_WIDTH }}>
-      <AccessStack gap={24}>
+      <AccessStack gap={16}>
         {hasHeading && (
           <SecurityHeading
             title={texts.title}

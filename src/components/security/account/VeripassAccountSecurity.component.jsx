@@ -106,7 +106,7 @@ export const VeripassAccountSecurity = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed} sx={{ maxWidth: PANEL_WIDTH }}>
-      <AccessStack gap={24}>
+      <AccessStack gap={16}>
         <SecurityHeading title={copy.panel.title} lead={copy.panel.lead} leadShort={copy.panel.leadShort} colors={colors} />
         {done && <AccessNotice tone="done">{done}</AccessNotice>}
         {security.overviewState === LIST_STATES.failed && (

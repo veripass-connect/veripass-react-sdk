@@ -37,10 +37,10 @@ export const VeripassUserVerification = ({ account, look }) => {
   return (
     <PeopleCard colors={colors} aria-label={copy.sections.biometrics}>
       <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-        <Box component="h2" sx={{ margin: 0, '& > span': { fontSize: 16, lineHeight: '22px' } }}>
+        <Box component="h2" sx={{ margin: 0, '& > span': { fontSize: 15, lineHeight: '20px' } }}>
           <PeopleVerificationMark level={verification.level} copy={copy} colors={colors} />
         </Box>
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.trust[`${LEVEL_TEXT[verification.level]}${account.isOwn ? '' : 'Other'}`]}
         </Box>
       </Box>
@@ -59,11 +59,11 @@ export const VeripassUserVerification = ({ account, look }) => {
               key={step.key}
               component="li"
               className="veripass-d-flex veripass-align-items-center"
-              sx={{ gap: '12px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+              sx={{ gap: '12px', padding: '6px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
             >
-              <Icon aria-hidden="true" sx={{ fontSize: 20, flex: 'none', color: isReady ? VERIFIED_GREEN : colors.soft }} />
+              <Icon aria-hidden="true" sx={{ fontSize: 16, flex: 'none', color: isReady ? VERIFIED_GREEN : colors.soft }} />
               <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-                <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+                <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
                   {stepTitles[step.key]}
                 </Box>
                 <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>

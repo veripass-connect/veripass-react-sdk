@@ -85,9 +85,9 @@ const Tile = ({ icon: Icon, colors }) => (
     component="span"
     aria-hidden="true"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ width: 36, height: 36, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+    sx={{ width: 30, height: 30, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
   >
-    <Icon sx={{ fontSize: 18 }} />
+    <Icon sx={{ fontSize: 16 }} />
   </Box>
 );
 
@@ -96,18 +96,18 @@ const PersonLine = ({ person, onSee, texts, copy, colors, locale }) => (
     component="li"
     className="veripass-d-flex veripass-align-items-center"
     sx={{
-      gap: '12px',
-      padding: '8px 12px',
-      borderRadius: '8px',
+      gap: '10px',
+      padding: '6px 10px',
+      borderRadius: '6px',
       backgroundColor: colors.subtle,
       listStyle: 'none',
       [PEOPLE_NARROW]: { flexWrap: 'wrap' },
     }}
   >
-    <Box component="span" className="veripass-d-flex veripass-align-items-center" sx={{ flex: 1, minWidth: 0, gap: '10px' }}>
+    <Box component="span" className="veripass-d-flex veripass-align-items-center" sx={{ flex: 1, minWidth: 0, gap: '8px' }}>
       <PeoplePerson person={person} fallbackName={person.email} colors={colors} />
       {person.isMe && (
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.accent, flex: 'none' }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent, flex: 'none' }}>
           {texts.you}
         </Box>
       )}
@@ -117,10 +117,10 @@ const PersonLine = ({ person, onSee, texts, copy, colors, locale }) => (
       className="veripass-d-flex veripass-flex-column"
       sx={{ width: 250, flex: 'none', [PEOPLE_NARROW]: { width: 'auto', flex: 1, order: 3, flexBasis: '100%' } }}
     >
-      <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.ink }}>
         {sessionsTextOf(person.sessions, texts)}
       </Box>
-      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+      <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
         {usedTextOf(person, { texts, copy, locale })}
       </Box>
     </Box>
@@ -211,7 +211,7 @@ export const OrganizationPersonSessionsDialog = ({ dialog, organizationName = ''
         </SecurityButton>
       }
     >
-      {dialog.state === LIST_STATES.loading && <PeopleSkeleton label={texts.loading} rows={3} height={58} colors={colors} />}
+      {dialog.state === LIST_STATES.loading && <PeopleSkeleton label={texts.loading} rows={3} height={44} colors={colors} />}
       {dialog.state === LIST_STATES.failed && (
         <PeopleEmpty
           icon={CloudOffOutlinedIcon}
@@ -336,7 +336,7 @@ export const OrganizationSessionsRow = ({ state, open, canRead, organizationName
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} />
+                    <SearchOutlinedIcon sx={{ fontSize: 16, color: colors.soft }} />
                   </InputAdornment>
                 ),
               }}
@@ -350,7 +350,7 @@ export const OrganizationSessionsRow = ({ state, open, canRead, organizationName
             )}
           </Box>
         )}
-        {isFirstLoad && <PeopleSkeleton label={texts.loading} rows={4} height={56} colors={colors} />}
+        {isFirstLoad && <PeopleSkeleton label={texts.loading} rows={4} height={44} colors={colors} />}
         {state.state === LIST_STATES.failed && (
           <PeopleEmpty
             icon={CloudOffOutlinedIcon}

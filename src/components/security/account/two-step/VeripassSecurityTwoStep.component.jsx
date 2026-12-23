@@ -85,7 +85,7 @@ function entrySummaryOf({ factor, copy, locale }) {
 
 const CodeStep = ({ label, value, onChange, error, isBusy, copy, colors }) => (
   <AccessStack gap={10}>
-    <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+    <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
       {label}
     </Box>
     <VeripassAccessCodeInput
@@ -144,7 +144,7 @@ const AuthenticatorDialog = ({ state, copy, colors }) => {
         >
           <SecurityQr value={dialog.setup?.address || ''} label={copy.twoStep.qrLabel} colors={colors} cell={3} />
           <AccessStack gap={8}>
-            <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+            <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink }}>
               {copy.twoStep.scan}
             </Box>
             <SecurityHint colors={colors}>{copy.twoStep.cannotScan}</SecurityHint>

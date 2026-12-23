@@ -23,7 +23,7 @@ const BagView = ({ rows, look }) => {
 
   if (!rows.length) {
     return (
-      <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+      <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
         {copy.metadata.empty}
       </Box>
     );
@@ -44,7 +44,7 @@ const BagView = ({ rows, look }) => {
           <Box component="dt" sx={{ fontWeight: 400 }}>
             <PeopleMono colors={colors}>{row.name}</PeopleMono>
           </Box>
-          <Box component="dd" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.ink, overflowWrap: 'anywhere' }}>
+          <Box component="dd" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere' }}>
             {row.text}
           </Box>
         </Box>

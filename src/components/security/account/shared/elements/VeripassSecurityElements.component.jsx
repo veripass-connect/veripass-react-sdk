@@ -16,6 +16,12 @@ export const SECURITY_PAGE_BACKGROUND = 'var(--veripass-ui-bg-page, #f1f4f8)';
 const NARROW = '@container veripass-security (max-width: 520px)';
 const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const COPIED_MILLISECONDS = 2000;
+/**
+ * The full-screen flows that share these elements (a guided dialog, a person verification) keep
+ * their own, larger measure: the admin pages are condensed, those flows are not.
+ */
+const IN_FULL_FLOW = ['@container veripass-guided (min-width: 0px)', '@container veripass-verification (min-width: 0px)'];
+const inFullFlow = (styles) => Object.fromEntries(IN_FULL_FLOW.map((query) => [query, styles]));
 
 const visuallyHidden = {
   position: 'absolute',
@@ -49,7 +55,7 @@ export const SecurityRoot = React.forwardRef(({ children, colors, padded = false
       '--veripass-font': SECURITY_FONT,
       fontFamily: SECURITY_FONT,
       color: colors.ink,
-      ...(padded ? { padding: '32px', backgroundColor: SECURITY_PAGE_BACKGROUND, [NARROW]: { padding: '20px' } } : {}),
+      ...(padded ? { padding: '24px', backgroundColor: SECURITY_PAGE_BACKGROUND, [NARROW]: { padding: '16px' } } : {}),
       '& *, & *::before, & *::after': { boxSizing: 'border-box' },
       ...sx,
     }}
@@ -79,15 +85,16 @@ export const SecurityButton = ({
       aria-busy={isBusy || undefined}
       disableElevation
       sx={{
-        height: 36,
+        height: 30,
         minWidth: 0,
-        padding: '0 14px',
-        borderRadius: '8px',
+        padding: '0 12px',
+        borderRadius: '6px',
         textTransform: 'none',
         fontFamily: 'inherit',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 600,
-        gap: '8px',
+        gap: '6px',
+        ...inFullFlow({ height: 36, padding: '0 14px', borderRadius: '8px', fontSize: 14, gap: '8px' }),
         flex: 'none',
         whiteSpace: 'nowrap',
         ...look,
@@ -133,23 +140,23 @@ const Tile = ({ icon: Icon, colors }) => (
     component="span"
     aria-hidden="true"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ width: 36, height: 36, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+    sx={{ width: 30, height: 30, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
   >
-    <Icon sx={{ fontSize: 18 }} />
+    <Icon sx={{ fontSize: 16 }} />
   </Box>
 );
 
 const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId = undefined }) => (
   <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-    <Box component="span" id={titleId} sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+    <Box component="span" id={titleId} sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
       {title}
     </Box>
     {summary && (
       <Box
         component="span"
         sx={{
-          fontSize: 13,
-          lineHeight: '18px',
+          fontSize: 12,
+          lineHeight: '16px',
           color: colors.soft,
           overflowWrap: 'anywhere',
           ...(summaryShort ? { [NARROW]: { display: 'none' } } : {}),
@@ -161,13 +168,13 @@ const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId
     {summary && summaryShort && (
       <Box
         component="span"
-        sx={{ display: 'none', fontSize: 13, lineHeight: '18px', color: colors.soft, [NARROW]: { display: 'inline' } }}
+        sx={{ display: 'none', fontSize: 12, lineHeight: '16px', color: colors.soft, [NARROW]: { display: 'inline' } }}
       >
         {summaryShort}
       </Box>
     )}
     {strong && (
-      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.accent }}>
+      <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent }}>
         {strong}
       </Box>
     )}
@@ -199,17 +206,17 @@ export const SecurityRow = ({
       component={as}
       className="veripass-d-flex veripass-flex-column"
       sx={{
-        gap: '10px',
-        padding: '12px 14px',
+        gap: '6px',
+        padding: '6px 10px',
         border: `1px solid ${colors.hair}`,
-        borderRadius: '10px',
+        borderRadius: '8px',
         backgroundColor: colors.surface,
         listStyle: 'none',
       }}
     >
       <Box
         className="veripass-d-flex veripass-align-items-center"
-        sx={{ gap: '12px', [NARROW]: { flexWrap: 'wrap', '& > .veripass-security-action': { width: '100%', paddingLeft: 0 } } }}
+        sx={{ gap: '10px', [NARROW]: { flexWrap: 'wrap', '& > .veripass-security-action': { width: '100%', paddingLeft: 0 } } }}
       >
         <Tile icon={icon} colors={colors} />
         <Texts title={title} summary={summary} summaryShort={summaryShort} strong={strong} colors={colors} titleId={titleId} />
@@ -227,7 +234,7 @@ export const SecurityRow = ({
             role="region"
             aria-labelledby={titleId}
             className="veripass-d-flex veripass-flex-column"
-            sx={{ gap: '8px', padding: '4px 0 2px 48px', [NARROW]: { paddingLeft: 0 } }}
+            sx={{ gap: '6px', padding: '2px 0 4px 40px', [NARROW]: { paddingLeft: 0 } }}
           >
             {children}
           </Box>
@@ -243,9 +250,9 @@ export const SecurityEntry = ({ title, summary, strong = '', action = null, lead
     className="veripass-d-flex"
     sx={{
       alignItems: lead ? 'flex-start' : 'center',
-      gap: '12px',
-      padding: lead ? '10px 12px' : '8px 12px',
-      borderRadius: '8px',
+      gap: '10px',
+      padding: lead ? '8px 10px' : '6px 10px',
+      borderRadius: '6px',
       backgroundColor: colors.subtle,
       [NARROW]: { flexWrap: 'wrap' },
     }}
@@ -254,22 +261,22 @@ export const SecurityEntry = ({ title, summary, strong = '', action = null, lead
     <Box
       component="span"
       className="veripass-d-flex veripass-flex-column"
-      sx={{ flex: 1, minWidth: 0, [NARROW]: { flexBasis: lead ? 'calc(100% - 52px)' : '100%' } }}
+      sx={{ flex: 1, minWidth: 0, [NARROW]: { flexBasis: lead ? 'calc(100% - 50px)' : '100%' } }}
     >
       <Box
         component="span"
-        sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink, overflowWrap: 'anywhere' }}
+        sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink, overflowWrap: 'anywhere' }}
       >
         {title}
       </Box>
       {summary && (
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft, overflowWrap: 'anywhere' }}>
           {summary}
         </Box>
       )}
       {extra}
       {strong && (
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.accent }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent }}>
           {strong}
         </Box>
       )}
@@ -280,7 +287,7 @@ export const SecurityEntry = ({ title, summary, strong = '', action = null, lead
 
 /** A line of an entry, in the soft colour. */
 export const SecurityLine = ({ children, colors }) => (
-  <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
+  <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft, overflowWrap: 'anywhere' }}>
     {children}
   </Box>
 );
@@ -290,7 +297,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
   const titleId = useId();
 
   return (
-    <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
+    <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
       <Box
         component="h2"
         id={titleId}
@@ -309,7 +316,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
       <Box
         component="ul"
         className="veripass-d-flex veripass-flex-column"
-        sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '8px' }}
+        sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '6px' }}
       >
         {children}
       </Box>
@@ -320,10 +327,10 @@ export const SecurityGroup = ({ title, children, colors }) => {
 /** The title of the panel and the sentence under it. A narrow panel says the short one. */
 export const SecurityHeading = ({ title, lead, leadShort = '', colors }) => (
   <header>
-    <Box component="h1" sx={{ margin: 0, fontSize: 24, lineHeight: '30px', fontWeight: 700, color: colors.ink }}>
+    <Box component="h1" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
       {title}
     </Box>
-    <Box component="p" sx={{ margin: '6px 0 0', fontSize: 15, lineHeight: '22px', color: colors.soft }}>
+    <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
       <Box component="span" sx={leadShort ? { [NARROW]: { display: 'none' } } : null}>
         {lead}
       </Box>
@@ -345,19 +352,19 @@ export const SecurityHint = ({ children, colors, ...props }) => (
 
 /** The actions under the entries of an opened row. */
 export const SecurityActions = ({ children }) => (
-  <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px', paddingTop: '4px' }}>
+  <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '8px', paddingTop: '2px' }}>
     {children}
   </Box>
 );
 
 /** Rows that stand for a list while it loads. Readers hear one sentence. */
 export const SecurityLoading = ({ label, colors, rows = 2 }) => (
-  <Box role="status" className="veripass-d-flex veripass-flex-column" sx={{ gap: '8px' }}>
+  <Box role="status" className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
     <Box component="span" sx={visuallyHidden}>
       {label}
     </Box>
     {Array.from({ length: rows }, (unused, index) => (
-      <Box key={index} aria-hidden="true" sx={{ height: 54, borderRadius: '8px', backgroundColor: colors.subtle }} />
+      <Box key={index} aria-hidden="true" sx={{ height: 42, borderRadius: '8px', backgroundColor: colors.subtle }} />
     ))}
   </Box>
 );
@@ -368,13 +375,14 @@ export const SecurityFailure = ({ message, retryLabel, onRetry, colors }) => (
     role="alert"
     className="veripass-d-flex veripass-align-items-center veripass-flex-wrap"
     sx={{
-      gap: '12px',
-      padding: '10px 12px',
-      borderRadius: '8px',
+      gap: '8px',
+      padding: '6px 10px',
+      borderRadius: '6px',
       backgroundColor: 'var(--veripass-ui-error-bg, #fff1f2)',
       color: colors.danger,
-      fontSize: 14,
-      lineHeight: '20px',
+      fontSize: 13,
+      lineHeight: '18px',
+      ...inFullFlow({ gap: '12px', padding: '10px 12px', borderRadius: '8px', fontSize: 14, lineHeight: '20px' }),
     }}
   >
     <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
@@ -411,17 +419,17 @@ export const SecurityDialog = ({
   const titleId = useId();
   const content = (
     <>
-      <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '12px' }}>
+      <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '10px' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box
             component="h1"
             id={titleId}
-            sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}
+            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}
           >
             {title}
           </Box>
           {lead && (
-            <Box component="p" sx={{ margin: '4px 0 0', fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
               {lead}
             </Box>
           )}
@@ -430,21 +438,21 @@ export const SecurityDialog = ({
           <IconButton
             aria-label={copy.common.close}
             onClick={onClose}
-            sx={{ width: 36, height: 36, borderRadius: '8px', color: colors.soft, flex: 'none' }}
+            sx={{ width: 30, height: 30, borderRadius: '6px', color: colors.soft, flex: 'none' }}
           >
-            <CloseOutlinedIcon sx={{ fontSize: 18 }} />
+            <CloseOutlinedIcon sx={{ fontSize: 16 }} />
           </IconButton>
         )}
       </Box>
       {children}
       {actions && (
-        <Box className="veripass-d-flex veripass-flex-wrap" sx={{ justifyContent: 'flex-end', gap: '10px' }}>
+        <Box className="veripass-d-flex veripass-flex-wrap" sx={{ justifyContent: 'flex-end', gap: '8px' }}>
           {actions}
         </Box>
       )}
     </>
   );
-  const bodyStyle = { display: 'flex', flexDirection: 'column', gap: '20px', padding: '24px' };
+  const bodyStyle = { display: 'flex', flexDirection: 'column', gap: '14px', padding: '18px' };
 
   return (
     <Dialog
@@ -537,14 +545,14 @@ export const SecurityCodes = ({ codes, label, colors }) => (
         component="li"
         key={code}
         sx={{
-          padding: '8px 0',
+          padding: '6px 0',
           textAlign: 'center',
           borderRadius: '6px',
           backgroundColor: colors.subtle,
           '--veripass-font': MONOSPACE,
           fontFamily: MONOSPACE,
-          fontSize: 14,
-          lineHeight: '20px',
+          fontSize: 13,
+          lineHeight: '18px',
           letterSpacing: '0.04em',
           color: colors.ink,
         }}
@@ -597,10 +605,10 @@ export const SecuritySecret = ({ value, label, colors, copy }) => (
   <Box
     className="veripass-d-flex veripass-align-items-center"
     sx={{
-      gap: '10px',
-      padding: '10px 12px',
+      gap: '8px',
+      padding: '4px 6px 4px 10px',
       border: `1px solid ${colors.hair}`,
-      borderRadius: '8px',
+      borderRadius: '6px',
       backgroundColor: colors.subtle,
     }}
   >
@@ -655,10 +663,10 @@ export const SecurityWaiting = ({ children, colors }) => (
   <Box
     role="status"
     className="veripass-d-flex veripass-align-items-center"
-    sx={{ gap: '12px', padding: '14px', borderRadius: '10px', backgroundColor: colors.subtle }}
+    sx={{ gap: '10px', padding: '10px', borderRadius: '8px', backgroundColor: colors.subtle }}
   >
-    <CircularProgress size={20} thickness={5} sx={{ color: colors.accent, flex: 'none' }} />
-    <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+    <CircularProgress size={18} thickness={5} sx={{ color: colors.accent, flex: 'none' }} />
+    <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.ink }}>
       {children}
     </Box>
   </Box>

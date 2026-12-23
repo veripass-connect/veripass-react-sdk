@@ -172,7 +172,7 @@ export const VeripassOrganizationAudit = ({
   return (
     <SecurityRoot colors={colors} padded={isFramed}>
       <Box sx={{ maxWidth: PAGE_WIDTH }}>
-        <AccessStack gap={24}>
+        <AccessStack gap={16}>
           {hasHeading && (
             <SecurityHeading
               title={texts.title}

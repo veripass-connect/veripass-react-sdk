@@ -99,7 +99,7 @@ const Tile = ({ title, lines, section, onSection, look }) => {
   const { copy, colors } = look;
 
   return (
-    <PeopleCard colors={colors} aria-label={title} sx={{ gap: '8px', padding: '16px' }}>
+    <PeopleCard colors={colors} aria-label={title} sx={{ gap: '6px', padding: '12px' }}>
       <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <PeopleSmallTitle colors={colors}>{title}</PeopleSmallTitle>
@@ -115,7 +115,7 @@ const Tile = ({ title, lines, section, onSection, look }) => {
       </Box>
       <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
         {lines.map((line) => (
-          <Box key={line} component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+          <Box key={line} component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink }}>
             {line}
           </Box>
         ))}
@@ -210,7 +210,7 @@ export const VeripassUserOverview = ({ account, services, host, session, look, o
         ))}
       </Box>
       {onNavigate && (
-        <PeopleCard colors={colors} aria-label={copy.overview.hostTitle} sx={{ gap: '10px', padding: '16px' }}>
+        <PeopleCard colors={colors} aria-label={copy.overview.hostTitle} sx={{ gap: '8px', padding: '12px' }}>
           <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
             <PeopleSmallTitle colors={colors}>{copy.overview.hostTitle}</PeopleSmallTitle>
             <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>

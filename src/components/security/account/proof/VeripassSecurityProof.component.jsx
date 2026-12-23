@@ -150,7 +150,7 @@ export const VeripassSecurityProof = ({ proof, copy, colors }) => {
               colors={colors}
               onClick={() => proof.choose(passkey)}
               isBusy={proof.isBusy}
-              lead={<FingerprintOutlinedIcon sx={{ fontSize: 20 }} />}
+              lead={<FingerprintOutlinedIcon sx={{ fontSize: 16 }} />}
             >
               {copy.proof.passkey}
             </AccessPrimaryButton>

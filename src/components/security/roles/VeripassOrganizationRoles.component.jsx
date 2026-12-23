@@ -61,14 +61,14 @@ function doneTextOf(change, texts) {
 
 const cardSx = (colors) => ({
   border: `1px solid ${colors.hair}`,
-  borderRadius: '10px',
-  padding: '12px 14px',
+  borderRadius: '8px',
+  padding: '6px 10px',
   backgroundColor: colors.surface,
 });
 
 const ColumnHeading = ({ title, lead, colors }) => (
   <Box>
-    <Box component="h2" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 700, color: colors.ink }}>
+    <Box component="h2" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
       {title}
     </Box>
     <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
@@ -79,22 +79,22 @@ const ColumnHeading = ({ title, lead, colors }) => (
 
 /** A card of a role: its name, what it gives in a line, how many people hold it, and how to open it. */
 const RoleCard = ({ icon: Icon = null, name, summary, people, actionLabel, onOpen, texts, colors }) => (
-  <Box component="li" className="veripass-d-flex veripass-align-items-center" sx={{ ...cardSx(colors), gap: '12px' }}>
+  <Box component="li" className="veripass-d-flex veripass-align-items-center" sx={{ ...cardSx(colors), gap: '10px' }}>
     {Icon && (
       <Box
         component="span"
         aria-hidden="true"
         className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-        sx={{ width: 32, height: 32, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+        sx={{ width: 30, height: 30, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
       >
-        <Icon sx={{ fontSize: 18 }} />
+        <Icon sx={{ fontSize: 16 }} />
       </Box>
     )}
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>{name}</Box>
-      <Box sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>{summary}</Box>
+      <Box sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>{name}</Box>
+      <Box sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>{summary}</Box>
     </Box>
-    <Box sx={{ fontSize: 13, color: colors.soft, whiteSpace: 'nowrap', [PEOPLE_NARROW]: { display: 'none' } }}>
+    <Box sx={{ fontSize: 12, color: colors.soft, whiteSpace: 'nowrap', [PEOPLE_NARROW]: { display: 'none' } }}>
       {countText(people.length, texts.people)}
     </Box>
     <SecurityButton colors={colors} kind="quiet" onClick={onOpen} aria-label={`${actionLabel}: ${name}`}>
@@ -103,7 +103,7 @@ const RoleCard = ({ icon: Icon = null, name, summary, people, actionLabel, onOpe
   </Box>
 );
 
-const listSx = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '8px' };
+const listSx = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' };
 
 const Panel = ({ organizationId, organizationName, applicationId, applicationName, look, onGiveRole, onChanged, ...args }) => {
   const { copy, colors, locale } = look;
@@ -172,7 +172,7 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
   }
 
   const veripassColumn = (!applicationId || isVeripassApplication) && (
-    <AccessStack gap={12}>
+    <AccessStack gap={10}>
       {isVeripassApplication ? (
         <AccessNotice tone="info">
           <strong>{titleStopOf(texts.veripassApplication.rolesTitle)}</strong> {texts.veripassApplication.roles}
@@ -211,7 +211,7 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
   );
 
   const applicationsColumn = !isVeripassApplication && (
-    <AccessStack gap={12}>
+    <AccessStack gap={10}>
       {!applicationId && <ColumnHeading title={texts.applications.title} lead={texts.applications.lead} colors={colors} />}
       {applications.length === 0 && <AccessNotice tone="info">{texts.applications.empty}</AccessNotice>}
       {applications.map((application) => {
@@ -221,8 +221,8 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
         return (
           <Box key={application.id} component="section" aria-label={appName} sx={{ display: 'grid', gap: '8px' }}>
             <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '8px' }}>
-              <AppsOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} aria-hidden="true" />
-              <Box component="h3" sx={{ margin: 0, fontSize: 15, fontWeight: 700, color: colors.ink }}>
+              <AppsOutlinedIcon sx={{ fontSize: 16, color: colors.soft }} aria-hidden="true" />
+              <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 700, color: colors.ink }}>
                 {sentenceOf(appName)}
               </Box>
               <Box component="span" sx={{ fontSize: 13, color: colors.soft, flex: 1 }}>
@@ -317,9 +317,9 @@ const Panel = ({ organizationId, organizationName, applicationId, applicationNam
         sx={{
           display: 'grid',
           gridTemplateColumns: applicationId ? '1fr' : 'minmax(0, 1fr) minmax(0, 1.25fr)',
-          gap: '28px',
+          gap: '20px',
           alignItems: 'start',
-          [PEOPLE_NARROW]: { gridTemplateColumns: '1fr', gap: '24px' },
+          [PEOPLE_NARROW]: { gridTemplateColumns: '1fr', gap: '16px' },
         }}
       >
         {veripassColumn}
@@ -449,7 +449,7 @@ export const VeripassOrganizationRoles = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed} sx={{ maxWidth: PANEL_WIDTH }}>
-      <AccessStack gap={24}>
+      <AccessStack gap={16}>
         {hasHeading && (
           <SecurityHeading
             title={texts.title}
@@ -569,7 +569,7 @@ const PermissionsPanel = ({ organizationId, applicationId, applicationName, look
   }
 
   return (
-    <AccessStack gap={16}>
+    <AccessStack gap={12}>
       {done && <AccessNotice tone="done">{done}</AccessNotice>}
       {roles.isReadOnly && (
         <AccessNotice tone="info">

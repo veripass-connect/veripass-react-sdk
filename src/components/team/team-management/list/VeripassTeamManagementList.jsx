@@ -35,9 +35,9 @@ const PAGE_WIDTH = 1076;
 const SEARCH_WIDTH = 320;
 const TABLE_TEMPLATE = '1.5fr 0.7fr 1fr 0.6fr 0.5fr 76px';
 const NARROW_TEMPLATE = '1fr auto';
-const LEADER_AVATAR = 26;
+const LEADER_AVATAR = 22;
 
-const softLine = (colors) => ({ fontSize: 13, lineHeight: '18px', color: colors.soft });
+const softLine = (colors) => ({ fontSize: 12, lineHeight: '16px', color: colors.soft });
 
 function cellsOf({ row, isReadOnly, accessState, look, onOpen }) {
   const { copy, colors } = look;
@@ -166,7 +166,7 @@ export const VeripassTeamManagementList = ({
       colors={colors}
       kind="main"
       reason={createReason}
-      lead={<AddOutlinedIcon sx={{ fontSize: 18 }} />}
+      lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
       onClick={() => setIsCreating(true)}
       sx={sx}
     >
@@ -199,7 +199,7 @@ export const VeripassTeamManagementList = ({
 
       if (!shown.length) {
         return (
-          <Box component="p" role="status" sx={{ margin: 0, padding: '20px 12px', fontSize: 14, color: colors.soft }}>
+          <Box component="p" role="status" sx={{ margin: 0, padding: '14px 10px', fontSize: 13, color: colors.soft }}>
             {fill(copy.list.noMatches, { search: search.trim() })}
           </Box>
         );
@@ -230,7 +230,7 @@ export const VeripassTeamManagementList = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed}>
-      <AccessStack gap={16} style={{ maxWidth: PAGE_WIDTH }}>
+      <AccessStack gap={12} style={{ maxWidth: PAGE_WIDTH }}>
         <SecurityHeading
           title={copy.list.title}
           lead={lead}
@@ -240,7 +240,7 @@ export const VeripassTeamManagementList = ({
         {readOnly && <AccessNotice tone="info">{copy.list.readOnly}</AccessNotice>}
         {notice && <AccessNotice tone="warn">{notice}</AccessNotice>}
         <PeopleCard colors={colors} aria-label={copy.list.table}>
-          <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px' }}>
+          <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '10px' }}>
             <PeopleField
               isDense
               placeholder={copy.list.search}
@@ -250,7 +250,7 @@ export const VeripassTeamManagementList = ({
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} />
+                    <SearchOutlinedIcon sx={{ fontSize: 16, color: colors.soft }} />
                   </InputAdornment>
                 ),
               }}

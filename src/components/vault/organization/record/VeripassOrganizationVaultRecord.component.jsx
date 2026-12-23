@@ -399,10 +399,10 @@ const AccessRow = ({ row, organization, record, copy, colors, userId, canManage,
       <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px', minWidth: 0 }}>
         <VaultIconTile icon={GroupsOutlinedIcon} colors={colors} />
         <Box className="veripass-d-flex veripass-flex-column" sx={{ minWidth: 0 }}>
-          <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
             {groupNameOf(row.grant, organization, copy)}
           </Box>
-          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+          <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
             {isWhole
               ? fill(copy.organization.people, { count: size })
               : fill(size === 1 ? copy.record.memberOne : copy.record.member, { count: size })}
@@ -437,7 +437,7 @@ const AccessRow = ({ row, organization, record, copy, colors, userId, canManage,
     <Box
       component="li"
       className="veripass-d-flex veripass-align-items-center"
-      sx={{ gap: '12px', padding: '8px 12px', borderRadius: '8px', backgroundColor: colors.subtle, flexWrap: 'wrap' }}
+      sx={{ gap: '10px', padding: '6px 10px', borderRadius: '6px', backgroundColor: colors.subtle, flexWrap: 'wrap' }}
     >
       <Box sx={{ flex: 1, minWidth: 200 }}>{lead}</Box>
       {flag && (

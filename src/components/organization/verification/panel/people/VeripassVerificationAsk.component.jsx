@@ -18,7 +18,7 @@ const DIALOG_WIDTH = 760;
 const Block = ({ colors, children }) => (
   <Box
     className="veripass-d-flex veripass-align-items-center"
-    sx={{ gap: '12px', padding: '12px 14px', borderRadius: '10px', backgroundColor: colors.subtle }}
+    sx={{ gap: '10px', padding: '8px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
   >
     {children}
   </Box>
@@ -164,15 +164,15 @@ export const VeripassVerificationAskDialog = ({
             component="span"
             aria-hidden="true"
             className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-            sx={{ width: 40, height: 40, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+            sx={{ width: 30, height: 30, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
           >
-            <GroupOutlinedIcon sx={{ fontSize: 20 }} />
+            <GroupOutlinedIcon sx={{ fontSize: 16 }} />
           </Box>
           <Box className="veripass-d-flex veripass-flex-column" sx={{ minWidth: 0 }}>
-            <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+            <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
               {all.total}
             </Box>
-            <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+            <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
               {all.parts}
             </Box>
           </Box>

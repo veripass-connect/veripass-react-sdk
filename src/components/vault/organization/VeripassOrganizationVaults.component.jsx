@@ -229,7 +229,7 @@ export const VeripassOrganizationVaults = ({
     <VaultRoot colors={colors} className="veripass veripass-vault">
       <Box
         className="veripass-d-flex veripass-flex-column"
-        sx={{ gap: '16px', padding: '20px 16px', '@container veripass-vault (min-width: 1040px)': { padding: '28px 32px' } }}
+        sx={{ gap: '12px', padding: '16px', '@container veripass-vault (min-width: 1040px)': { padding: '24px' } }}
       >
         <VaultHeading
           title={copy.organization.title}

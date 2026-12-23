@@ -28,15 +28,15 @@ const tagsOf = ({ colors, labelOf, removeLabel }) =>
           deleteIcon={<CloseOutlinedIcon aria-label={removeLabel ? removeLabel(label) : label} />}
           {...tagProps}
           sx={{
-            height: 28,
+            height: 24,
             maxWidth: '100%',
             borderRadius: '6px',
             backgroundColor: colors.tint,
             color: colors.ink,
             fontFamily: 'inherit',
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: 600,
-            '& .MuiChip-deleteIcon': { fontSize: 16, color: colors.soft },
+            '& .MuiChip-deleteIcon': { fontSize: 14, color: colors.soft },
           }}
         />
       );
@@ -170,17 +170,17 @@ export const OrganizationSecret = ({ label, value, onChange, isStored, isReplaci
 
 /** A datum the person copies somewhere else: its name, the value in the monospaced face and the button. */
 export const OrganizationCopyLine = ({ label, value, colors, copy }) => (
-  <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-    <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.soft }}>
+  <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '4px' }}>
+    <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.soft }}>
       {label}
     </Box>
     <Box
       className="veripass-d-flex veripass-align-items-center"
       sx={{
-        gap: '10px',
-        padding: '8px 10px 8px 12px',
+        gap: '8px',
+        padding: '4px 6px 4px 10px',
         border: `1px solid ${colors.hair}`,
-        borderRadius: '8px',
+        borderRadius: '6px',
         backgroundColor: colors.subtle,
         [PEOPLE_DIALOG_NARROW]: { flexWrap: 'wrap' },
       }}
@@ -217,10 +217,10 @@ export const OrganizationRadio = ({ name, title, summary, isOn, onChange, disabl
       className="veripass-d-flex"
       sx={{
         alignItems: 'flex-start',
-        gap: '12px',
-        padding: '10px 12px',
+        gap: '10px',
+        padding: '6px 10px',
         border: `1px solid ${isOn ? colors.accent : colors.hair}`,
-        borderRadius: '8px',
+        borderRadius: '6px',
         backgroundColor: isOn ? colors.tint : colors.surface,
         cursor: disabled ? 'not-allowed' : 'pointer',
         '&:focus-within': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
@@ -234,13 +234,13 @@ export const OrganizationRadio = ({ name, title, summary, isOn, onChange, disabl
         checked={isOn}
         disabled={disabled}
         onChange={() => onChange()}
-        sx={{ width: 18, height: 18, margin: '2px 0 0', flex: 'none', accentColor: colors.accent }}
+        sx={{ width: 16, height: 16, margin: '1px 0 0', flex: 'none', accentColor: colors.accent }}
       />
       <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
           {title}
         </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
           {summary}
         </Box>
       </Box>
@@ -254,8 +254,8 @@ export const OrganizationState = ({ children, tone = 'soft', colors }) => (
     component="span"
     sx={{
       flex: 'none',
-      fontSize: 13,
-      lineHeight: '18px',
+      fontSize: 12,
+      lineHeight: '16px',
       fontWeight: 600,
       color: { soft: colors.soft, done: ACCESS_TONES.done.foreground, warn: ACCESS_TONES.warn.foreground }[tone],
     }}

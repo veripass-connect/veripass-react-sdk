@@ -121,12 +121,12 @@ export const UserRoleAllowsDialog = ({ role, organizationName, loadPermissions, 
       {read.state === LOAD_STATES.refused && <AccessNotice tone="info">{copy.access.allows.refused}</AccessNotice>}
       {read.state === LOAD_STATES.failed && <AccessNotice tone="error">{copy.common.loadFailed}</AccessNotice>}
       {read.state === LOAD_STATES.ready && !read.names.length && (
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.access.allows.none}
         </Box>
       )}
       {read.state === LOAD_STATES.ready && read.names.length > 0 && (
-        <Box component="p" sx={{ margin: 0, fontSize: 15, lineHeight: '22px', color: colors.ink, overflowY: 'auto' }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowY: 'auto' }}>
           {`${read.names.map((name) => copy.permissions[name] || read.titles[name]?.title || name).join(', ')}.`}
         </Box>
       )}
@@ -401,7 +401,7 @@ export const UserApplyProfileDialog = ({ isOpen, detail, loadProfiles, look, onC
           sx={{ gap: '6px', minHeight: 0, margin: 0, padding: 0, listStyle: 'none', overflowY: 'auto' }}
         >
           {!bindings.length && (
-            <Box component="li" sx={{ fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            <Box component="li" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
               {texts.noBindings}
             </Box>
           )}
@@ -410,9 +410,9 @@ export const UserApplyProfileDialog = ({ isOpen, detail, loadProfiles, look, onC
               key={binding.key}
               component="li"
               className="veripass-d-flex veripass-flex-column"
-              sx={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+              sx={{ padding: '6px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
             >
-              <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+              <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
                 {binding.roleName}
               </Box>
               <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>

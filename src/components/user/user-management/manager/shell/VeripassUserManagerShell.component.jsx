@@ -27,8 +27,8 @@ import { LOAD_STATES, SAVE_OUTCOMES } from '../../shared/people-flow';
 import { NAVIGATION_TARGETS, SECTION_GROUPS, SECTION_KEYS } from '../user-manager-flow';
 
 const PAGE_WIDTH = 1076;
-const NAVIGATION_WIDTH = 204;
-const AVATAR_SIZE = 52;
+const NAVIGATION_WIDTH = 190;
+const AVATAR_SIZE = 40;
 
 const groupOf = (section) => SECTION_GROUPS.find((group) => group.sections.includes(section));
 
@@ -43,9 +43,9 @@ const Header = ({ account, look }) => {
       sx={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: '16px',
-        padding: '16px 20px',
-        [PEOPLE_NARROW]: { flexWrap: 'wrap', padding: '12px 14px' },
+        gap: '12px',
+        padding: '12px 14px',
+        [PEOPLE_NARROW]: { flexWrap: 'wrap', padding: '10px 12px' },
       }}
     >
       <PeopleAvatar
@@ -56,10 +56,10 @@ const Header = ({ account, look }) => {
         colors={colors}
       />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="h1" sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}>
+        <Box component="h1" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
           {name}
         </Box>
-        <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: colors.soft, overflowWrap: 'anywhere' }}>
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
           {account.account.profile?.primary_email_address}
         </Box>
       </Box>
@@ -83,13 +83,13 @@ const Navigation = ({ section, onSection, look }) => {
         display: 'flex',
         width: NAVIGATION_WIDTH,
         flex: 'none',
-        gap: '16px',
+        gap: '12px',
         [PEOPLE_NARROW]: { display: 'none' },
       }}
     >
       {SECTION_GROUPS.map((group) => (
         <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
-          <Box sx={{ padding: '0 10px 6px' }}>
+          <Box sx={{ padding: '0 10px 4px' }}>
             <PeopleSmallTitle colors={colors} as="h2">
               {copy.groups[group.key]}
             </PeopleSmallTitle>
@@ -108,13 +108,13 @@ const Navigation = ({ section, onSection, look }) => {
                   onSection(key);
                 }}
                 sx={{
-                  padding: '7px 10px',
-                  borderRadius: '8px',
+                  padding: '5px 10px',
+                  borderRadius: '6px',
                   textDecoration: 'none',
                   backgroundColor: isCurrent ? 'var(--veripass-ui-bg-selected, #e6eaf1)' : 'transparent',
                   fontFamily: 'inherit',
-                  fontSize: 14,
-                  lineHeight: '20px',
+                  fontSize: 13,
+                  lineHeight: '18px',
                   fontWeight: isCurrent ? 700 : 500,
                   color: colors.ink,
                   '&:hover': {
@@ -184,7 +184,7 @@ export const VeripassUserManagerShell = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed}>
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '20px', maxWidth: PAGE_WIDTH }}>
+      <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '14px', maxWidth: PAGE_WIDTH }}>
         {account.state === LOAD_STATES.loading && <SecurityLoading label={copy.shell.loading} colors={colors} rows={4} />}
         {account.state === LOAD_STATES.failed && (
           <SecurityFailure message={copy.shell.failed} retryLabel={copy.common.retry} onRetry={account.reload} colors={colors} />
@@ -217,9 +217,9 @@ export const VeripassUserManagerShell = ({
             <Box
               className="veripass-d-flex"
               sx={{
-                gap: '28px',
+                gap: '20px',
                 alignItems: 'flex-start',
-                [PEOPLE_NARROW]: { flexDirection: 'column', gap: '16px', alignItems: 'stretch' },
+                [PEOPLE_NARROW]: { flexDirection: 'column', gap: '12px', alignItems: 'stretch' },
               }}
             >
               <Navigation section={section} onSection={onSection} look={look} />
@@ -228,7 +228,7 @@ export const VeripassUserManagerShell = ({
                 component="main"
                 aria-label={copy.sections[section]}
                 className="veripass-d-flex veripass-flex-column"
-                sx={{ flex: 1, minWidth: 0, gap: '14px' }}
+                sx={{ flex: 1, minWidth: 0, gap: '10px' }}
               >
                 {children}
               </Box>

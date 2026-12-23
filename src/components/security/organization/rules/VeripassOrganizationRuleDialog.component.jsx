@@ -260,7 +260,7 @@ const WhenTab = ({ form, catalogs, timezones, copy, colors, locale }) => {
         <Box
           key={condition.kind}
           className="veripass-d-flex veripass-flex-column"
-          sx={{ gap: '12px', padding: '12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+          sx={{ gap: '10px', padding: '10px', borderRadius: '6px', backgroundColor: colors.subtle }}
         >
           <Box
             className="veripass-d-flex veripass-align-items-center"

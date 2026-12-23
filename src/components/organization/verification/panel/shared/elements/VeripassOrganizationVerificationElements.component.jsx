@@ -28,16 +28,16 @@ export const VerificationMark = ({ state, children, colors }) => {
       component="span"
       className="veripass-d-flex veripass-align-items-center"
       sx={{
-        gap: '6px',
+        gap: '4px',
         flex: 'none',
-        fontSize: 13,
-        lineHeight: '18px',
+        fontSize: 12,
+        lineHeight: '16px',
         fontWeight: 700,
         whiteSpace: 'nowrap',
         color: look.color || colors.soft,
       }}
     >
-      <Icon aria-hidden="true" sx={{ fontSize: 16 }} />
+      <Icon aria-hidden="true" sx={{ fontSize: 14 }} />
       {children}
     </Box>
   );
@@ -57,9 +57,9 @@ export const VerificationHeadMark = ({ icon: Icon, tone, colors }) => {
       component="span"
       aria-hidden="true"
       className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-      sx={{ width: 48, height: 48, flex: 'none', borderRadius: '12px', ...(looks[tone] || looks.plain) }}
+      sx={{ width: 40, height: 40, flex: 'none', borderRadius: '10px', ...(looks[tone] || looks.plain) }}
     >
-      <Icon sx={{ fontSize: 24 }} />
+      <Icon sx={{ fontSize: 20 }} />
     </Box>
   );
 };
@@ -70,12 +70,12 @@ export const VerificationStep = ({ icon: Icon, title, summary, state, mark, colo
     component="li"
     className="veripass-d-flex veripass-align-items-center"
     sx={{
-      gap: '12px',
-      padding: '10px 12px',
-      borderRadius: '8px',
+      gap: '10px',
+      padding: '6px 10px',
+      borderRadius: '6px',
       backgroundColor: colors.subtle,
       minWidth: 0,
-      [PEOPLE_NARROW]: { gap: '10px', padding: '8px 10px' },
+      [PEOPLE_NARROW]: { gap: '8px', padding: '6px 8px' },
     }}
   >
     <Box
@@ -85,24 +85,24 @@ export const VerificationStep = ({ icon: Icon, title, summary, state, mark, colo
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 36,
-        height: 36,
+        width: 30,
+        height: 30,
         flex: 'none',
-        borderRadius: '8px',
+        borderRadius: '6px',
         backgroundColor: colors.tint,
         color: colors.accent,
         [PEOPLE_NARROW]: { display: 'none' },
       }}
     >
-      <Icon sx={{ fontSize: 18 }} />
+      <Icon sx={{ fontSize: 16 }} />
     </Box>
     <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
         {title}
       </Box>
       <Box
         component="span"
-        sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere', [PEOPLE_NARROW]: visuallyHidden }}
+        sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft, overflowWrap: 'anywhere', [PEOPLE_NARROW]: visuallyHidden }}
       >
         {summary}
       </Box>
@@ -123,10 +123,10 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
     role="status"
     className="veripass-d-flex veripass-flex-column"
     sx={{
-      gap: '14px',
-      padding: '18px',
+      gap: '10px',
+      padding: '14px',
       border: `1px solid ${colors.hair}`,
-      borderRadius: '12px',
+      borderRadius: '10px',
       backgroundColor: colors.surface,
     }}
   >
@@ -136,10 +136,10 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
     <Box aria-hidden="true" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
       <Box
         sx={{
-          width: 48,
-          height: 48,
+          width: 40,
+          height: 40,
           flex: 'none',
-          borderRadius: '12px',
+          borderRadius: '10px',
           backgroundColor: 'var(--veripass-ui-bg-selected, #e2e8f0)',
         }}
       />
@@ -153,7 +153,7 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
       sx={{
         display: 'grid',
         gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        gap: '8px',
+        gap: '6px',
         [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
       }}
     >
@@ -161,19 +161,19 @@ export const VerificationCompanySkeleton = ({ label, colors }) => (
         <Box
           key={index}
           className="veripass-d-flex veripass-align-items-center"
-          sx={{ gap: '12px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+          sx={{ gap: '10px', padding: '6px 10px', borderRadius: '6px', backgroundColor: colors.subtle }}
         >
           <Box
             sx={{
-              width: 36,
-              height: 36,
+              width: 30,
+              height: 30,
               flex: 'none',
-              borderRadius: '8px',
+              borderRadius: '6px',
               backgroundColor: 'var(--veripass-ui-bg-selected, #e2e8f0)',
             }}
           />
-          <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, gap: '8px' }}>
-            <Bar width="38%" />
+          <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, gap: '6px' }}>
+            <Bar width="38%" height={10} />
             <Bar width="64%" height={10} />
           </Box>
         </Box>
@@ -187,7 +187,7 @@ export const VerificationChecks = ({ title, lines, colors }) => (
   <Box
     component="section"
     className="veripass-d-flex veripass-flex-column"
-    sx={{ gap: '8px', padding: '14px', borderRadius: '10px', backgroundColor: colors.subtle }}
+    sx={{ gap: '6px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
   >
     <Box
       component="h2"
@@ -213,7 +213,7 @@ export const VerificationChecks = ({ title, lines, colors }) => (
           key={line.key}
           component="li"
           className="veripass-d-flex veripass-align-items-center veripass-flex-wrap"
-          sx={{ gap: '4px 10px', fontSize: 14, lineHeight: '20px', color: colors.ink }}
+          sx={{ gap: '4px 10px', fontSize: 13, lineHeight: '18px', color: colors.ink }}
         >
           <Box component="span" sx={{ flex: 1, minWidth: 180, overflowWrap: 'anywhere' }}>
             {line.text}

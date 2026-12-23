@@ -194,7 +194,7 @@ export const VeripassVerificationPeople = ({ people, organizationName = '', onOp
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchOutlinedIcon sx={{ fontSize: 18, color: colors.soft }} />
+                <SearchOutlinedIcon sx={{ fontSize: 16, color: colors.soft }} />
               </InputAdornment>
             ),
           }}
@@ -238,7 +238,7 @@ export const VeripassVerificationPeople = ({ people, organizationName = '', onOp
           }
         />
       )}
-      {isFirstLoad && <PeopleSkeleton label={texts.panel.loadingPeople} rows={5} height={44} colors={colors} />}
+      {isFirstLoad && <PeopleSkeleton label={texts.panel.loadingPeople} rows={5} height={40} colors={colors} />}
       {people.state === LOAD_STATES.ready && !rows.length && hasFilters(filters) && (
         <PeopleEmpty
           icon={SearchOutlinedIcon}

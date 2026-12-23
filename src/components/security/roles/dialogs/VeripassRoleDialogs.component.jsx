@@ -45,14 +45,14 @@ const PeopleList = ({ ids, names, texts, colors }) =>
       {ids.map((id) => (
         <Box key={id} component="li" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
           <PeopleAvatar id={id} name={names[id] || ''} size={28} colors={colors} />
-          <Box component="span" sx={{ fontSize: 14, color: colors.ink }}>
+          <Box component="span" sx={{ fontSize: 13, color: colors.ink }}>
             {names[id] || texts.people.nameless}
           </Box>
         </Box>
       ))}
     </Box>
   ) : (
-    <Box component="p" sx={{ margin: 0, fontSize: 14, color: colors.soft }}>
+    <Box component="p" sx={{ margin: 0, fontSize: 13, color: colors.soft }}>
       {texts.people.empty}
     </Box>
   );
@@ -117,13 +117,13 @@ export const VeripassRoleDialog = ({ role, catalog, names, organizationName, onC
                   <PeopleSmallTitle colors={colors} as="h3">
                     {texts.veripassRole.resources[group.resource] || group.resource}
                   </PeopleSmallTitle>
-                  <Box component="p" sx={{ margin: '4px 0 0', fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+                  <Box component="p" sx={{ margin: '4px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
                     {group.titles.join(', ')}
                   </Box>
                 </Box>
               ))
             ) : (
-              <Box component="p" sx={{ margin: 0, fontSize: 14, color: colors.soft }}>
+              <Box component="p" sx={{ margin: 0, fontSize: 13, color: colors.soft }}>
                 {texts.veripassRole.noPermissions}
               </Box>
             )}
@@ -194,11 +194,11 @@ export const VeripassRoleReviewDialog = ({
           );
 
           return (
-            <Box key={person.userId} sx={{ border: `1px solid ${colors.hair}`, borderRadius: '10px', padding: '14px' }}>
+            <Box key={person.userId} sx={{ border: `1px solid ${colors.hair}`, borderRadius: '8px', padding: '10px' }}>
               <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
-                <PeopleAvatar id={person.userId} name={name} size={32} colors={colors} />
+                <PeopleAvatar id={person.userId} name={name} size={28} colors={colors} />
                 <Box sx={{ minWidth: 0 }}>
-                  <Box sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>{name}</Box>
+                  <Box sx={{ fontSize: 13, fontWeight: 600, color: colors.ink }}>{name}</Box>
                   <Box sx={{ fontSize: 13, color: colors.soft }}>
                     {fill(texts.review.byRole, { role: listText(roleNames, texts.role.and, locale) })}
                   </Box>
@@ -206,7 +206,7 @@ export const VeripassRoleReviewDialog = ({
               </Box>
               <Box
                 component="dl"
-                sx={{ margin: '12px 0', display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: 14 }}
+                sx={{ margin: '8px 0', display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 10px', fontSize: 13 }}
               >
                 <Box component="dt" sx={{ fontWeight: 600, color: colors.ink }}>
                   {texts.review.today}
@@ -359,7 +359,7 @@ export const VeripassApplicationRoleDialog = ({
           </>
         }
       >
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {fill(
             peopleCount === 1 ? texts.role.deleteTextOne : peopleCount ? texts.role.deleteTextMany : texts.role.deleteTextNone,
             { ...values, count: peopleCount },

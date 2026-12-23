@@ -21,14 +21,14 @@ const Row = ({ title, summary, action, colors }) => (
       // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
       alignItems: 'center',
       gap: '12px',
-      padding: '10px 12px',
+      padding: '6px 10px',
       borderRadius: '8px',
       backgroundColor: colors.subtle,
       [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
     }}
   >
     <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="h3" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+      <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
         {title}
       </Box>
       <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>

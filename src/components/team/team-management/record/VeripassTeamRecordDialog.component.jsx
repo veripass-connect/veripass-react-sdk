@@ -53,9 +53,9 @@ const MemberRow = ({ member, isReadOnly, isBusy, look, onRole, onRemove }) => {
       component="li"
       className="veripass-d-flex veripass-align-items-center"
       sx={{
-        gap: '12px',
-        padding: '8px 12px',
-        borderRadius: '8px',
+        gap: '10px',
+        padding: '6px 10px',
+        borderRadius: '6px',
         backgroundColor: colors.subtle,
         listStyle: 'none',
         // On a phone the person takes the first line; the role and the action go under it.
@@ -187,7 +187,7 @@ const MembersTab = ({ team, teams, organization, isReadOnly, look, texts, announ
         </Box>
       )}
       {!team.members.length && (
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.record.noMembers}
         </Box>
       )}
@@ -205,7 +205,7 @@ const MembersTab = ({ team, teams, organization, isReadOnly, look, texts, announ
         ))}
       </Box>
       {team.members.length > MEMBERS_SHOWN && (
-        <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px', fontSize: 13, color: colors.soft }}>
+        <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px', fontSize: 12, color: colors.soft }}>
           <span>{fill(copy.record.showing, { shown: shown.length, total: team.members.length })}</span>
           {!isAll && (
             <PeopleLink colors={colors} onClick={() => setIsAll(true)}>
@@ -266,18 +266,18 @@ const DataTab = ({ team, draft, setDraft, error, isReadOnly, look, onDelete }) =
       <Box
         className="veripass-d-flex veripass-align-items-center"
         sx={{
-          gap: '12px',
-          padding: '12px 14px',
+          gap: '10px',
+          padding: '6px 10px',
           border: '1px solid var(--veripass-ui-danger-line, #fecdd3)',
-          borderRadius: '10px',
+          borderRadius: '8px',
           [PEOPLE_DIALOG_NARROW]: { flexWrap: 'wrap', '& > div:first-of-type': { flexBasis: '100%' } },
         }}
       >
         <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-          <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
             {copy.record.deleteTitle}
           </Box>
-          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+          <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
             {copy.record.deleteText}
           </Box>
         </Box>

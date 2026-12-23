@@ -147,7 +147,7 @@ export const VeripassVaultGenerator = ({ isOpen, copy, colors, locale, onClose, 
             icon={AutorenewOutlinedIcon}
             label={copy.generator.again}
             tone="quiet"
-            size={34}
+            size={30}
             colors={colors}
             onClick={generator.again}
           />
@@ -155,7 +155,7 @@ export const VeripassVaultGenerator = ({ isOpen, copy, colors, locale, onClose, 
             icon={ContentCopyOutlinedIcon}
             label={copy.common.copy}
             tone="quiet"
-            size={34}
+            size={30}
             colors={colors}
             onClick={() => copyText(generator.value)}
           />

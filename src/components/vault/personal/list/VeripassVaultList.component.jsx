@@ -103,7 +103,7 @@ export const VaultEntryTail = ({ entry, copy, colors, onCopy }) => {
       icon={ContentCopyOutlinedIcon}
       label={isNote ? copy.list.copyNote : copy.list.copyPassword}
       tone="quiet"
-      size={34}
+      size={30}
       colors={colors}
       onClick={() =>
         onCopy({

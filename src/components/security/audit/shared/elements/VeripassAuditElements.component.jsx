@@ -20,7 +20,7 @@ export const AuditSection = ({ title, children, colors }) => {
   const titleId = useId();
 
   return (
-    <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
+    <Box component="section" aria-labelledby={titleId} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
       <Box
         component="h2"
         id={titleId}
@@ -46,8 +46,8 @@ export const AuditOutcome = ({ children, tone, colors }) => (
   <Box
     component="span"
     sx={{
-      fontSize: 14,
-      lineHeight: '20px',
+      fontSize: 13,
+      lineHeight: '18px',
       fontWeight: TONE_COLORS[tone] ? 600 : 400,
       color: TONE_COLORS[tone] || colors.ink,
     }}
@@ -58,26 +58,26 @@ export const AuditOutcome = ({ children, tone, colors }) => (
 
 /** The facts of a record, one under the other: the name at the left and what it holds at the right. */
 export const AuditFacts = ({ facts, colors }) => (
-  <Box component="dl" className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px', margin: 0 }}>
+  <Box component="dl" className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px', margin: 0 }}>
     {facts.map((fact) => (
       <Box
         key={fact.key}
         sx={{
           display: 'grid',
-          gridTemplateColumns: '150px minmax(0, 1fr)',
-          gap: '2px 16px',
+          gridTemplateColumns: '140px minmax(0, 1fr)',
+          gap: '2px 12px',
           [PEOPLE_DIALOG_NARROW]: { gridTemplateColumns: '1fr' },
         }}
       >
-        <Box component="dt" sx={{ fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="dt" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {fact.label}
         </Box>
         <Box
           component="dd"
           sx={{
             margin: 0,
-            fontSize: fact.isCode ? 13 : 14,
-            lineHeight: '20px',
+            fontSize: fact.isCode ? 12 : 13,
+            lineHeight: '18px',
             color: colors.ink,
             overflowWrap: 'anywhere',
             ...(fact.isCode ? { '--veripass-font': MONOSPACE, fontFamily: MONOSPACE } : {}),
@@ -99,7 +99,7 @@ export const AuditProof = ({ title, children, colors }) => {
       component="section"
       aria-labelledby={titleId}
       className="veripass-d-flex veripass-flex-column"
-      sx={{ gap: '12px', padding: '14px 16px', borderRadius: '10px', backgroundColor: colors.subtle }}
+      sx={{ gap: '8px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
     >
       <Box
         component="h2"
@@ -124,15 +124,15 @@ export const AuditProof = ({ title, children, colors }) => {
 /** A sentence with its mark at the left and, at its right, what it leads to. */
 export const AuditMarkedLine = ({ icon: Icon, children, action = null, colors }) => (
   <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '8px 10px' }}>
-    <Icon aria-hidden="true" sx={{ fontSize: 18, color: colors.accent, flex: 'none' }} />
-    <Box component="span" sx={{ flex: 1, minWidth: 200, fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+    <Icon aria-hidden="true" sx={{ fontSize: 16, color: colors.accent, flex: 'none' }} />
+    <Box component="span" sx={{ flex: 1, minWidth: 200, fontSize: 13, lineHeight: '18px', color: colors.ink }}>
       {children}
     </Box>
     {action}
   </Box>
 );
 
-const cellSx = (colors) => ({ fontSize: 14, lineHeight: '20px', color: colors.ink, overflowWrap: 'anywhere', minWidth: 0 });
+const cellSx = (colors) => ({ fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere', minWidth: 0 });
 
 /** The names of the columns of the activity. A narrow panel has no columns and does not draw them. */
 export const AuditTableHead = ({ columns, template, colors }) => (
@@ -141,8 +141,8 @@ export const AuditTableHead = ({ columns, template, colors }) => (
     sx={{
       display: 'grid',
       gridTemplateColumns: template,
-      gap: '14px',
-      padding: '0 12px 8px',
+      gap: '12px',
+      padding: '0 10px 6px',
       borderBottom: `1px solid ${colors.hair}`,
       [PEOPLE_NARROW]: { display: 'none' },
     }}
@@ -161,7 +161,7 @@ export const AuditTableHead = ({ columns, template, colors }) => (
  * columns; narrow, what happened over who and when, and how it ended under them.
  */
 export const AuditTableRow = ({ row, template, onOpen, chevron: Chevron, colors }) => (
-  <Box component="li" sx={{ listStyle: 'none', [PEOPLE_NARROW]: { marginBottom: '6px' } }}>
+  <Box component="li" sx={{ listStyle: 'none', [PEOPLE_NARROW]: { marginBottom: '4px' } }}>
     <Box
       component="button"
       type="button"
@@ -170,19 +170,19 @@ export const AuditTableRow = ({ row, template, onOpen, chevron: Chevron, colors 
         display: 'grid',
         gridTemplateColumns: template,
         alignItems: 'center',
-        gap: '14px',
+        gap: '12px',
         width: '100%',
-        minHeight: 44,
-        padding: '8px 12px',
+        minHeight: 36,
+        padding: '6px 10px',
         border: 0,
-        borderRadius: '8px',
+        borderRadius: '6px',
         backgroundColor: 'transparent',
         fontFamily: 'inherit',
         textAlign: 'left',
         cursor: 'pointer',
         '&:hover': { backgroundColor: colors.subtle },
         '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: -2 },
-        [PEOPLE_NARROW]: { gridTemplateColumns: 'minmax(0, 1fr)', padding: '10px 12px', backgroundColor: colors.subtle },
+        [PEOPLE_NARROW]: { gridTemplateColumns: 'minmax(0, 1fr)', padding: '8px 10px', backgroundColor: colors.subtle },
       }}
     >
       <Box component="span" sx={{ ...cellSx(colors), color: colors.soft, [PEOPLE_NARROW]: { display: 'none' } }}>
@@ -207,40 +207,40 @@ export const AuditTableRow = ({ row, template, onOpen, chevron: Chevron, colors 
         className="veripass-flex-column"
         sx={{ display: 'none', gap: '2px', minWidth: 0, [PEOPLE_NARROW]: { display: 'flex' } }}
       >
-        <Box component="span" sx={{ ...cellSx(colors), fontSize: 15, fontWeight: 600 }}>
+        <Box component="span" sx={{ ...cellSx(colors), fontWeight: 600 }}>
           {row.what}
         </Box>
-        <Box component="span" sx={{ ...cellSx(colors), fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+        <Box component="span" sx={{ ...cellSx(colors), fontSize: 12, lineHeight: '16px', color: colors.soft }}>
           {row.whoAndWhen}
         </Box>
         <AuditOutcome tone={row.tone} colors={colors}>
           {row.outcome}
         </AuditOutcome>
       </Box>
-      <Chevron aria-hidden="true" sx={{ fontSize: 18, color: colors.soft, [PEOPLE_NARROW]: { display: 'none' } }} />
+      <Chevron aria-hidden="true" sx={{ fontSize: 16, color: colors.soft, [PEOPLE_NARROW]: { display: 'none' } }} />
     </Box>
   </Box>
 );
 
 /** Blocks that stand for the page while it loads: the rows of the chain, the filters and some entries. */
 export const AuditSkeleton = ({ label, colors }) => (
-  <Box role="status" className="veripass-d-flex veripass-flex-column" sx={{ gap: '24px' }}>
+  <Box role="status" className="veripass-d-flex veripass-flex-column" sx={{ gap: '16px' }}>
     <Box component="span" sx={visuallyHidden}>
       {label}
     </Box>
-    <Box aria-hidden="true" className="veripass-d-flex veripass-flex-column" sx={{ gap: '8px' }}>
+    <Box aria-hidden="true" className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
       {[0, 1].map((row) => (
-        <Box key={row} sx={{ height: 62, borderRadius: '10px', backgroundColor: colors.subtle }} />
+        <Box key={row} sx={{ height: 48, borderRadius: '8px', backgroundColor: colors.subtle }} />
       ))}
     </Box>
     <Box
       aria-hidden="true"
       className="veripass-d-flex veripass-flex-column"
       sx={{
-        gap: '14px',
-        padding: '16px',
+        gap: '10px',
+        padding: '12px',
         border: `1px solid ${colors.hair}`,
-        borderRadius: '12px',
+        borderRadius: '10px',
         backgroundColor: colors.surface,
       }}
     >
@@ -248,18 +248,18 @@ export const AuditSkeleton = ({ label, colors }) => (
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          gap: '12px',
+          gap: '8px',
           [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
         }}
       >
         {[0, 1, 2, 3].map((field) => (
-          <Box key={field} sx={{ height: 44, borderRadius: '8px', backgroundColor: colors.subtle }} />
+          <Box key={field} sx={{ height: 44, borderRadius: '6px', backgroundColor: colors.subtle }} />
         ))}
       </Box>
       {[0, 1, 2, 3, 4, 5].map((line) => (
         <Box
           key={line}
-          sx={{ height: 36, borderRadius: '8px', backgroundColor: line ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
+          sx={{ height: 32, borderRadius: '6px', backgroundColor: line ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
         />
       ))}
     </Box>

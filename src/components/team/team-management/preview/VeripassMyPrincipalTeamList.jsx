@@ -35,7 +35,7 @@ const TeamMembers = ({ team, look }) => {
 
   return (
     <>
-      <Box component="ul" className="veripass-d-flex veripass-flex-column" sx={{ gap: '12px', margin: 0, padding: 0 }}>
+      <Box component="ul" className="veripass-d-flex veripass-flex-column" sx={{ gap: '8px', margin: 0, padding: 0 }}>
         {shown.map((member) => (
           <Box
             key={member.membershipId}
@@ -120,7 +120,7 @@ export const VeripassMyPrincipalTeamList = ({
                 onChange={(event, row) => setPickedId(row.id)}
               />
             ) : (
-              <Box component="p" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 700, color: colors.ink }}>
+              <Box component="p" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
                 {team.name}
               </Box>
             )}

@@ -61,13 +61,13 @@ VaultRoot.displayName = 'VaultRoot';
 
 /** «Bóveda», the sentence under it and the actions at its right. */
 export const VaultHeading = ({ title, lead, actions = null, colors }) => (
-  <Box component="header" className="veripass-d-flex veripass-align-items-start" sx={{ gap: '12px' }}>
+  <Box component="header" className="veripass-d-flex veripass-align-items-start" sx={{ gap: '10px' }}>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="h1" sx={{ margin: 0, fontSize: 24, lineHeight: '30px', fontWeight: 700, color: colors.ink }}>
+      <Box component="h1" sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
         {title}
       </Box>
       {lead && (
-        <Box component="p" sx={{ margin: '6px 0 0', fontSize: 15, lineHeight: '22px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {lead}
         </Box>
       )}
@@ -125,7 +125,7 @@ export const VaultIconButton = ({
   onClick,
   colors,
   tone = 'plain',
-  size = 36,
+  size = 30,
   disabled = false,
   ...props
 }) => (
@@ -138,7 +138,7 @@ export const VaultIconButton = ({
         sx={{
           width: size,
           height: size,
-          borderRadius: '8px',
+          borderRadius: '6px',
           color: tone === 'quiet' ? colors.soft : colors.ink,
           border: tone === 'quiet' ? 0 : `1px solid ${colors.line}`,
           backgroundColor: tone === 'quiet' ? 'transparent' : colors.surface,
@@ -147,14 +147,14 @@ export const VaultIconButton = ({
         }}
         {...props}
       >
-        <Icon sx={{ fontSize: 18 }} />
+        <Icon sx={{ fontSize: 16 }} />
       </IconButton>
     </span>
   </Tooltip>
 );
 
 /** The tile of an item: the letters of its name (no icon is fetched from a third party), or the mark of a note. */
-export const VaultTile = ({ content, size = 34, colors }) => (
+export const VaultTile = ({ content, size = 30, colors }) => (
   <Box
     component="span"
     aria-hidden="true"
@@ -162,17 +162,17 @@ export const VaultTile = ({ content, size = 34, colors }) => (
     sx={{
       width: size,
       height: size,
-      borderRadius: '8px',
+      borderRadius: '6px',
       backgroundColor: colors.tint,
       color: colors.accent,
       flex: 'none',
-      fontSize: size < 40 ? 12 : 14,
+      fontSize: size < 40 ? 11 : 14,
       fontWeight: 700,
       letterSpacing: '0.02em',
     }}
   >
     {content?.kind === ITEM_KINDS.note ? (
-      <StickyNote2OutlinedIcon sx={{ fontSize: size < 40 ? 18 : 22 }} />
+      <StickyNote2OutlinedIcon sx={{ fontSize: size < 40 ? 16 : 22 }} />
     ) : (
       initialsOfItem(content?.name)
     )}
@@ -180,14 +180,14 @@ export const VaultTile = ({ content, size = 34, colors }) => (
 );
 
 /** A square with an icon, as the rows of the SDK lead: a vault, a team, a lock. */
-export const VaultIconTile = ({ icon: Icon, size = 32, colors }) => (
+export const VaultIconTile = ({ icon: Icon, size = 30, colors }) => (
   <Box
     component="span"
     aria-hidden="true"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ width: size, height: size, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+    sx={{ width: size, height: size, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
   >
-    <Icon sx={{ fontSize: Math.round(size * 0.55) }} />
+    <Icon sx={{ fontSize: Math.round(size * 0.53) }} />
   </Box>
 );
 
@@ -252,7 +252,7 @@ export function useTotpCode(totp, { now = null } = {}) {
 }
 
 /** A live code with its ring. Tapping it copies it. */
-export const VaultLiveCode = ({ totp, copy, colors, onCopy = null, size = 17 }) => {
+export const VaultLiveCode = ({ totp, copy, colors, onCopy = null, size = 15 }) => {
   const { code, remaining, period } = useTotpCode(totp);
   const grouped = groupedCodeOf(code);
   const body = (
@@ -262,7 +262,7 @@ export const VaultLiveCode = ({ totp, copy, colors, onCopy = null, size = 17 }) 
         sx={{
           fontFamily: VAULT_MONOSPACE,
           fontSize: size,
-          lineHeight: '22px',
+          lineHeight: `${size + 5}px`,
           fontWeight: 600,
           letterSpacing: '0.06em',
           color: colors.ink,
@@ -363,9 +363,9 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
     component="li"
     className="veripass-d-flex veripass-align-items-center"
     sx={{
-      gap: '12px',
-      padding: '8px',
-      borderRadius: '8px',
+      gap: '10px',
+      padding: '6px 8px',
+      borderRadius: '6px',
       backgroundColor: isSelected ? colors.tint : 'transparent',
       '&:hover': onOpen ? { backgroundColor: isSelected ? colors.tint : colors.subtle } : undefined,
     }}
@@ -379,7 +379,7 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
       sx={{
         flex: 1,
         minWidth: 0,
-        gap: '12px',
+        gap: '10px',
         padding: 0,
         border: 0,
         backgroundColor: 'transparent',
@@ -395,8 +395,8 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
         <Box
           component="span"
           sx={{
-            fontSize: 14.5,
-            lineHeight: '20px',
+            fontSize: 13,
+            lineHeight: '18px',
             fontWeight: 600,
             color: colors.ink,
             overflow: 'hidden',
@@ -410,8 +410,8 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
           <Box
             component="span"
             sx={{
-              fontSize: 13,
-              lineHeight: '18px',
+              fontSize: 12,
+              lineHeight: '16px',
               color: colors.soft,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -422,7 +422,7 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
           </Box>
         )}
         {warn && (
-          <Box component="span" sx={{ fontSize: 12.5, lineHeight: '17px', fontWeight: 600, color: VAULT_TONES.warn }}>
+          <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: VAULT_TONES.warn }}>
             {warn}
           </Box>
         )}
@@ -436,7 +436,7 @@ export const VaultRow = ({ content, sub, warn = '', tail = null, isSelected = fa
 export const VaultDetailLine = ({ label, value, actions = null, isMono = false, colors }) => (
   <Box
     className="veripass-d-flex veripass-align-items-center"
-    sx={{ gap: '10px', padding: '8px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+    sx={{ gap: '8px', padding: '6px 10px', borderRadius: '6px', backgroundColor: colors.subtle }}
   >
     <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
       <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
@@ -445,8 +445,8 @@ export const VaultDetailLine = ({ label, value, actions = null, isMono = false, 
       <Box
         component="span"
         sx={{
-          fontSize: 15,
-          lineHeight: '22px',
+          fontSize: 13,
+          lineHeight: '18px',
           color: colors.ink,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -471,16 +471,16 @@ export const VaultDanger = ({ children, colors }) => (
     role="note"
     className="veripass-d-flex"
     sx={{
-      gap: '10px',
-      padding: '12px 14px',
-      borderRadius: '8px',
+      gap: '8px',
+      padding: '8px 10px',
+      borderRadius: '6px',
       backgroundColor: 'var(--veripass-ui-error-bg, #fff1f2)',
       color: colors.danger,
-      fontSize: 14,
-      lineHeight: '20px',
+      fontSize: 13,
+      lineHeight: '18px',
     }}
   >
-    <ErrorOutlineOutlinedIcon aria-hidden="true" sx={{ fontSize: 18, marginTop: '1px', flex: 'none' }} />
+    <ErrorOutlineOutlinedIcon aria-hidden="true" sx={{ fontSize: 16, marginTop: '1px', flex: 'none' }} />
     <span>{children}</span>
   </Box>
 );
@@ -532,7 +532,7 @@ export const VaultBack = ({ children, onClick, colors }) => (
       border: 0,
       backgroundColor: 'transparent',
       fontFamily: 'inherit',
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: 600,
       color: colors.link,
       cursor: 'pointer',

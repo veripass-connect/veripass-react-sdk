@@ -266,7 +266,7 @@ export const VeripassVault = ({
       <VaultText colors={colors} size={13}>
         {copy.loading.text}
       </VaultText>
-      <PeopleSkeleton label={copy.loading.label} rows={6} height={50} colors={colors} />
+      <PeopleSkeleton label={copy.loading.label} rows={6} height={42} colors={colors} />
     </>
   );
 
@@ -436,9 +436,9 @@ export const VeripassVault = ({
       <>
         <Box sx={{ display: 'none', [VAULT_WIDE]: { display: 'block' } }}>
           {isList ? (
-            <Box sx={{ display: 'grid', gridTemplateColumns: '400px minmax(0, 1fr)', gap: '24px', alignItems: 'start' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', gap: '16px', alignItems: 'start' }}>
               {listOf(true)}
-              <VaultCard colors={colors} gap={14} padding={20}>
+              <VaultCard colors={colors} gap={12} padding={16}>
                 {itemOf(shownEntry, true)}
               </VaultCard>
             </Box>

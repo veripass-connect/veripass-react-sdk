@@ -40,11 +40,11 @@ export const visuallyHidden = {
 
 const fieldSx = (colors, { isMultiline = false, isDense = false } = {}) => ({
   '& .MuiOutlinedInput-root': {
-    minHeight: isDense ? 36 : 46,
-    ...(isMultiline ? {} : { height: isDense ? 36 : 46 }),
-    borderRadius: isDense ? '8px' : '6px',
+    minHeight: isDense ? 32 : 46,
+    ...(isMultiline ? {} : { height: isDense ? 32 : 46 }),
+    borderRadius: '6px',
     fontFamily: 'inherit',
-    fontSize: isDense ? 14 : 15,
+    fontSize: isDense ? 13 : 15,
     color: colors.ink,
     backgroundColor: colors.surface,
     '& fieldset': { borderColor: colors.line },
@@ -82,7 +82,7 @@ export const PeopleButton = ({ reason = '', colors, onClick = undefined, sx = nu
 };
 
 /** A person or an organization drawn by their picture or, without one, their letters on a colour of their own. */
-export const PeopleAvatar = ({ name = '', id = '', src = '', size = 32, isSquare = false, isMuted = false, colors }) => {
+export const PeopleAvatar = ({ name = '', id = '', src = '', size = 28, isSquare = false, isMuted = false, colors }) => {
   const hue = avatarHueOf(id || name, [colors.accent, '#3a2e4f', '#0f5f59', '#7c2d12', '#1e3a8a']);
 
   return (
@@ -95,7 +95,7 @@ export const PeopleAvatar = ({ name = '', id = '', src = '', size = 32, isSquare
         height: size,
         flex: 'none',
         overflow: 'hidden',
-        borderRadius: isSquare ? '8px' : '50%',
+        borderRadius: isSquare ? '6px' : '50%',
         backgroundColor: isMuted ? '#8a93a2' : hue,
         color: '#ffffff',
         fontSize: Math.max(10, Math.round(size * 0.36)),
@@ -113,8 +113,8 @@ export const PeopleAvatar = ({ name = '', id = '', src = '', size = 32, isSquare
 };
 
 /** A person in a row: their letters, their name and their email. */
-export const PeoplePerson = ({ person, size = 32, isMuted = false, fallbackName = '', colors }) => (
-  <Box component="span" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px', minWidth: 0, flex: 1 }}>
+export const PeoplePerson = ({ person, size = 28, isMuted = false, fallbackName = '', colors }) => (
+  <Box component="span" className="veripass-d-flex veripass-align-items-center" sx={{ gap: '8px', minWidth: 0, flex: 1 }}>
     <PeopleAvatar
       name={person.name || fallbackName}
       id={person.id}
@@ -127,8 +127,8 @@ export const PeoplePerson = ({ person, size = 32, isMuted = false, fallbackName 
       <Box
         component="span"
         sx={{
-          fontSize: 14,
-          lineHeight: '20px',
+          fontSize: 13,
+          lineHeight: '18px',
           fontWeight: 600,
           color: isMuted ? 'var(--veripass-ui-text-tertiary, #8a93a2)' : colors.ink,
           overflowWrap: 'anywhere',
@@ -140,8 +140,8 @@ export const PeoplePerson = ({ person, size = 32, isMuted = false, fallbackName 
         <Box
           component="span"
           sx={{
-            fontSize: 13,
-            lineHeight: '18px',
+            fontSize: 12,
+            lineHeight: '16px',
             color: isMuted ? 'var(--veripass-ui-text-tertiary, #8a93a2)' : colors.soft,
             overflowWrap: 'anywhere',
           }}
@@ -160,10 +160,10 @@ export const PeopleCard = React.forwardRef(({ children, colors, sx = null, ...pr
     component="section"
     className="veripass-d-flex veripass-flex-column"
     sx={{
-      gap: '14px',
-      padding: '16px',
+      gap: '10px',
+      padding: '12px',
       border: `1px solid ${colors.hair}`,
-      borderRadius: '12px',
+      borderRadius: '10px',
       backgroundColor: colors.surface,
       minWidth: 0,
       ...sx,
@@ -177,9 +177,9 @@ PeopleCard.displayName = 'PeopleCard';
 
 /** The title of a card, the sentence under it and its action at the right. */
 export const PeopleCardHeading = ({ title, lead = '', action = null, colors, id = undefined, as = 'h2' }) => (
-  <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '12px', [PEOPLE_NARROW]: { flexWrap: 'wrap' } }}>
+  <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '10px', [PEOPLE_NARROW]: { flexWrap: 'wrap' } }}>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box component={as} id={id} sx={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 700, color: colors.ink }}>
+      <Box component={as} id={id} sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
         {title}
       </Box>
       {lead && (
@@ -265,7 +265,7 @@ export const PeopleAutocomplete = ({
     openText={copy.common.openList}
     closeText={copy.common.closeList}
     clearText={copy.common.clearField}
-    popupIcon={<ExpandMoreOutlinedIcon sx={{ fontSize: 18 }} />}
+    popupIcon={<ExpandMoreOutlinedIcon sx={{ fontSize: isDense ? 16 : 18 }} />}
     renderOption={renderOption}
     slotProps={{
       popper: { className: 'veripass', sx: { '--veripass-font': SECURITY_FONT, fontFamily: SECURITY_FONT } },
@@ -277,16 +277,16 @@ export const PeopleAutocomplete = ({
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
-          fontSize: 14,
+          fontSize: isDense ? 13 : 14,
           color: colors.ink,
-          '& .MuiAutocomplete-listbox': { padding: '6px' },
-          '& .MuiAutocomplete-option': { borderRadius: '8px', minHeight: 36 },
+          '& .MuiAutocomplete-listbox': { padding: isDense ? '4px' : '6px' },
+          '& .MuiAutocomplete-option': { borderRadius: isDense ? '6px' : '8px', minHeight: isDense ? 30 : 36 },
           '& .MuiAutocomplete-option.Mui-focused': { backgroundColor: colors.tint },
           '& .MuiAutocomplete-option[aria-disabled="true"]': { opacity: 1 },
           '& .MuiAutocomplete-noOptions': {
             '--veripass-font': SECURITY_FONT,
             fontFamily: SECURITY_FONT,
-            fontSize: 14,
+            fontSize: isDense ? 13 : 14,
             color: colors.soft,
           },
         },
@@ -343,34 +343,34 @@ export const PeopleDialog = ({
   const bodySx = {
     display: 'flex',
     flexDirection: 'column',
-    gap: '20px',
-    padding: '24px',
+    gap: '14px',
+    padding: '18px',
     height: bodyHeight,
     maxHeight: '100%',
   };
   const content = (
     <>
-      <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '12px', flex: 'none' }}>
+      <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '10px', flex: 'none' }}>
         {Icon && (
           <Box
             component="span"
             aria-hidden="true"
             className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-            sx={{ width: 40, height: 40, borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+            sx={{ width: 32, height: 32, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
           >
-            <Icon sx={{ fontSize: 20 }} />
+            <Icon sx={{ fontSize: 18 }} />
           </Box>
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box
             component="h1"
             id={titleId}
-            sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}
+            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}
           >
             {title}
           </Box>
           {lead && (
-            <Box component="p" sx={{ margin: '4px 0 0', fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
               {lead}
             </Box>
           )}
@@ -379,9 +379,9 @@ export const PeopleDialog = ({
           <IconButton
             aria-label={copy.common.close}
             onClick={onClose}
-            sx={{ width: 36, height: 36, borderRadius: '8px', color: colors.soft, flex: 'none' }}
+            sx={{ width: 30, height: 30, borderRadius: '6px', color: colors.soft, flex: 'none' }}
           >
-            <CloseOutlinedIcon sx={{ fontSize: 18 }} />
+            <CloseOutlinedIcon sx={{ fontSize: 16 }} />
           </IconButton>
         )}
       </Box>
@@ -389,7 +389,7 @@ export const PeopleDialog = ({
       {actions && (
         <Box
           className="veripass-d-flex veripass-flex-wrap"
-          sx={{ justifyContent: 'flex-end', gap: '10px', flex: 'none', marginTop: 'auto' }}
+          sx={{ justifyContent: 'flex-end', gap: '8px', flex: 'none', marginTop: 'auto' }}
         >
           {actions}
         </Box>
@@ -446,7 +446,7 @@ export const PeopleTabs = ({ tabs, current, onChange, label, colors, idPrefix })
     role="tablist"
     aria-label={label}
     className="veripass-d-flex"
-    sx={{ gap: '24px', borderBottom: `1px solid ${colors.hair}`, flex: 'none' }}
+    sx={{ gap: '18px', borderBottom: `1px solid ${colors.hair}`, flex: 'none' }}
   >
     {tabs.map((tab) => {
       const isCurrent = tab.key === current;
@@ -476,14 +476,14 @@ export const PeopleTabs = ({ tabs, current, onChange, label, colors, idPrefix })
             event.currentTarget.parentElement.querySelector(`#${CSS.escape(`${idPrefix}-tab-${next.key}`)}`)?.focus();
           }}
           sx={{
-            padding: '8px 2px',
+            padding: '6px 2px',
             marginBottom: '-1px',
             border: 0,
             borderBottom: `2px solid ${isCurrent ? colors.accent : 'transparent'}`,
             backgroundColor: 'transparent',
             fontFamily: 'inherit',
-            fontSize: 14,
-            lineHeight: '20px',
+            fontSize: 13,
+            lineHeight: '18px',
             fontWeight: isCurrent ? 700 : 500,
             color: isCurrent ? colors.ink : colors.soft,
             cursor: 'pointer',
@@ -519,10 +519,10 @@ export const PeopleTable = ({ label, columns, template, narrowTemplate = '1fr', 
       sx={{
         display: 'grid',
         gridTemplateColumns: template,
-        gap: '12px',
+        gap: '10px',
         alignItems: 'center',
-        padding: '8px 12px',
-        borderRadius: '8px',
+        padding: '6px 10px',
+        borderRadius: '6px',
         backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
         [PEOPLE_NARROW]: visuallyHidden,
       }}
@@ -557,19 +557,19 @@ export const PeopleTable = ({ label, columns, template, narrowTemplate = '1fr', 
         sx={{
           display: 'grid',
           gridTemplateColumns: template,
-          gap: '12px',
+          gap: '10px',
           alignItems: 'center',
-          padding: '10px 12px',
-          fontSize: 14,
-          lineHeight: '20px',
+          padding: '6px 10px',
+          fontSize: 13,
+          lineHeight: '18px',
           color: colors.ink,
           [PEOPLE_NARROW]: {
             gridTemplateColumns: narrowTemplate,
-            gap: '6px',
-            marginTop: '6px',
-            padding: '12px',
+            gap: '4px',
+            marginTop: '4px',
+            padding: '8px 10px',
             border: `1px solid ${colors.hair}`,
-            borderRadius: '10px',
+            borderRadius: '8px',
             backgroundColor: colors.surface,
           },
         }}
@@ -593,7 +593,7 @@ export const PeopleTable = ({ label, columns, template, narrowTemplate = '1fr', 
 );
 
 /** Rows that stand for a table while it loads. Readers hear one sentence. */
-export const PeopleSkeleton = ({ label, rows = 5, height = 44, colors }) => (
+export const PeopleSkeleton = ({ label, rows = 5, height = 40, colors }) => (
   <Box role="table" aria-label={label} aria-busy="true" className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
     <Box component="span" role="status" sx={visuallyHidden}>
       {label}
@@ -602,7 +602,7 @@ export const PeopleSkeleton = ({ label, rows = 5, height = 44, colors }) => (
       <Box
         key={index}
         aria-hidden="true"
-        sx={{ height, borderRadius: '8px', backgroundColor: index ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
+        sx={{ height, borderRadius: '6px', backgroundColor: index ? colors.subtle : 'var(--veripass-ui-bg-muted, #f4f6f9)' }}
       />
     ))}
   </Box>
@@ -612,7 +612,7 @@ export const PeopleSkeleton = ({ label, rows = 5, height = 44, colors }) => (
 export const PeopleEmpty = ({ icon: Icon, title = '', text, action = null, colors, tone = 'plain' }) => (
   <Box
     className="veripass-d-flex veripass-flex-column veripass-align-items-center"
-    sx={{ gap: '10px', padding: '32px 16px', textAlign: 'center' }}
+    sx={{ gap: '8px', padding: '24px 16px', textAlign: 'center' }}
   >
     {Icon && (
       <Box
@@ -620,22 +620,22 @@ export const PeopleEmpty = ({ icon: Icon, title = '', text, action = null, color
         aria-hidden="true"
         className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
         sx={{
-          width: 44,
-          height: 44,
-          borderRadius: '10px',
+          width: 36,
+          height: 36,
+          borderRadius: '8px',
           backgroundColor: tone === 'block' ? 'var(--veripass-ui-error-bg, #fff1f2)' : colors.tint,
           color: tone === 'block' ? colors.danger : colors.accent,
         }}
       >
-        <Icon sx={{ fontSize: 22 }} />
+        <Icon sx={{ fontSize: 18 }} />
       </Box>
     )}
     {title && (
-      <Box component="h2" sx={{ margin: 0, fontSize: 18, lineHeight: '24px', fontWeight: 700, color: colors.ink }}>
+      <Box component="h2" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
         {title}
       </Box>
     )}
-    <Box component="p" sx={{ margin: 0, maxWidth: 460, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+    <Box component="p" sx={{ margin: 0, maxWidth: 460, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
       {text}
     </Box>
     {action}
@@ -649,7 +649,7 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
     sx={{
       display: 'grid',
       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-      gap: '14px 20px',
+      gap: '10px 16px',
       margin: 0,
       [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
       [PEOPLE_DIALOG_NARROW]: { gridTemplateColumns: '1fr' },
@@ -664,8 +664,8 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
           component="dd"
           sx={{
             margin: 0,
-            fontSize: 14,
-            lineHeight: '20px',
+            fontSize: 13,
+            lineHeight: '18px',
             color: fact.value ? colors.ink : colors.soft,
             overflowWrap: 'anywhere',
           }}
@@ -683,8 +683,8 @@ export const PeopleFormGrid = ({ children, columns = 2 }) => (
     sx={{
       display: 'grid',
       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-      gap: '16px',
-      paddingTop: '4px',
+      gap: '12px',
+      paddingTop: '2px',
       [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
       [PEOPLE_DIALOG_NARROW]: { gridTemplateColumns: '1fr' },
     }}
@@ -695,9 +695,9 @@ export const PeopleFormGrid = ({ children, columns = 2 }) => (
 
 /** The actions of something edited in its place, at the bottom right. `lead` stays at the left. */
 export const PeopleFormActions = ({ children, lead = null }) => (
-  <Box className="veripass-d-flex veripass-flex-wrap veripass-align-items-center" sx={{ gap: '10px' }}>
+  <Box className="veripass-d-flex veripass-flex-wrap veripass-align-items-center" sx={{ gap: '8px' }}>
     {lead}
-    <Box className="veripass-d-flex veripass-flex-wrap" sx={{ gap: '10px', marginLeft: 'auto' }}>
+    <Box className="veripass-d-flex veripass-flex-wrap" sx={{ gap: '8px', marginLeft: 'auto' }}>
       {children}
     </Box>
   </Box>
@@ -718,14 +718,14 @@ export const PeopleVerificationMark = ({ level, copy, colors }) => {
       component="span"
       className="veripass-d-inline-flex veripass-align-items-center"
       sx={{
-        gap: '6px',
-        fontSize: 13,
-        lineHeight: '18px',
+        gap: '4px',
+        fontSize: 12,
+        lineHeight: '16px',
         fontWeight: 700,
         color: isVerified ? VERIFIED_GREEN : level === VERIFICATION_LEVELS.identified ? IDENTIFIED_AMBER : colors.soft,
       }}
     >
-      <Icon sx={{ fontSize: 16 }} aria-hidden="true" />
+      <Icon sx={{ fontSize: 14 }} aria-hidden="true" />
       {text}
     </Box>
   );
@@ -738,17 +738,18 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
   return (
     <Box
       className="veripass-d-flex veripass-align-items-center"
-      sx={{ gap: '12px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+      sx={{ gap: '10px', padding: '6px 10px', borderRadius: '6px', backgroundColor: colors.subtle }}
     >
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" id={titleId} sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+        <Box component="span" id={titleId} sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
           {title}
         </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
           {summary}
         </Box>
       </Box>
       <Switch
+        size="small"
         checked={isOn}
         disabled={Boolean(reason) || isBusy}
         title={reason || undefined}
@@ -771,8 +772,8 @@ export const PeopleMono = ({ children, colors }) => (
     sx={{
       '--veripass-font': MONOSPACE,
       fontFamily: MONOSPACE,
-      fontSize: 13,
-      lineHeight: '20px',
+      fontSize: 12,
+      lineHeight: '16px',
       color: colors.ink,
       overflowWrap: 'anywhere',
     }}
@@ -794,8 +795,8 @@ export const PeopleLink = ({ children, onClick, colors, href = '', ...props }) =
       border: 0,
       backgroundColor: 'transparent',
       fontFamily: 'inherit',
-      fontSize: 14,
-      lineHeight: '20px',
+      fontSize: 13,
+      lineHeight: '18px',
       fontWeight: 600,
       color: colors.link,
       cursor: 'pointer',

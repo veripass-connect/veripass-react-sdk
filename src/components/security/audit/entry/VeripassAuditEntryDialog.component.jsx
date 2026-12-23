@@ -151,7 +151,7 @@ export const VeripassAuditEntryDialog = ({ dialog, seals, words, organizationNam
         </Box>
       )}
       {isReady && (
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '20px', flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '14px', flex: 1, minHeight: 0, overflowY: 'auto' }}>
           <AuditFacts facts={factsToShow({ entry, texts, words, look })} colors={colors} />
           <AuditProof title={texts.entry.proof} colors={colors}>
             <AuditFacts

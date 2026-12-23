@@ -65,7 +65,7 @@ const Allows = ({ role, loadPermissions, texts, look }) => {
         <PeopleSkeleton label={copy.access.allowsLoading} rows={1} height={22} colors={colors} />
       )}
       {read.state !== LOAD_STATES.loading && (
-        <Box component="p" role="status" sx={{ margin: 0, fontSize: 14, lineHeight: '22px', color: colors.ink }}>
+        <Box component="p" role="status" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink }}>
           {read.state === LOAD_STATES.refused && copy.access.allowsRefused}
           {read.state === LOAD_STATES.failed && copy.access.allowsFailed}
           {read.state === LOAD_STATES.ready && !read.names.length && copy.access.allowsNone}
@@ -90,19 +90,19 @@ const RoleRow = ({ role, isOpen, isReadOnly, isBusy, texts, loadPermissions, loo
       <Box
         className="veripass-d-flex veripass-align-items-center"
         sx={{
-          gap: '12px',
-          padding: '10px 12px',
-          borderRadius: '8px',
+          gap: '10px',
+          padding: '6px 10px',
+          borderRadius: '6px',
           backgroundColor: colors.subtle,
           // On a phone the role takes the first line; its actions go under it.
           [PEOPLE_DIALOG_NARROW]: { flexWrap: 'wrap', '& > div:first-of-type': { flexBasis: '100%' } },
         }}
       >
         <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-          <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
             {name}
           </Box>
-          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+          <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
             {texts.whereOf(role)}
           </Box>
         </Box>
@@ -228,10 +228,10 @@ export const VeripassTeamAccess = ({ team, teams, organization, isReadOnly, look
           renderOption={({ key, ...optionProps }, role) => (
             <li key={role.id} {...optionProps}>
               <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-                <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+                <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.ink }}>
                   {texts.nameOf(role)}
                 </Box>
-                <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+                <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
                   {texts.whereOf(role)}
                 </Box>
               </Box>

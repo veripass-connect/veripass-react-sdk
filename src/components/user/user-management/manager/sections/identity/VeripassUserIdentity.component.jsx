@@ -67,7 +67,7 @@ const Documents = ({ section, account, look }) => {
           ]}
         />
       ) : (
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.identity.noDocument}
         </Box>
       )}
@@ -93,11 +93,11 @@ const ContactList = ({ list, section, account, look }) => {
   return (
     <Box
       className="veripass-d-flex veripass-flex-column"
-      sx={{ gap: '10px', padding: '10px 12px', borderRadius: '8px', backgroundColor: colors.subtle }}
+      sx={{ gap: '10px', padding: '6px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
     >
       <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px' }}>
         <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 160 }}>
-          <Box component="h3" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+          <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
             {title}
           </Box>
           <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
@@ -127,7 +127,7 @@ const ContactList = ({ list, section, account, look }) => {
             <Box key={entry.index} className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
               <Box
                 component="span"
-                sx={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: '20px', color: colors.ink, overflowWrap: 'anywhere' }}
+                sx={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere' }}
               >
                 {entry.text}
                 {entry.isPrimary && (

@@ -82,24 +82,24 @@ export const VeripassVerificationCompany = ({ company, onDetail, onChange, look 
         gridTemplateColumns: 'minmax(0, 1fr) auto',
         gridTemplateAreas: '"head actions" "steps steps" "note note"',
         alignItems: 'center',
-        gap: '14px 12px',
-        padding: '18px',
+        gap: '10px',
+        padding: '14px',
         border: `1px solid ${colors.hair}`,
-        borderRadius: '12px',
+        borderRadius: '10px',
         backgroundColor: colors.surface,
         minWidth: 0,
         [PEOPLE_NARROW]: {
           gridTemplateColumns: 'minmax(0, 1fr)',
           gridTemplateAreas: '"head" "steps" "actions" "note"',
-          gap: '12px',
-          padding: '14px',
+          gap: '10px',
+          padding: '12px',
         },
       }}
     >
-      <Box className="veripass-d-flex veripass-align-items-center" sx={{ gridArea: 'head', gap: '12px', minWidth: 0 }}>
+      <Box className="veripass-d-flex veripass-align-items-center" sx={{ gridArea: 'head', gap: '10px', minWidth: 0 }}>
         <VerificationHeadMark icon={head.icon} tone={head.tone} colors={colors} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Box component="h3" sx={{ margin: 0, fontSize: 17, lineHeight: '22px', fontWeight: 700, color: colors.ink }}>
+          <Box component="h3" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
             {told.title}
           </Box>
           <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>

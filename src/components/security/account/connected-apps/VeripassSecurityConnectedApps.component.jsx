@@ -29,12 +29,12 @@ const ApplicationAvatar = ({ name }) => (
     aria-hidden="true"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
     sx={{
-      width: 36,
-      height: 36,
-      borderRadius: '8px',
+      width: 30,
+      height: 30,
+      borderRadius: '6px',
       backgroundColor: APPLICATION_BACKGROUND,
       color: '#ffffff',
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: 700,
       flex: 'none',
     }}

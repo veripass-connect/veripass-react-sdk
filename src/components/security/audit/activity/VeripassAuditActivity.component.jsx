@@ -220,9 +220,9 @@ export const VeripassAuditActivity = ({ activity, words, look }) => {
       {activity.state !== LIST_STATES.failed && !isFirstLoad && !rows.length && (
         <Box
           className="veripass-d-flex veripass-flex-column veripass-align-items-center"
-          sx={{ gap: '12px', padding: '28px 16px' }}
+          sx={{ gap: '8px', padding: '20px 16px' }}
         >
-          <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft, textAlign: 'center' }}>
+          <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft, textAlign: 'center' }}>
             {isFiltered ? texts.activity.none : texts.activity.nothing}
           </Box>
           {isFiltered && (

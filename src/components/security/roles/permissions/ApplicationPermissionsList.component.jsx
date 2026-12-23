@@ -166,13 +166,13 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
   const rolesText = (count) =>
     count === 1 ? texts.permissions.rolesOne : count ? fill(texts.permissions.rolesMany, { count }) : texts.permissions.rolesNone;
   const newButton = canManage && (
-    <SecurityButton colors={colors} kind="main" lead={<AddOutlinedIcon sx={{ fontSize: 18 }} />} onClick={() => setTarget({})}>
+    <SecurityButton colors={colors} kind="main" lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />} onClick={() => setTarget({})}>
       {texts.permissions.new}
     </SecurityButton>
   );
 
   return (
-    <AccessStack gap={16}>
+    <AccessStack gap={12}>
       {permissions.length === 0 ? (
         <PeopleEmpty
           icon={KeyOutlinedIcon}
@@ -184,14 +184,14 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
       ) : (
         <>
           <Box className="veripass-d-flex veripass-align-items-center veripass-justify-content-between" sx={{ gap: '12px' }}>
-            <Box component="h3" sx={{ margin: 0, fontSize: 16, fontWeight: 700, color: colors.ink }}>
+            <Box component="h3" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
               {fill(texts.permissions.title, values)}
             </Box>
             {newButton}
           </Box>
           <Box
             component="ul"
-            sx={{ listStyle: 'none', margin: 0, padding: 0, border: `1px solid ${colors.hair}`, borderRadius: '10px' }}
+            sx={{ listStyle: 'none', margin: 0, padding: 0, border: `1px solid ${colors.hair}`, borderRadius: '8px' }}
           >
             {permissions.map((permission, index) => (
               <Box
@@ -201,20 +201,20 @@ export const ApplicationPermissionsList = ({ application, catalog, canManage, on
                   display: 'grid',
                   gridTemplateColumns: '1fr auto auto',
                   alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 14px',
+                  gap: '10px',
+                  padding: '6px 10px',
                   borderTop: index ? `1px solid ${colors.hair}` : 0,
                   [PEOPLE_NARROW]: { gridTemplateColumns: '1fr auto' },
                 }}
               >
                 <Box sx={{ minWidth: 0 }}>
-                  <Box sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>{permission.name}</Box>
-                  <Box sx={{ fontSize: 13, color: colors.soft }}>
+                  <Box sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>{permission.name}</Box>
+                  <Box sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
                     <PeopleMono colors={colors}>{permission.slug}</PeopleMono>
                     {permission.description ? `. ${permission.description}` : ''}
                   </Box>
                 </Box>
-                <Box sx={{ fontSize: 13, color: colors.soft, whiteSpace: 'nowrap', [PEOPLE_NARROW]: { display: 'none' } }}>
+                <Box sx={{ fontSize: 12, color: colors.soft, whiteSpace: 'nowrap', [PEOPLE_NARROW]: { display: 'none' } }}>
                   {rolesText(rolesOf(permission.id))}
                 </Box>
                 {canManage ? (

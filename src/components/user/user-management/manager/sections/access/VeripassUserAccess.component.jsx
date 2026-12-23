@@ -95,14 +95,14 @@ const RoleRow = ({ role, detail, manageReason, look, onAllows, onRemove }) => {
         // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
         alignItems: 'center',
         gap: '12px',
-        padding: '10px 12px',
+        padding: '6px 10px',
         borderRadius: '8px',
         backgroundColor: colors.subtle,
         [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
       }}
     >
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
           {name}
         </Box>
         <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
@@ -137,7 +137,7 @@ const rowSx = (colors) => ({
   // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
   alignItems: 'center',
   gap: '12px',
-  padding: '10px 12px',
+  padding: '6px 10px',
   borderRadius: '8px',
   backgroundColor: colors.subtle,
   [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
@@ -161,7 +161,7 @@ const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
   return (
     <Box className="veripass-d-flex" sx={rowSx(colors)}>
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
           {name}
         </Box>
         <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
@@ -200,7 +200,7 @@ const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
                 setAnchor(null);
                 onOpenTeam(team.id);
               }}
-              sx={{ fontFamily: 'inherit', fontSize: 14 }}
+              sx={{ fontFamily: 'inherit', fontSize: 13 }}
             >
               {team.name}
             </MenuItem>
@@ -228,7 +228,7 @@ const OrganizationDetail = ({
   const detail = access.detail?.value || null;
 
   if (state === LOAD_STATES.loading) {
-    return <PeopleSkeleton label={copy.access.detailLoading} rows={2} height={56} colors={colors} />;
+    return <PeopleSkeleton label={copy.access.detailLoading} rows={2} height={44} colors={colors} />;
   }
 
   if (state === LOAD_STATES.failed) {
@@ -248,7 +248,7 @@ const OrganizationDetail = ({
   return (
     <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
       {!hasAnyRole && (
-        <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {copy.access.noRoles}
         </Box>
       )}
@@ -310,7 +310,7 @@ const OrganizationDetail = ({
           {copy.access.teamRolesNote}
         </Box>
       )}
-      <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+      <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
         {detail.teamNames.length ? fill(copy.access.teams, { teams: detail.teamNames.join(', ') }) : copy.access.noTeams}
       </Box>
       <Box className="veripass-d-flex veripass-flex-wrap" sx={{ gap: '10px', [PEOPLE_NARROW]: { flexDirection: 'column' } }}>
@@ -395,7 +395,7 @@ export const VeripassUserAccess = ({
           }
         />
         {access.state === LOAD_STATES.loading && (
-          <PeopleSkeleton label={copy.access.loading} rows={3} height={56} colors={colors} />
+          <PeopleSkeleton label={copy.access.loading} rows={3} height={44} colors={colors} />
         )}
         {access.state === LOAD_STATES.failed && (
           <SecurityFailure
@@ -407,7 +407,7 @@ export const VeripassUserAccess = ({
         )}
         {access.state === LOAD_STATES.refused && <AccessNotice tone="info">{copy.access.refused}</AccessNotice>}
         {access.state === LOAD_STATES.ready && !access.organizations.length && (
-          <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+          <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
             {copy.access.empty}
           </Box>
         )}
@@ -421,7 +421,7 @@ export const VeripassUserAccess = ({
                 <Box
                   key={organization.id}
                   className="veripass-d-flex veripass-flex-column"
-                  sx={{ gap: '12px', padding: '10px 0' }}
+                  sx={{ gap: '10px', padding: '6px 0' }}
                 >
                   <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
                     <PeopleAvatar
@@ -435,7 +435,7 @@ export const VeripassUserAccess = ({
                     <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
                       <Box
                         component="h3"
-                        sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 600, color: colors.ink }}
+                        sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}
                       >
                         {name}
                       </Box>

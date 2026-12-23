@@ -138,7 +138,7 @@ export const VeripassVaultItem = ({
       icon={ContentCopyOutlinedIcon}
       label={label}
       tone="quiet"
-      size={34}
+      size={30}
       colors={colors}
       onClick={() => copyOf(text, field)}
     />
@@ -169,12 +169,12 @@ export const VeripassVaultItem = ({
           {vaultName || copy.item.back}
         </VaultBack>
       )}
-      <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
-        <VaultTile content={content} size={44} colors={colors} />
+      <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
+        <VaultTile content={content} size={36} colors={colors} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box
             component="h2"
-            sx={{ margin: 0, fontSize: 18, lineHeight: '24px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}
+            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}
           >
             {content.name}
           </Box>
@@ -248,7 +248,7 @@ export const VeripassVaultItem = ({
                       icon={isShown ? VisibilityOffOutlinedIcon : VisibilityOutlinedIcon}
                       label={isShown ? copy.item.hidePassword : copy.item.showPassword}
                       tone="quiet"
-                      size={34}
+                      size={30}
                       colors={colors}
                       onClick={revealOnClick}
                     />
@@ -282,7 +282,7 @@ export const VeripassVaultItem = ({
                     icon={OpenInNewOutlinedIcon}
                     label={copy.item.openSite}
                     tone="quiet"
-                    size={34}
+                    size={30}
                     colors={colors}
                     onClick={() => globalThis.open?.(siteUrlOf(site), '_blank', 'noopener,noreferrer')}
                   />
@@ -352,7 +352,7 @@ const VaultLiveCodeCopy = ({ totp, copy, colors, onCopy }) => {
       icon={ContentCopyOutlinedIcon}
       label={copy.common.copy}
       tone="quiet"
-      size={34}
+      size={30}
       colors={colors}
       onClick={() => onCopy(code)}
     />

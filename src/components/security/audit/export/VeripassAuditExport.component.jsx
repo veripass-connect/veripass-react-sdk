@@ -48,7 +48,7 @@ export const VeripassAuditExportRow = ({ onExport, look, as = 'div' }) => {
 
 const Progress = ({ dialog, texts, colors, locale }) => (
   <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
-    <Box component="p" role="status" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.ink }}>
+    <Box component="p" role="status" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink }}>
       {fill(texts.progress, { file: countOf(dialog.file, locale), files: countOf(dialog.files, locale) })}
     </Box>
     <LinearProgress
