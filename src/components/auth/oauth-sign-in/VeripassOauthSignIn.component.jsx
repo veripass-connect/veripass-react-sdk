@@ -28,6 +28,7 @@ import { useOauthSignIn } from './useOauthSignIn.hook';
  * @param {Object} [props.settings] Settings of the services of the SDK.
  * @param {string} [props.locale='en'] `en`, `es` or `zh`.
  * @param {Object} [props.ui] As `VeripassAccessSignIn`: `theme`, `logo`, `heroImage`, `copy`, `providers`.
+ * @param {boolean} [props.registersInApp=false] As `VeripassAccessSignIn`: for a page that is the person's own (veripass.me).
  * @param {function(Object): void} [props.onFederatedRedirect] As `VeripassAccessSignIn`.
  * @param {{ describe: Function, complete: Function }} [props.service] Instead of the service of the SDK, for stories.
  * @param {string} [props.ticket] The ticket, instead of reading it from the address.
@@ -39,6 +40,7 @@ export const VeripassOauthSignIn = ({
   settings = null,
   locale = 'en',
   ui = null,
+  registersInApp = false,
   onFederatedRedirect = null,
   service = null,
   ticket = null,
@@ -76,6 +78,7 @@ export const VeripassOauthSignIn = ({
       environment={environment}
       locale={locale}
       ui={{ showRegister: false, ...ui, title: copy.title, applicationName: request.application }}
+      registersInApp={registersInApp}
       onFederatedRedirect={onFederatedRedirect}
       onSignedIn={request.complete}
     />
