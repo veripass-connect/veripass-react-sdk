@@ -7,6 +7,7 @@ import { clearVeripassConnection } from './veripass-connection';
 import { clearVeripassTransport } from './veripass-transport-store';
 import { clearVeripassSessionVault, isSessionProtected } from './veripass-session-vault';
 import { withoutSessionSecrets } from '../hooks/session-persistence';
+import { forgetReturnTo } from '../hooks/return-to';
 import AuthStandardService from '../services/security/auth-standard/auth-standard.service';
 
 const SESSION_STORAGE_KEY = 'veripass::auth::user-data';
@@ -42,6 +43,7 @@ export async function signOutVeripass() {
 
   clearVeripassTransport();
   clearVeripassConnection();
+  forgetReturnTo();
 
   try {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);

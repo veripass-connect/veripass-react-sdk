@@ -16,6 +16,7 @@ import {
 import { RENEWAL, renewVeripassSession } from '../services/security/token/renew-session';
 import { withoutRefreshSecrets, withoutSessionSecrets } from './session-persistence';
 import { guardTargetOf, personOfSession } from './session-lock';
+import { forgetReturnTo, rememberReturnTo } from './return-to';
 
 export { personOfSession };
 
@@ -69,6 +70,8 @@ export const AuthProvider = ({
   const [lockedPerson, setLockedPerson] = useLocalStorage(LOCKED_PERSON_STORAGE_KEY, null);
   const [isInitialized, setIsInitialized] = useState(false);
   const isProtected = useRef(isSessionProtected()).current;
+  // Whoever signs out on purpose is not taken back to the page they left, nor is the next person to sign in here.
+  const isSigningOut = useRef(false);
 
   // What is persisted in local storage: the whole session, or under a protected session the person without tokens.
   const [storedUser, setStoredUser] = useLocalStorage(SESSION_STORAGE_KEY, null);
@@ -200,6 +203,7 @@ export const AuthProvider = ({
       clearVeripassTicket();
     }
 
+    isSigningOut.current = false;
     setUser(user);
     setLockedPerson(null);
 
@@ -230,9 +234,15 @@ export const AuthProvider = ({
     window.dispatchEvent(new Event(LOGOUT_EVENT));
   };
 
-  const logout = () => {
+  const signOut = () => {
     setLockedPerson(null);
     closeSession();
+  };
+
+  const logout = () => {
+    isSigningOut.current = true;
+    forgetReturnTo();
+    signOut();
   };
 
   /**
@@ -257,7 +267,7 @@ export const AuthProvider = ({
   };
 
   // A session that ends on its own is locked when the host has a lock screen, signed out otherwise.
-  const endExpiredSession = () => (lockUrl ? lock() : logout());
+  const endExpiredSession = () => (lockUrl ? lock() : signOut());
 
   // After a reload a protected session has no access token: one renewal brings it back before anything renders.
   useEffect(() => {
@@ -416,26 +426,35 @@ export const AuthProvider = ({
   };
 
   // The guard: a page that is not public needs a session, and a locked session reaches only its lock screen. It runs
-  // again when the browser goes back or forward, which changes the page without changing the session.
+  // again when the browser goes back or forward, which changes the page without changing the session. The page asked for
+  // is kept for the host to go back to after the sign-in (`consumeReturnTo`).
   useEffect(() => {
     if (!isInitialized || isRestoring || debug) {
       return undefined;
     }
 
+    const loginUrl = resolveLoginUrl({ loginPath, basename });
+
     const guard = () => {
-      const pathname = window.location.pathname;
+      const { pathname, search, hash } = window.location;
       const target = guardTargetOf({
         pathname,
         isPublic: isPublicPath(pathname, publicUrlsList),
         lockUrl,
         lockedPerson,
         user,
-        loginUrl: resolveLoginUrl({ loginPath, basename }),
+        loginUrl,
       });
 
-      if (target) {
-        window.location.replace(target);
+      if (!target) {
+        return;
       }
+
+      if (target === loginUrl && !isSigningOut.current) {
+        rememberReturnTo(`${pathname}${search}${hash}`);
+      }
+
+      window.location.replace(target);
     };
 
     guard();

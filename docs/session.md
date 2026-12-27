@@ -120,6 +120,31 @@ purpose (a "Lock" button, the lock page itself).
 The decision of the guard is `guardTargetOf` in `src/hooks/session-lock.js`, tested in
 `tests/session-lock.test.js`.
 
+## Going back to the page somebody asked for
+
+When a person without a session opens a page that is not public (a link from an e-mail, from another
+application), the guard sends them to sign in and keeps the page they asked for: path, query and
+fragment. After the sign-in the host takes them back:
+
+```javascript
+import { consumeReturnTo } from '@veripass/react-sdk';
+
+const returnTo = consumeReturnTo();
+window.location.replace(returnTo || '/client');
+```
+
+- **It is read once.** The second call answers `''`: call it at the moment of going, not on every
+  render, and only when the person is really let in.
+- It includes the router `basename`. `navigate()` of React Router adds it again: use
+  `window.location.replace`, or take it off first.
+- It is always a path of the same site. An address that a browser would take elsewhere (`//host`,
+  `/\\host`, another scheme) is never kept, and it is checked again when it is read.
+- It lives in `sessionStorage` (`veripass::auth::return-to`): this tab only, for one hour. Finishing
+  the sign-in in another tab lands where the host decides.
+- A session that expired and went to sign in keeps the page too. Signing out on purpose forgets it.
+  A locked session does not use it: the lock screen is not a sign-in.
+- A host that never calls it behaves as before.
+
 ## When the browser cannot do it
 
 Without IndexedDB or WebCrypto (an old browser, some private modes), the tokens stay in memory:
@@ -136,6 +161,7 @@ and the service opens a session bound to no key.
 | `src/hooks/session-persistence.js`               | What is persisted of a protected session                                                     |
 | `src/hooks/useAuth.hook.jsx`                     | `AuthProvider`: restore after a reload, renew ahead of time, sign-out, lock                  |
 | `src/hooks/session-lock.js`                      | Who a locked session belongs to, and where the guard sends a page                            |
+| `src/hooks/return-to.js`                         | The page asked for before the sign-in: `consumeReturnTo()`                                   |
 | `src/services/base/api.service.js`               | Adds the proof to every request of a protected host and keeps the refresh token in the vault |
 
 ## Tests

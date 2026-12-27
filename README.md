@@ -75,7 +75,9 @@ default paths through (`/auth/login`, `/auth/signup`, `/auth/logout`, `/auth/cal
 `publicPaths`. `VeripassAccessSignIn` shows only the ways of signing in that the
 person's organization allows, then calls `useAuth().login` and goes to `redirectUrl`. The
 configuration keys and what each one changes are in [docs/transport.md](docs/transport.md); where
-the session lives in the browser is in [docs/session.md](docs/session.md).
+the session lives in the browser is in [docs/session.md](docs/session.md). To take the person back to
+the page they asked for before signing in, use `consumeReturnTo()`
+([docs/session.md](docs/session.md#going-back-to-the-page-somebody-asked-for)).
 
 ## Languages and themes
 
