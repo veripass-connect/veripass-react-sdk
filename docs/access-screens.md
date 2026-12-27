@@ -1,6 +1,6 @@
 # Access screens
 
-**Written: 2026-12-18** (Phase 7). State: programmed, uncommitted, unpublished. Every story passes
+**Written: 2026-12-18** (Phase 7). State: published in 1.1.55. Every story passes
 in Storybook. On 2026-12-18 the sign-in, the second step, sign-up, recover and new password ran in
 the client portal against a local backend (see "Not verified" for what that leaves out).
 
@@ -48,7 +48,7 @@ screens without changing a line; it must look at them once.
 | `ui.logo.src`, `organization.logoSrc` | Logo of the host. The Veripass logo when there is none |
 | `ui.copy` | Any text, by the same keys as `ACCESS_COPY.en`. Merged over the locale; unknown keys are ignored |
 | `ui.applicationName` | The name of the product, said to a person it does not know yet. Without it: "this application" |
-| `locale` | `en` (default) or `es`. A regional tag (`es-CO`) falls to its base, then to `en` |
+| `locale` | `en` (default), `es` or `zh`. A regional tag (`es-CO`) falls to its base, then to `en` |
 | `onNavigate(target, event)` | Called instead of following a link. Targets: `sign-up`, `recover`, `sign-in`. Without it the link follows its `href` (`registerUrl`, `recoverUrl`, `signInUrl`, `loginUrl`) |
 | `apiKey`, `environment` | As in every component of the SDK. Without `apiKey` the one of `configureVeripass` is used |
 

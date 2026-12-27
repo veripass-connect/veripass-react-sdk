@@ -73,7 +73,7 @@ of the service is read from `result.problem` and told in a sentence of `copy.rol
 ## The review of who administers through a product (KI-93)
 
 Before decision 0041, Veripass counted the administrator role of any product as administrator of
-the whole organization. In `security.auth.mode` **report** (the default of every environment)
+the whole organization. In `security.auth.mode` **report** (production today)
 the service still counts it and records each time; in **enforce** it does not. There is no fixed
 date: each environment switches when its owner decides, after reading the log and this review.
 

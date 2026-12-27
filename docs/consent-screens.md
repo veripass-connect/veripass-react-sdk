@@ -1,8 +1,7 @@
 # Consent screen
 
-**Written: 2026-12-18** (Phase 7). State: programmed, uncommitted, unpublished, not exported from
-`src/index.js` yet. The pure rules pass their tests; the stories were written and compile, but
-nobody has run them (see "Not verified"). The design was approved by the founder on 2026-12-18
+**Written: 2026-12-18** (Phase 7). State: published in 1.1.55 and mounted in the portal and in veripass.me; on
+2026-12-26 a person gave an access on it in production. The design was approved by the founder on 2026-12-18
 (canvas "Veripass: pantallas de acceso", boards 60 to 64 and the phone board).
 
 The page where a person allows an application (an OAuth client, for example the MCP connector of an

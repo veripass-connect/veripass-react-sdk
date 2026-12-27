@@ -1,6 +1,6 @@
 # Organization screens
 
-**Written: 2026-12-18** (Phase 7). State: programmed, uncommitted, unpublished. Every story passes
+**Written: 2026-12-18** (Phase 7). State: published in 1.1.55. Every story passes
 in Storybook with a stand-in for the service; two screens ran against a local backend in the
 laboratory of the client portal (see "Not verified"). The design was approved by the founder on 2026-12-18 (canvas "Veripass: pantallas
 de acceso").

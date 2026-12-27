@@ -1,6 +1,7 @@
 # The session in the browser
 
-**Written: 2026-12-18** (Phase 7). In the source, not published, no host uses it yet.
+**Written: 2026-12-18** (Phase 7). Published. The portal of organizations uses it; no other product
+does, because their backends do not accept the proof yet.
 
 ## Why
 

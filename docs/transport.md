@@ -23,7 +23,7 @@ configureVeripass({
 | `tokenContract` | not set | `2`: sends `x-veripass-token-contract: 2`. Sign-ins answer a short access token and a refresh token |
 | `rememberDevice` | not set | `true`: sends `x-veripass-device`, `new` the first time and the token of this browser afterwards |
 | `protectedSession` | not set | `true`: the session leaves `localStorage` and is bound to a key of this browser. Implies `tokenContract: 2`. See [session.md](session.md) |
-| `locale` | not set | `'es'` or `'en'`: sends `x-veripass-locale`, so codes and notices by email come in the language of the screens. Without it the service reads `Accept-Language` |
+| `locale` | not set | `'es'`, `'en'` or `'zh'`: sends `x-veripass-locale`, so codes and notices by email come in the language of the screens. Without it the service reads `Accept-Language` |
 
 With none of these set, the SDK sends exactly the requests it sent before. Each can also be set
 on one service (`new XService({ settings: { authContract: 'v2' } })`) or one call.
@@ -114,7 +114,7 @@ message without a countdown.
 
 | Method | Calls |
 |---|---|
-| What to draw | `AuthFederatedService.getAuthOptions({ queryselector: 'slug' \| 'email-domain' \| 'organization', search })` answers `providers`, `methods: { password, email_code, passkey }` and `is_external_only`. It describes the organization, never a person. Since 2026-12-18 the backend also answers `directories` and `methods.directory_password` (LDAP connectors, whose password goes in `signInStandard` with `provider_id`). **The access screens do not read them yet**: how a person chooses between the password of Veripass and the one of a directory is a design decision that is still open. A SAML connector needs nothing new: it arrives in `providers` and its button works like any other |
+| What to draw | `AuthFederatedService.getAuthOptions({ queryselector: 'slug' \| 'email-domain' \| 'organization', search })` answers `providers`, `methods: { password, email_code, passkey }` and `is_external_only`. It describes the organization, never a person. Since 2026-12-18 the backend also answers `directories` and `methods.directory_password` (LDAP connectors, whose password goes in `signInStandard` with `provider_id`). The access screens offer them ([access-screens.md](access-screens.md)). A SAML connector needs nothing new: it arrives in `providers` and its button works like any other |
 | Sign up | `signUpStandard({ email, password })` answers `verification.challenge_id`; `verifySignUp({ email, challenge_id, code, password })` opens the account. The screen keeps the password in memory between the two and never stores it |
 | Password | `AuthStandardService.signInStandard({ email, password })` |
 | Code by e-mail | `sendSignInCode({ email })` answers a `challenge_id`; `signInWithCode({ email, challenge_id, code })` |

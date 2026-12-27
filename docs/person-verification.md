@@ -1,7 +1,6 @@
 # Person verification
 
-**Written: 2026-12-18** (family 5). State: programmed, uncommitted, unpublished; exported from
-`src/index.js`. The pure rules pass their tests. The 117 stories ran in Storybook against a stand-in
+**Written: 2026-12-18** (family 5). State: published in 1.1.55. The pure rules pass their tests. The 117 stories ran in Storybook against a stand-in
 service and a stand-in camera and microphone, and pass (see "Not verified" for what that leaves
 out). Nothing here has been mounted in a product nor run against a real
 backend. The design was approved by the founder (canvas "Veripass: pantallas de acceso", boards

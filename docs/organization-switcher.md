@@ -1,6 +1,6 @@
 # Organization switcher
 
-**Written: 2026-12-18** (Phase 7). State: programmed, uncommitted, unpublished. The pure rules pass
+**Written: 2026-12-18** (Phase 7). State: published in 1.1.55. The pure rules pass
 their tests. The stories were written and their interactions were run without a browser; nobody has
 looked at them in Storybook or in a host yet (see "Not verified"). The design was approved by the
 founder on 2026-12-18 (boards `Sel-*`).

@@ -1,9 +1,8 @@
 # Account security
 
-**Written: 2026-12-18** (Phase 7). State: programmed, uncommitted, unpublished; exported from
-`src/index.js`. The pure rules pass their tests and the stories run in Storybook against a
+**Written: 2026-12-18** (Phase 7). State: published in 1.1.55. The pure rules pass their tests and the stories run in Storybook against a
 stand-in service (see "Tests and stories"). It ran against a local backend in the laboratory of
-the client portal on 2026-12-18 and is mounted in no product yet (see "Not built, not verified"). The design was approved by the founder on 2026-12-18 (canvas
+the client portal on 2026-12-18 (see "Not built, not verified"). The portal of organizations mounts it. The design was approved by the founder on 2026-12-18 (canvas
 "Veripass: pantallas de acceso", boards 32 to 59).
 
 Where a person looks after their own account: the password, passkeys, the two-step verification,
