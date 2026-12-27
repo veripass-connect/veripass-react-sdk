@@ -19,6 +19,10 @@ export const CONSENT_COPY = {
       lead: 'When you finish you go back to {host}.',
       unverified: 'Veripass has not verified who publishes this application. Allow it only if you trust {host}.',
       unverifiedNoHost: 'Veripass has not verified who publishes this application. Allow it only if you trust it.',
+      published:
+        'This application is published by {publisher}. Veripass has not reviewed it. Allow it only if you trust that site.',
+      publishedOnDevice:
+        'This application says it is the one published by {publisher}, and it runs on your computer, where Veripass cannot check it. Allow it only if you just started this yourself.',
       organization: 'Organization',
       noOrganization: 'No organization with that name',
       list: 'What it will be able to do',
@@ -89,6 +93,9 @@ export const CONSENT_COPY = {
       lead: 'Al terminar vuelves a {host}.',
       unverified: 'Veripass no ha verificado quién publica esta aplicación. Permítela solo si confías en {host}.',
       unverifiedNoHost: 'Veripass no ha verificado quién publica esta aplicación. Permítela solo si confías en ella.',
+      published: 'Esta aplicación la publica {publisher}. Veripass no la ha revisado. Permítela solo si confías en ese sitio.',
+      publishedOnDevice:
+        'Esta aplicación dice ser la que publica {publisher} y corre en tu computador, donde Veripass no puede comprobarlo. Permítela solo si acabas de iniciar esto tú.',
       organization: 'Organización',
       noOrganization: 'Ninguna organización con ese nombre',
       list: 'Lo que podrá hacer',
@@ -158,6 +165,9 @@ export const CONSENT_COPY = {
       lead: '完成后你将返回 {host}。',
       unverified: 'Veripass 尚未核实此应用的发布者。只有在你信任 {host} 时才允许。',
       unverifiedNoHost: 'Veripass 尚未核实此应用的发布者。只有在你信任它时才允许。',
+      published: '此应用由 {publisher} 发布。Veripass 尚未审核它。只有在你信任该网站时才允许。',
+      publishedOnDevice:
+        '此应用自称是 {publisher} 发布的应用，并在你的电脑上运行，Veripass 无法核实。只有在你刚刚自己发起此操作时才允许。',
       organization: '组织',
       noOrganization: '没有这个名称的组织',
       list: '它将能够',

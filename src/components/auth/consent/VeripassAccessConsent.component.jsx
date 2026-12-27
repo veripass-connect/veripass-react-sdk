@@ -31,7 +31,7 @@ const DECIDING_VIEWS = [CONSENT_VIEWS.ask, CONSENT_VIEWS.nothing];
  * @component
  * @param {Object} props
  * @param {Object} props.consent The model of `describeConsent`, as the service answers it:
- *   `{ application, host, is_self_registered, account, organizations, scopes, resources }`.
+ *   `{ application, host, is_self_registered, published_by, returns_to_device, account, organizations, scopes, resources }`.
  * @param {{ consent?: string, leave?: string }} [props.actions] Where the browser posts each decision: paths of the same site.
  * @param {string} [props.problem] The name of a problem the service answered.
  * @param {string} [props.organizationId] The organization chosen at first; the one the problem is about.
@@ -62,6 +62,7 @@ export const VeripassAccessConsent = ({
     fill(text, {
       application: flow.consent.application,
       host: flow.consent.host,
+      publisher: flow.consent.publisher,
       organization: flow.organization?.name,
       resource: flow.consent.connector,
     });
@@ -91,9 +92,7 @@ export const VeripassAccessConsent = ({
           colors={colors}
           headingRef={headingRef}
         />
-        {canAllow && flow.isUnverified && (
-          <AccessNotice tone="warn">{say(host ? copy.ask.unverified : copy.ask.unverifiedNoHost)}</AccessNotice>
-        )}
+        {canAllow && flow.originNotice && <AccessNotice tone="warn">{say(copy.ask[flow.originNotice])}</AccessNotice>}
         {flow.problem && <AccessNotice tone="error">{copy.problems[flow.problem]}</AccessNotice>}
         {canAllow && account && (
           <AccessIdentityChip email={account} changeLabel={copy.common.change} onChange={onChangeAccount} colors={colors} />

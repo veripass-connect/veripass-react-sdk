@@ -14,6 +14,8 @@ import {
   UNREADABLE_CONSENT,
   UNVERIFIED_CONSENT,
   PERSONAL_CONSENT,
+  PUBLISHED_CONSENT,
+  PUBLISHED_ON_DEVICE_CONSENT,
 } from './consent.fixture';
 
 const VIEWPORTS = {
@@ -113,6 +115,29 @@ export const UnverifiedApplication = {
     );
     await expect(listOf(canvas)).toEqual(['See your name and your email', 'See members']);
     await expect(canvas.getByRole('button', { name: 'Allow' })).toBeEnabled();
+  },
+};
+
+export const PublishedApplication = {
+  args: { consent: PUBLISHED_CONSENT },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'This application is published by claude.ai. Veripass has not reviewed it. Allow it only if you trust that site.',
+    );
+    await expect(canvas.getByRole('button', { name: 'Allow' })).toBeEnabled();
+  },
+};
+
+export const SpanishPublishedOnDevice = {
+  args: { consent: PUBLISHED_ON_DEVICE_CONSENT, locale: 'es' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Esta aplicación dice ser la que publica claude.ai y corre en tu computador, donde Veripass no puede comprobarlo.',
+    );
   },
 };
 

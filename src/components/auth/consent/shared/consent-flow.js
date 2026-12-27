@@ -123,6 +123,9 @@ export function readConsent(model) {
     host: isText(model.host) ? model.host : '',
     // Only an explicit "no" of the service takes the warning away.
     isVerified: model.is_self_registered === false,
+    // The site that publishes the application, when nobody registered it (decision 0046 of the service).
+    publisher: isText(model.published_by) ? model.published_by : '',
+    returnsToDevice: model.returns_to_device === true,
     account: isText(model.account) ? model.account : '',
     isPersonal,
     organizations,
@@ -131,6 +134,19 @@ export function readConsent(model) {
     // The application asks to connect to the connector of Veripass itself, and to nothing else.
     connector: resources.length === 1 && resources[0].isConnector ? resources[0].name : '',
   };
+}
+
+/** The key in `copy.ask` of what is said of an application nobody of Veripass reviewed; empty when there is nothing to say. */
+export function originNoticeOf(consent) {
+  if (!consent?.isReadable || (consent.isVerified && !consent.publisher)) {
+    return '';
+  }
+
+  if (consent.publisher) {
+    return consent.returnsToDevice ? 'publishedOnDevice' : 'published';
+  }
+
+  return consent.host ? 'unverified' : 'unverifiedNoHost';
 }
 
 /** The name of a problem the service answered. One the SDK does not know is said as a failure of the service. */

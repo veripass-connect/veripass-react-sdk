@@ -44,6 +44,17 @@ export const UNVERIFIED_CONSENT = {
   resources: [{ name: 'Veripass', permissions: [MEMBERS_READ] }],
 };
 
+/** An application nobody registered: its identifier is the address of the document its site publishes. */
+export const PUBLISHED_CONSENT = { ...CONSENT, is_self_registered: true, published_by: 'claude.ai', returns_to_device: false };
+
+/** The same kind of application, running on the computer of the person. */
+export const PUBLISHED_ON_DEVICE_CONSENT = {
+  ...PUBLISHED_CONSENT,
+  application: 'Claude Code',
+  host: 'localhost',
+  returns_to_device: true,
+};
+
 /** Names an application could register to draw something else than text. */
 export const MARKUP_CONSENT = {
   ...CONSENT,

@@ -12,6 +12,7 @@ import {
   consentViewOf,
   grantOf,
   organizationOf,
+  originNoticeOf,
   problemOf,
   readConsent,
 } from '../src/components/auth/consent/shared/consent-flow.js';
@@ -427,4 +428,17 @@ test('Allowing a personal request posts no organization', () => {
     fields: { decision: 'allow' },
   });
   assert.equal(consentPostOf({ decision: CONSENT_DECISIONS.allow, actions }), null);
+});
+
+test('Says which site publishes an application nobody registered, and that a program on the computer is not proven', () => {
+  const noticeOf = (overrides) => originNoticeOf(readConsent(answered(overrides)));
+  const published = { is_self_registered: true, published_by: 'claude.ai' };
+
+  assert.equal(noticeOf({}), '');
+  assert.equal(noticeOf({ is_self_registered: true }), 'unverified');
+  assert.equal(noticeOf({ is_self_registered: true, host: '' }), 'unverifiedNoHost');
+  assert.equal(noticeOf(published), 'published');
+  assert.equal(noticeOf({ ...published, host: 'localhost', returns_to_device: true }), 'publishedOnDevice');
+  assert.equal(noticeOf({ ...published, is_self_registered: false }), 'published');
+  assert.equal(originNoticeOf(readConsent(null)), '');
 });

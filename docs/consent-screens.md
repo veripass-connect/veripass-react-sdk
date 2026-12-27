@@ -30,7 +30,9 @@ The one `describeConsent` answers in the backend
 |---|---|---|
 | `application` | Name of the client, or its id | Title, letters of the avatar. Required |
 | `host` | Host of the `redirect_uri`, or `''` | "When you finish you go back to ...". Without it the sentence is left out |
-| `is_self_registered` | The client registered itself | The warning is hidden only when this is exactly `false` |
+| `is_self_registered` | The client registered itself, or nobody registered it | The warning is hidden only when this is exactly `false` |
+| `published_by` | The site that publishes the application, when its `client_id` is the address of its own document (decision 0046 of the service); empty otherwise | The warning names that site |
+| `returns_to_device` | The code goes back to a program on the computer of the person | With `published_by`, the warning says Veripass cannot check that the program is the one that site publishes |
 | `account` | Email of the person, or their name | The chip. Without it there is no chip |
 | `organizations` | `[{ id, name }]`, sorted by name: the organizations of the person where the application and every resource may work | The picker. Required, at least one |
 | `scopes` | The identity scopes asked: `openid`, `profile`, `email`, `offline_access` | Lines of the list |

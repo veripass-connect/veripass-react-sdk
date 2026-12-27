@@ -8,6 +8,7 @@ import {
   consentPostOf,
   consentViewOf,
   grantOf,
+  originNoticeOf,
   problemOf,
   readConsent,
 } from './shared/consent-flow';
@@ -119,7 +120,7 @@ export const useConsent = ({ consent = null, actions = null, problem = '', organ
     isPersonal,
     grant,
     problem: view === CONSENT_VIEWS.failed ? answered : standing,
-    isUnverified: model.isReadable && !model.isVerified,
+    originNotice: originNoticeOf(model),
     choose,
     allow: () => decide(CONSENT_DECISIONS.allow),
     cancel: () => decide(CONSENT_DECISIONS.deny),
