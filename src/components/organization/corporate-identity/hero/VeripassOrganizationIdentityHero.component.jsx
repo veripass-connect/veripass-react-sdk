@@ -106,7 +106,7 @@ export const VeripassOrganizationIdentityHero = ({
   }, [isEditing]);
 
   return (
-    <SectionCard $showShell={ui?.showShell} {...props}>
+    <SectionCard className="veripass-fields" $showShell={ui?.showShell} {...props}>
       <CoverBand $coverUrl={coverUrl} />
 
       <AvatarPosition>
@@ -192,7 +192,7 @@ export const VeripassOrganizationIdentityHero = ({
           </div>
           <div className="veripass-d-flex veripass-justify-content-end veripass-gap-2">
             <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>{copy.cancel}</Button>
-            <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: THEME_COLORS.brandPrimary, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark } }}>
+            <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: THEME_COLORS.action, color: THEME_COLORS.actionForeground, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.actionHover } }}>
               {isSaving ? copy.saving : copy.save}
             </Button>
           </div>

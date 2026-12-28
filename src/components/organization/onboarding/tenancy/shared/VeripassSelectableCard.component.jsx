@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
+const accentOf = (theme) => `var(--veripass-ui-accent, ${theme?.brandPrimary || '#000000'})`;
+
 const CardContainer = styled('article')(({ $selected, $customTheme }) => ({
-  border: `1px solid ${$selected ? $customTheme?.brandPrimary || '#000000' : 'var(--veripass-ui-border, #e2e8f0)'}`,
+  border: `1px solid ${$selected ? accentOf($customTheme) : 'var(--veripass-ui-border, #e2e8f0)'}`,
   borderRadius: '8px',
   padding: '16px 20px',
   cursor: 'pointer',
@@ -13,7 +15,7 @@ const CardContainer = styled('article')(({ $selected, $customTheme }) => ({
   alignItems: 'center',
   flexDirection: 'row',
   '&:hover': {
-    borderColor: $customTheme?.brandPrimary || '#000000',
+    borderColor: accentOf($customTheme),
   },
 }));
 
@@ -81,7 +83,7 @@ function VeripassSelectableCardComponent({
       {selected && (
         <CheckCircleIcon
           sx={{
-            color: ui.theme?.brandPrimary || '#000000',
+            color: accentOf(ui.theme),
             ml: 1,
             fontSize: '1.75rem',
           }}

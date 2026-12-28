@@ -312,7 +312,7 @@ const PEOPLE = [
 
 export const SealsInAList = {
   render: (args) => (
-    <ul style={{ listStyle: 'none', margin: 0, padding: 0, background: '#fff', borderRadius: 12 }}>
+    <ul style={{ listStyle: 'none', margin: 0, padding: 0, background: 'var(--veripass-ui-bg-surface, #fff)', borderRadius: 12 }}>
       {PEOPLE.map((person) => (
         <li
           key={person.id}

@@ -273,14 +273,15 @@ export const VeripassQuickUserKyc = ({
                   px: 3,
                   borderRadius: '0.75rem',
                   boxShadow: 'none',
-                  backgroundColor: !entity ? '#cbd5e1' : '#344898',
+                  color: 'var(--veripass-ui-accent-fg, #ffffff)',
+                  backgroundColor: !entity ? 'var(--veripass-ui-border-strong, #cbd5e1)' : 'var(--veripass-ui-accent, #344898)',
                   '&:hover': {
-                    backgroundColor: !entity ? '#cbd5e1' : '#2a3a7d',
+                    backgroundColor: !entity ? 'var(--veripass-ui-border-strong, #cbd5e1)' : 'var(--veripass-ui-accent, #2a3a7d)',
                     boxShadow: '0 8px 24px rgba(52, 72, 152, 0.18)',
                   },
                   '&.Mui-disabled': {
                     color: '#ffffff',
-                    backgroundColor: '#cbd5e1',
+                    backgroundColor: 'var(--veripass-ui-border-strong, #cbd5e1)',
                   },
                 }}
               >

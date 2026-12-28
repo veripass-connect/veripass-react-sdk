@@ -126,7 +126,7 @@ export const VeripassOrganizationOfficialIdentity = ({
   // Render
   return (
     <>
-      <SectionCard $showShell={ui?.showShell} {...props}>
+      <SectionCard className="veripass-fields" $showShell={ui?.showShell} {...props}>
         <VeripassOrganizationSectionHeader
           title={copy.title}
           locale={locale}
@@ -189,7 +189,7 @@ export const VeripassOrganizationOfficialIdentity = ({
             <TextField fullWidth label={copy.organizationDescription} placeholder={copy.descriptionPlaceholder} value={formData.description} onChange={(e) => handleFieldChange('description', e.target.value)} multiline rows={3} size={ui?.inputSize} />
             <div className="veripass-d-flex veripass-justify-content-end veripass-gap-2 veripass-pt-2">
               <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>{copy.cancel}</Button>
-              <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark } }}>
+              <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: `var(--veripass-ui-accent, ${ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary})`, color: THEME_COLORS.actionForeground, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.actionHover } }}>
                 {isSaving ? copy.saving : copy.save}
               </Button>
             </div>

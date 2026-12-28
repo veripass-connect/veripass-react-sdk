@@ -6,7 +6,7 @@ import {
   AccessSpinner,
   AccessStack,
 } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
 
 import { VeripassAccessConsent } from '../VeripassAccessConsent.component';
 import { consentCopyOf } from '../shared/consent.copy';
@@ -44,7 +44,7 @@ export const VeripassConsentRequest = ({
 
   if (request.phase === CONSENT_REQUEST_PHASES.loading) {
     return (
-      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
+      <VeripassAccessShell heroImage={ui?.heroImage} logo={hostLogoOf({ ui })} theme={ui?.theme} locale={locale} copy={ui?.copy}>
         <AccessStack gap={20}>
           <AccessSpinner label={copy.loading.label} colors={colors} />
           <AccessHeading title={copy.loading.title} lead={copy.loading.lead} colors={colors} />

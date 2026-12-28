@@ -119,11 +119,11 @@ export const VeripassContractAcceptance = ({
         onClick={handleAcceptAll}
         startIcon={isAccepting ? <span className="veripass-spinner-border veripass-spinner-border-sm" role="status" aria-hidden="true" /> : <GavelIcon />}
         sx={{
-          backgroundColor: THEME_COLORS.brandPrimary,
-          color: '#fff',
+          backgroundColor: THEME_COLORS.action,
+          color: THEME_COLORS.actionForeground,
           textTransform: 'none',
           fontWeight: 600,
-          '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark },
+          '&:hover': { backgroundColor: THEME_COLORS.actionHover },
           '&.Mui-disabled': { backgroundColor: THEME_COLORS.surfaceSecondary },
         }}
       >

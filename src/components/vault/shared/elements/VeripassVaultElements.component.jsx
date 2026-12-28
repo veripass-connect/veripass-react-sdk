@@ -611,10 +611,11 @@ export const vaultFieldSx = (colors, { isMultiline = false, isMono = false } = {
     '&.Mui-focused fieldset': { borderColor: colors.accent },
     '&.Mui-error fieldset': { borderColor: colors.dangerLine },
   },
+  '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--veripass-ui-text-disabled, rgba(0, 0, 0, 0.38))' },
   '& .MuiInputLabel-root': { fontFamily: 'inherit', color: colors.soft },
   '& .MuiInputLabel-root.Mui-focused': { color: colors.accent },
   '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error': { color: colors.danger },
-  '& .MuiFormHelperText-root': { margin: '6px 0 0', fontFamily: 'inherit', fontSize: 13, lineHeight: '18px' },
+  '& .MuiFormHelperText-root': { margin: '6px 0 0', fontFamily: 'inherit', fontSize: 13, lineHeight: '18px', color: colors.soft },
 });
 
 /**

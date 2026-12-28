@@ -27,7 +27,7 @@ export default {
 
 const Template = (args) => (
   <MemoryRouter>
-    <AuthProvider>
+    <AuthProvider debug>
       <VeripassStandardRecoverPassword {...args} />
     </AuthProvider>
   </MemoryRouter>

@@ -118,7 +118,7 @@ export const VeripassContractSigning = ({
   const document = contract.document || {};
 
   return (
-    <Stack spacing={2.5} sx={{ maxWidth: 760, mx: 'auto', py: 2 }}>
+    <Stack className="veripass-fields" spacing={2.5} sx={{ maxWidth: 760, mx: 'auto', py: 2 }}>
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
         <Typography variant="h6" sx={{ color: THEME_COLORS.textPrimary, flex: 1, minWidth: 200 }}>
           {contract.name || contract.title || copy.documentFallback}
@@ -130,18 +130,26 @@ export const VeripassContractSigning = ({
         />
       </Stack>
 
-      <Box sx={{ border: '1px solid #e2e8f0', borderRadius: 2, p: 2, maxHeight: '45vh', overflow: 'auto' }}>
+      <Box
+        sx={{
+          border: '1px solid var(--veripass-ui-border, #e2e8f0)',
+          borderRadius: 2,
+          p: 2,
+          maxHeight: '45vh',
+          overflow: 'auto',
+        }}
+      >
         {hasContent ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{contract.content}</ReactMarkdown>
         ) : (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: THEME_COLORS.textSecondary }}>
             {document.storage_ref ? copy.storedDocument : copy.noText}
           </Typography>
         )}
       </Box>
 
       {document.hash_sha256 && (
-        <Typography variant="caption" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+        <Typography variant="caption" sx={{ color: THEME_COLORS.textSecondary, wordBreak: 'break-all' }}>
           SHA-256: {document.hash_sha256}
         </Typography>
       )}

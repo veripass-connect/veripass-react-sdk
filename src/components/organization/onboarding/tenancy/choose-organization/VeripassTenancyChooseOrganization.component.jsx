@@ -77,11 +77,11 @@ const OrganizationSlug = styled('p')({
 });
 
 const OrganizationBadge = styled('span')(({ $isOwner }) => ({
-  backgroundColor: $isOwner ? '#eff6ff' : 'var(--veripass-ui-bg-muted, #f9fafb)',
-  color: $isOwner ? '#3b82f6' : 'var(--veripass-ui-text-secondary, #6b7280)',
+  backgroundColor: $isOwner ? 'var(--veripass-ui-info-bg, #eff6ff)' : 'var(--veripass-ui-bg-muted, #f9fafb)',
+  color: $isOwner ? 'var(--veripass-ui-link, #3b82f6)' : 'var(--veripass-ui-text-secondary, #6b7280)',
   fontSize: '0.7rem',
   fontWeight: '500',
-  border: `1px solid ${$isOwner ? '#bfdbfe' : 'var(--veripass-ui-border, #e5e7eb)'}`,
+  border: `1px solid ${$isOwner ? 'var(--veripass-ui-border-strong, #bfdbfe)' : 'var(--veripass-ui-border, #e5e7eb)'}`,
   marginRight: '12px',
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 }));
@@ -101,7 +101,7 @@ const FooterHelpText = styled('span')({
 });
 
 const FooterCreateLink = styled('a')(({ $customTheme }) => ({
-  color: $customTheme?.linkColor || '#0d6efd',
+  color: `var(--veripass-ui-link, ${$customTheme?.linkColor || '#0d6efd'})`,
   textDecoration: 'none',
   fontWeight: '600',
   fontSize: '0.8rem',
@@ -220,7 +220,7 @@ function VeripassTenancyChooseOrganizationComponent({
 
   // Render
   return (
-    <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
+    <section className="veripass-fields veripass-container-fluid veripass-w-100 veripass-p-0">
       <header className="veripass-mb-4">
         {ui.showTitle !== false && (
           <ViewTitle className="veripass-fw-bold veripass-text-ink veripass-mb-2">

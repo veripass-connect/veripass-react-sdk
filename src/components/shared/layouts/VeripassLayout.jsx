@@ -48,7 +48,12 @@ export const VeripassLayout = ({
   ...props
 }) => {
   return (
-    <Container $ispopup={isPopupContext} $layout={ui?.layout} className="veripass" style={{ boxSizing: 'border-box' }}>
+    <Container
+      $ispopup={isPopupContext}
+      $layout={ui?.layout}
+      className="veripass veripass-fields"
+      style={{ boxSizing: 'border-box' }}
+    >
       {ui?.showLogo === true && ui?.vertical === 'top' && (
         <PoweredBy align={ui?.alignment} position={ui?.vertical} locale={locale} />
       )}

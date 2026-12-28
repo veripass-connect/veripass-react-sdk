@@ -5,6 +5,7 @@ import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 import GppGoodOutlinedIcon from '@mui/icons-material/GppGoodOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { SECURITY_FONT, SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
 import { VERIFICATION_LEVELS, avatarHueOf, personInitialsOf } from '../people-flow';
@@ -17,8 +18,8 @@ export const PEOPLE_NARROW = '@container veripass-security (max-width: 640px)';
 /** The same, for what a dialog holds: a dialog is drawn outside the page and answers to its own width. */
 export const PEOPLE_DIALOG_NARROW = '@container veripass-dialog (max-width: 480px)';
 const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const VERIFIED_GREEN = '#0f5f59';
-const IDENTIFIED_AMBER = '#854d0e';
+const VERIFIED_GREEN = 'var(--veripass-ui-done-fg, #0f5f59)';
+const IDENTIFIED_AMBER = 'var(--veripass-ui-warn-fg, #854d0e)';
 const DISABLED_LOOK = {
   border: '1px solid var(--veripass-ui-border, #e2e8f0)',
   backgroundColor: 'var(--veripass-ui-bg-muted, #f4f6f9)',
@@ -53,6 +54,8 @@ const fieldSx = (colors, { isMultiline = false, isDense = false } = {}) => ({
     '&.Mui-error fieldset': { borderColor: colors.dangerLine },
     '&.Mui-disabled': { backgroundColor: colors.subtle },
   },
+  '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--veripass-ui-text-disabled, rgba(0, 0, 0, 0.38))' },
+  '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator': { color: colors.soft },
   '& .MuiInputLabel-root': { fontFamily: 'inherit', color: colors.soft },
   '& .MuiInputLabel-root.Mui-focused': { color: colors.accent },
   '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error': { color: colors.danger },
@@ -97,7 +100,7 @@ export const PeopleAvatar = ({ name = '', id = '', src = '', size = 28, isSquare
         overflow: 'hidden',
         borderRadius: isSquare ? '6px' : '50%',
         backgroundColor: isMuted ? '#8a93a2' : hue,
-        color: '#ffffff',
+        color: !isMuted && hue === colors.accent ? colors.accentForeground : '#ffffff',
         fontSize: Math.max(10, Math.round(size * 0.36)),
         fontWeight: 700,
         letterSpacing: '0.02em',
@@ -158,8 +161,10 @@ export const PeopleCard = React.forwardRef(({ children, colors, sx = null, ...pr
   <Box
     ref={ref}
     component="section"
-    className="veripass-d-flex veripass-flex-column"
     sx={{
+      // Not the flex classes: they are `!important` and a card laid in a row would stay in a column.
+      display: 'flex',
+      flexDirection: 'column',
       gap: '10px',
       padding: '12px',
       border: `1px solid ${colors.hair}`,
@@ -259,6 +264,13 @@ export const PeopleAutocomplete = ({
   ...props
 }) => (
   <Autocomplete
+    ChipProps={{
+      sx: {
+        backgroundColor: 'var(--veripass-ui-bg-selected, rgba(0, 0, 0, 0.08))',
+        color: colors.ink,
+        '& .MuiChip-deleteIcon': { color: 'var(--veripass-ui-text-tertiary, rgba(0, 0, 0, 0.26))' },
+      },
+    }}
     fullWidth
     autoHighlight
     noOptionsText={copy.common.noOptions}
@@ -278,7 +290,7 @@ export const PeopleAutocomplete = ({
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
           fontSize: isDense ? 13 : 14,
-          color: colors.ink,
+          ...floatingPaperOf(colors),
           '& .MuiAutocomplete-listbox': { padding: isDense ? '4px' : '6px' },
           '& .MuiAutocomplete-option': { borderRadius: isDense ? '6px' : '8px', minHeight: isDense ? 30 : 36 },
           '& .MuiAutocomplete-option.Mui-focused': { backgroundColor: colors.tint },
@@ -416,7 +428,7 @@ export const PeopleDialog = ({
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
-          color: colors.ink,
+          ...floatingPaperOf(colors),
           '& *, & *::before, & *::after': { boxSizing: 'border-box' },
         },
       }}
@@ -757,6 +769,7 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
         inputProps={{ 'aria-labelledby': titleId, role: 'switch' }}
         sx={{
           flex: 'none',
+          '& .MuiSwitch-track': { backgroundColor: 'var(--veripass-ui-text-tertiary, #000)' },
           '& .MuiSwitch-switchBase.Mui-checked': { color: colors.accent },
           '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: colors.accent, opacity: 0.5 },
         }}

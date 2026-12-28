@@ -129,7 +129,7 @@ export const VeripassOrganizationBranding = ({
 
   return (
     <>
-      <SectionCard $showShell={ui?.showShell} {...props}>
+      <SectionCard className="veripass-fields" $showShell={ui?.showShell} {...props}>
         <div className="veripass-d-flex veripass-align-items-center veripass-justify-content-between veripass-mb-3">
           <h5 className="veripass-fw-bold veripass-mb-0" style={{ color: THEME_COLORS.textPrimary }}>{labels.title}</h5>
           <div className="veripass-d-flex veripass-align-items-center veripass-gap-2">
@@ -239,7 +239,7 @@ export const VeripassOrganizationBranding = ({
             </div>
             <div className="veripass-d-flex veripass-justify-content-end veripass-gap-2 veripass-pt-2">
               <Button variant="text" onClick={handleEditCancel} sx={{ textTransform: 'none', color: THEME_COLORS.textSecondary }}>{labels.cancel}</Button>
-              <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: THEME_COLORS.brandPrimary, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.brandPrimaryDark } }}>
+              <Button variant="contained" onClick={handleSave} disabled={isSaving} sx={{ textTransform: 'none', backgroundColor: THEME_COLORS.action, color: THEME_COLORS.actionForeground, fontWeight: 600, '&:hover': { backgroundColor: THEME_COLORS.actionHover } }}>
                 {isSaving ? labels.saving : labels.save}
               </Button>
             </div>

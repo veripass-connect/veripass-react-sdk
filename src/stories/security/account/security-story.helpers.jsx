@@ -12,7 +12,7 @@ const SETTLE = 5000;
 export const securityDecorator = (Story, context) => (
   <MemoryRouter>
     <AuthProvider debug>
-      <div style={{ minHeight: '100vh', background: '#f1f4f8' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--veripass-ui-bg-page, #f1f4f8)' }}>
         <div style={{ width: context.parameters.width || 'auto', maxWidth: '100%' }}>
           <Story />
         </div>

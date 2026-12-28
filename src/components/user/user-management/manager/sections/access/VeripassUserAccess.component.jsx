@@ -3,6 +3,7 @@ import { Box, Menu, MenuItem } from '@mui/material';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { SecurityFailure } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
@@ -192,7 +193,12 @@ const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
         >
           {copy.access.openTeam}
         </PeopleButton>
-        <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+        <Menu
+          anchorEl={anchor}
+          open={Boolean(anchor)}
+          onClose={() => setAnchor(null)}
+          slotProps={{ paper: { sx: floatingPaperOf(colors) } }}
+        >
           {role.teams.map((team) => (
             <MenuItem
               key={team.id}

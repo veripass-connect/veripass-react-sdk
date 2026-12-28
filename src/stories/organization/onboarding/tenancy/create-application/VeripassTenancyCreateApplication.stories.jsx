@@ -42,7 +42,7 @@ const Template = (args) => {
   return (
     <div
       style={{
-        backgroundColor: '#f1f5f9',
+        backgroundColor: 'var(--veripass-ui-bg-page, #f1f5f9)',
         minHeight: '100vh',
         padding: '40px',
         display: 'flex',
@@ -54,7 +54,7 @@ const Template = (args) => {
         style={{
           width: '100%',
           maxWidth: '640px',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--veripass-ui-bg-surface, #ffffff)',
           borderRadius: '16px',
           padding: '32px',
           boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',

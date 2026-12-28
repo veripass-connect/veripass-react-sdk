@@ -215,7 +215,7 @@ function VeripassTenancyCreateApplicationComponent({
   };
 
   return (
-    <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
+    <section className="veripass-fields veripass-container-fluid veripass-w-100 veripass-p-0">
       <header className="veripass-mb-4 veripass-text-center">
         {ui.showTitle !== false && (
           <ViewTitle className="veripass-fw-bold veripass-text-ink veripass-mb-2">
@@ -258,11 +258,12 @@ function VeripassTenancyCreateApplicationComponent({
               disabled={isLoading}
               color="primary"
               sx={{
+                '& .MuiSwitch-track': { backgroundColor: 'var(--veripass-ui-text-tertiary, #000)' },
                 '& .MuiSwitch-switchBase.Mui-checked': {
-                  color: ui.theme?.brandPrimary || '#000000',
+                  color: `var(--veripass-ui-accent, ${ui.theme?.brandPrimary || '#000000'})`,
                 },
                 '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                  backgroundColor: ui.theme?.brandPrimary || '#000000',
+                  backgroundColor: `var(--veripass-ui-accent, ${ui.theme?.brandPrimary || '#000000'})`,
                 },
               }}
             />

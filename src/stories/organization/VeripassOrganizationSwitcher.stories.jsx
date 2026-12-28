@@ -36,14 +36,14 @@ const VIEWPORTS = {
 
 /** The page of a host: its sidebar with the switcher at the top or at the bottom, and the rest. */
 const HostFrame = ({ isCondensed, isAtTheBottom, children }) => (
-  <div style={{ display: 'flex', height: '100vh', minHeight: 520, background: '#f1f4f8' }}>
+  <div style={{ display: 'flex', height: '100vh', minHeight: 520, background: 'var(--veripass-ui-bg-page, #f1f4f8)' }}>
     <aside
       style={{
         width: isCondensed ? 72 : 280,
         maxWidth: '100%',
         boxSizing: 'border-box',
         padding: 14,
-        background: '#ffffff',
+        background: 'var(--veripass-ui-bg-surface, #ffffff)',
         borderRight: '1px solid #e2e8f0',
         display: 'flex',
         flexDirection: 'column',

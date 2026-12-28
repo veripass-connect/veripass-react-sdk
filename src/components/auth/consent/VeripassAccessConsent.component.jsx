@@ -14,7 +14,7 @@ import {
   AccessStack,
 } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { AccessPicker } from '@components/auth/access/shared/picker/VeripassAccessPicker.component';
-import { VeripassAccessShell } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
 
 import { CONSENT_VIEWS, consentLinesOf } from './shared/consent-flow';
 import { consentCopyOf } from './shared/consent.copy';
@@ -179,7 +179,7 @@ export const VeripassAccessConsent = ({
   };
 
   return (
-    <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
+    <VeripassAccessShell heroImage={ui?.heroImage} logo={hostLogoOf({ ui })} theme={ui?.theme} locale={locale} copy={ui?.copy}>
       {renderView()}
     </VeripassAccessShell>
   );

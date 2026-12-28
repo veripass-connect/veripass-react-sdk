@@ -5,6 +5,7 @@ import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { qrCodeOf } from '@/utils/qr-code';
 import { PANEL_LEAD_SX, PANEL_TITLE_SX } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
@@ -469,10 +470,9 @@ export const SecurityDialog = ({
           margin: '16px',
           borderRadius: '14px',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          backgroundColor: colors.surface,
+          ...floatingPaperOf(colors),
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
-          color: colors.ink,
           '& *, & *::before, & *::after': { boxSizing: 'border-box' },
         },
       }}

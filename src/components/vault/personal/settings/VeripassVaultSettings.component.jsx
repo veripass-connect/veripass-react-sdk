@@ -473,6 +473,7 @@ export const VeripassVaultSettings = ({ vault, copy, colors, locale, person = {}
                 onChange={(event) => passkeyOnChange(event.target.checked)}
                 inputProps={{ 'aria-label': copy.settings.passkey, role: 'switch' }}
                 sx={{
+                  '& .MuiSwitch-track': { backgroundColor: 'var(--veripass-ui-text-tertiary, #000)' },
                   '& .MuiSwitch-switchBase.Mui-checked': { color: colors.accent },
                   '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: colors.accent, opacity: 0.5 },
                 }}

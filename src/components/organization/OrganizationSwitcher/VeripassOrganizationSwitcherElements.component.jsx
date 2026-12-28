@@ -20,12 +20,9 @@ const focusRing = (colors, offset = 2) => ({ outline: `2px solid ${colors.accent
 // The letters sit on solid hues that read on a light and on a dark ground, so they are fixed colours
 // (the classic light values of the tones), never the theme's variables.
 const AVATAR_HUES = Object.freeze(['#0f5f59', '#854d0e', '#9f1239', '#334155', '#3A2E4F']);
-const AVATAR_LINK = '#193796';
 const AVATAR_LETTERS = '#ffffff';
 
-const solidOf = (color, fallback) => (String(color || '').startsWith('var(') ? fallback : color);
-
-const avatarHuesOf = (colors) => [colors.accent, solidOf(colors.link, AVATAR_LINK), ...AVATAR_HUES];
+const avatarHuesOf = (colors) => [colors.accent, '#193796', ...AVATAR_HUES];
 
 /**
  * The logo of an organization, or its letters on a colour that is always the same for it. `tint`

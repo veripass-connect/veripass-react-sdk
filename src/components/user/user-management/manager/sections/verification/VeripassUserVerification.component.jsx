@@ -7,7 +7,7 @@ import { PeopleCard, PeopleVerificationMark } from '../../../shared/elements/Ver
 import { VERIFICATION_LEVELS } from '../../../shared/people-flow';
 import { STEP_STATES, useUserVerification } from './useUserVerification.hook';
 
-const VERIFIED_GREEN = '#15803d';
+const VERIFIED_GREEN = 'var(--veripass-ui-done-fg, #15803d)';
 
 const LEVEL_TEXT = Object.freeze({
   [VERIFICATION_LEVELS.verified]: 'verifiedText',

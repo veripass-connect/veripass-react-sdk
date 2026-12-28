@@ -21,7 +21,9 @@ export const accessDecorator = (Story, context) => {
   return (
     <MemoryRouter>
       <AuthProvider debug>
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', background: '#eef1f5' }}>
+        <div
+          style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', background: 'var(--veripass-ui-bg-page, #eef1f5)' }}
+        >
           <Story />
         </div>
       </AuthProvider>

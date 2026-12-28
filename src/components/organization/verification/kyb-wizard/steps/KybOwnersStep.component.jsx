@@ -160,7 +160,13 @@ export const KybOwnersStep = ({ draft, update, pack, locale, t, showErrors, touc
                   onChange={(event) => setOwner(index, { percentage: shareOf(event.target.value) })}
                   onBlur={() => touchField('percentage')}
                   inputProps={{ inputMode: 'decimal', autoComplete: 'off' }}
-                  InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end" disableTypography sx={{ color: colors.soft }}>
+                        %
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </KybGrid>
             </KybBlock>

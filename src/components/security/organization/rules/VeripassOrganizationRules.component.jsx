@@ -122,6 +122,7 @@ export const OrganizationRulesRow = ({ state, open, canManage, organizationName 
                     inputProps={{ 'aria-label': fill(texts.switchNamed, { name: rule.name }), role: 'switch' }}
                     sx={{
                       flex: 'none',
+                      '& .MuiSwitch-track': { backgroundColor: 'var(--veripass-ui-text-tertiary, #000)' },
                       '& .MuiSwitch-switchBase.Mui-checked': { color: colors.accent },
                       '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: colors.accent, opacity: 0.5 },
                     }}

@@ -34,7 +34,7 @@ import {
   AccessSpinner,
   AccessStack,
 } from '../shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 import { useAccessSignIn } from './useAccessSignIn.hook';
 
 const SECOND_ICONS = {
@@ -78,7 +78,7 @@ const providerMarkOf = (provider) =>
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showRegister`, `showForgotPass`, `providers`, `applicationName` (the name of the product, for a person it does not know). Merged over the defaults.
  * @param {string} [props.locale='en'] Language of the texts (`en`, `es`, `zh`).
- * @param {{ name?: string, logoSrc?: string, slogan?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string, slogan?: string }} [props.organization]
  * @param {string} [props.organizationSlug] When the product already knows the organization.
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
@@ -91,6 +91,7 @@ const providerMarkOf = (provider) =>
  * @param {function(Event): void} [props.onRegisterClick]
  * @param {function(Object): void} [props.onFederatedRedirect]
  * @param {function(Object): void} [props.onSignedIn] Replaces the default, which is `useAuth().login`.
+ * @param {function(): string} [props.landingUrlOf] Asked, once the person is in, where to go when there is no `redirectUrl`. Used by `VeripassAccessUnlock`.
  * @param {boolean} [props.registersInApp=false] Registers in this product, with the least privilege, a person the service says is not registered yet.
  * @param {{ person: { name?: string, email: string }, onUseAnotherAccount?: function(): void }} [props.unlock] Draws the screen for a person already known, who proves it again. Used by `VeripassAccessUnlock`.
  * @param {Object} [props.approvalService] A stand-in of `SignInApprovalService` for approving the second step in veripass.me (tests, stories).
@@ -112,6 +113,7 @@ export const VeripassAccessSignIn = ({
   onRegisterClick = null,
   onFederatedRedirect = null,
   onSignedIn = null,
+  landingUrlOf = null,
   registersInApp = false,
   unlock = null,
   approvalService = null,
@@ -137,7 +139,10 @@ export const VeripassAccessSignIn = ({
     hostRoutesOnboarding: Boolean(onSignedIn),
     onFederatedRedirect,
     approvalService,
-    onSignedIn: (session) => (onSignedIn ? onSignedIn(session) : authProvider?.login({ user: session || {}, redirectUrl })),
+    onSignedIn: (session) =>
+      onSignedIn
+        ? onSignedIn(session)
+        : authProvider?.login({ user: session || {}, redirectUrl: redirectUrl || landingUrlOf?.() || '' }),
   });
   const { view, actions, error, lock, resend, second, options } = flow;
   const isLocked = lock.isRunning;
@@ -770,7 +775,7 @@ export const VeripassAccessSignIn = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

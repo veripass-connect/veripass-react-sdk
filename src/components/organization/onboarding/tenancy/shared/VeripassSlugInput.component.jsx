@@ -42,7 +42,7 @@ function VeripassSlugInputComponent({
   className = '',
 }) {
   return (
-    <div className={`veripass-w-100 veripass-mb-3 ${className}`}>
+    <div className={`veripass-fields veripass-w-100 veripass-mb-3 ${className}`}>
       <StyledTextField
         fullWidth
         size={size}

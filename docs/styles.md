@@ -107,12 +107,19 @@ In a host without Bootstrap these are the parts that render unstyled. Two names 
   In light the fallback is the colour the component always had, so nothing changes there.
 - Roles: `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `bg-page`,
   `bg-surface`, `bg-muted`, `bg-hover`, `bg-selected`, `border`, `border-strong`, `link`, `danger`,
-  `danger-line`, and the tone pairs `error`, `warn`, `info`, `done` (`-bg`, `-fg`).
+  `danger-line`, `accent` with `accent-fg` (what goes on top of it), and the tone pairs `error`,
+  `warn`, `info`, `done` (`-bg`, `-fg`).
 - `accessThemeOf()` and `ACCESS_TONES` return these variables; so do the `text*`, `surface*` and
   `border*` entries of `THEME_COLORS`. Classes for markup: `veripass-bg-surface`,
   `veripass-bg-muted`, `veripass-text-ink` (in place of `veripass-bg-white`, `veripass-bg-light`,
   `veripass-text-dark`, which never change).
-- Not converted, on purpose: brand and host colours (`ui.theme`), status accents (teal, amber,
+- **The accent changes with the mode** (2026-12-27). The Veripass navy, or the `brandPrimary` of the host, cannot be seen on a dark
+  ground. `accessThemeOf().accent` is `var(--veripass-ui-accent, <brand>)`: in dark it is the link tone of the host (`--ll-link`),
+  and `accentForeground` is the page colour. It works as a fill and as ink.
+- **The MUI theme of the host does not reach the SDK**: a paper, a chip, a switch, a disabled field or an icon left with the MUI
+  default arrives in its light version. A paper takes `floatingPaperOf(colors)` (dialog, menu, popover, list of an autocomplete).
+  A component drawn with plain MUI fields puts `veripass-fields` on its root, and `styles.css` gives them the dark scale.
+- Not converted, on purpose: a cover image and the logo over it, status accents (teal, amber,
   rose), white text on a coloured fill, and any colour used as data: shown as text, saved, sent,
   compared, tinted with a hex suffix or given to an SVG attribute, a canvas or the QR helper. Never
   run colour maths on a `var()`.
@@ -128,6 +135,11 @@ never shipped, so in most hosts nothing was drawn. One `mdi mdi-crop-free` is le
 
 `npm run storybook` did not start: the story of `VeripassUserManager` imported its component one
 folder too high. Fixed. Storybook loads no Bootstrap, so it is the test of "a host without it".
+
+**See every screen in both modes** (2026-12-27): the toolbar has "Mode" (light, dark), or `&globals=mode:dark` in the address of a
+story. It sets `data-bs-theme` as a host does, and there is no MUI theme, so it shows what a host shows. A new screen is not done
+until it was looked at in dark. The 842 stories were measured in dark (text under 3:1, icons under 2.5:1, light papers):
+what is left is on purpose, QR codes and one decorative dot.
 
 Checked there on 2026-12-18, at 1140 px: sign-in, sign-up, quick user preview, quick user create,
 team list. A probe heading, span and button added to the page outside the SDK kept the browser's

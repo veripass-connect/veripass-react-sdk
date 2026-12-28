@@ -14,7 +14,7 @@ const NEUTRALS = Object.freeze({
   surface: 'var(--veripass-ui-bg-surface, #ffffff)',
   subtle: 'var(--veripass-ui-bg-muted, #f8fafc)',
   tint: 'var(--veripass-ui-bg-selected, #eef1f6)',
-  disabled: 'var(--veripass-ui-bg-muted, #eef1f5)',
+  disabled: 'var(--veripass-ui-bg-selected, #eef1f5)',
   danger: 'var(--veripass-ui-danger, #9f1239)',
   dangerLine: 'var(--veripass-ui-danger-line, #be123c)',
 });
@@ -28,13 +28,33 @@ export const ACCESS_TONES = Object.freeze({
 
 const isColor = (value) => typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value.trim());
 
+/**
+ * What a dialog, a menu or a list draws itself on. MUI paints its papers with the host's theme, which reaches the SDK
+ * light when the host is in dark mode: every paper of the SDK says its own ground and ink.
+ */
+export const floatingPaperOf = (colors) => ({
+  backgroundColor: colors.surface,
+  backgroundImage: 'none',
+  color: colors.ink,
+  '& .MuiMenuItem-root:hover, & .MuiMenuItem-root.Mui-focusVisible': {
+    backgroundColor: 'var(--veripass-ui-bg-hover, rgba(0, 0, 0, 0.04))',
+  },
+});
+
+/**
+ * The colours of the family. `accent` fills buttons and also draws icons, borders and focus rings, so it is a variable:
+ * the brand in light, and in the host's dark mode a light tone that reads on a dark ground, with `accentForeground` on
+ * top of it.
+ */
 export function accessThemeOf(theme = {}) {
-  const accent = isColor(theme?.brandPrimary) ? theme.brandPrimary.trim() : VERIPASS_BRAND;
+  const brand = isColor(theme?.brandPrimary) ? theme.brandPrimary.trim() : VERIPASS_BRAND;
+  const brandForeground = isColor(theme?.brandPrimaryForeground) ? theme.brandPrimaryForeground.trim() : '#ffffff';
+  const link = isColor(theme?.linkColor) ? theme.linkColor.trim() : '#193796';
 
   return {
     ...NEUTRALS,
-    accent,
-    accentForeground: isColor(theme?.brandPrimaryForeground) ? theme.brandPrimaryForeground.trim() : '#ffffff',
-    link: isColor(theme?.linkColor) ? theme.linkColor.trim() : 'var(--veripass-ui-link, #193796)',
+    accent: `var(--veripass-ui-accent, ${brand})`,
+    accentForeground: `var(--veripass-ui-accent-fg, ${brandForeground})`,
+    link: `var(--veripass-ui-link, ${link})`,
   };
 }

@@ -4,11 +4,14 @@ import { Close as CloseIcon, CheckCircle as AcceptedIcon, Schedule as PendingIco
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DocViewer, { DocViewerRenderers } from '@cyntler/react-doc-viewer';
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { THEME_COLORS } from '@constants/theme';
 import { contractsCopyOf, fillContractsCopy } from './contracts.copy';
 
 import '@styles/fonts.css';
 import '@styles/styles.css';
+
+const PAPER = floatingPaperOf({ surface: THEME_COLORS.surfacePrimary, ink: THEME_COLORS.textPrimary });
 
 const NAMESPACE = 'veripass-contract-viewer';
 
@@ -59,7 +62,7 @@ export const VeripassContractViewer = ({
       maxWidth="md"
       fullWidth
       scroll="paper"
-      PaperProps={{ sx: { borderRadius: '20px', minHeight: '60vh' } }}
+      PaperProps={{ sx: { ...PAPER, borderRadius: '20px', minHeight: '60vh' } }}
       {...props}
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>

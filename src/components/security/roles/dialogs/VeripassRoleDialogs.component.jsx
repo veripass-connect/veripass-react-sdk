@@ -444,7 +444,13 @@ export const VeripassApplicationRoleDialog = ({
                   onChange={(event, picked) => setChosen(picked.map((permission) => permission.id))}
                   renderTags={(picked, getTagProps) =>
                     picked.map((permission, index) => (
-                      <Chip {...getTagProps({ index })} key={permission.id} size="small" label={permission.name} />
+                      <Chip
+                        {...getTagProps({ index })}
+                        key={permission.id}
+                        size="small"
+                        label={permission.name}
+                        sx={{ backgroundColor: colors.tint, color: colors.ink, '& .MuiChip-deleteIcon': { color: colors.soft } }}
+                      />
                     ))
                   }
                   label={fill(texts.role.permissionsField, values)}

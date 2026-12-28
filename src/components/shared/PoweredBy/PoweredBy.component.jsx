@@ -29,7 +29,7 @@ export const PoweredBy = ({ align = 'end', position = 'bottom', locale = 'en', c
       <Typography
         sx={{
           mr: 0.5,
-          color: 'text.secondary',
+          color: 'var(--veripass-ui-text-secondary, rgba(0, 0, 0, 0.6))',
           fontSize: '0.775rem',
           fontWeight: 400,
         }}

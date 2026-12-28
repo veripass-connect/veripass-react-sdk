@@ -32,7 +32,7 @@ const Template = (args) => {
   };
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px', backgroundColor: '#fff' }}>
+    <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px', backgroundColor: 'var(--veripass-ui-bg-surface, #fff)' }}>
       <VeripassTenancyCreateOrganization
         {...args}
         organizationForm={form}

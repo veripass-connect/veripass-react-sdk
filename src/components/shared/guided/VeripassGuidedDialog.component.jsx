@@ -3,7 +3,7 @@ import { Box, Dialog, IconButton, useMediaQuery } from '@mui/material';
 import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 
-import { VERIPASS_BRAND } from '@components/auth/access/shared/access-theme';
+import { VERIPASS_BRAND, floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { SECURITY_FONT } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
 import '@styles/bootstrap-namespaced.css';
@@ -443,8 +443,9 @@ export const GuidedDialog = ({
       PaperProps={{
         'aria-label': label,
         sx: isPhone
-          ? { overflow: 'hidden' }
+          ? { ...floatingPaperOf(colors), overflow: 'hidden' }
           : {
+              ...floatingPaperOf(colors),
               width: DIALOG_WIDTH,
               maxWidth: 'calc(100% - 32px)',
               height: `min(${height}px, calc(100% - 32px))`,

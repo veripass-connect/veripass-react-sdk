@@ -187,9 +187,10 @@ test('an organization that signs in with its provider only draws no password', (
 });
 
 test('the brand of the host is used only when it is a colour', () => {
-  assert.equal(accessThemeOf().accent, VERIPASS_BRAND);
-  assert.equal(accessThemeOf({ brandPrimary: '#0f766e' }).accent, '#0f766e');
-  assert.equal(accessThemeOf({ brandPrimary: 'url(x)' }).accent, VERIPASS_BRAND);
+  assert.equal(accessThemeOf().accent, `var(--veripass-ui-accent, ${VERIPASS_BRAND})`);
+  assert.equal(accessThemeOf({ brandPrimary: '#0f766e' }).accent, 'var(--veripass-ui-accent, #0f766e)');
+  assert.equal(accessThemeOf({ brandPrimary: 'url(x)' }).accent, `var(--veripass-ui-accent, ${VERIPASS_BRAND})`);
+  assert.equal(accessThemeOf({ brandPrimaryForeground: '#fafafa' }).accentForeground, 'var(--veripass-ui-accent-fg, #fafafa)');
   assert.equal(accessThemeOf({ linkColor: 'red; background: x' }).link, 'var(--veripass-ui-link, #193796)');
 });
 

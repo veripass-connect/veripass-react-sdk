@@ -14,7 +14,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 import { useCountdown } from '../shared/useCountdown.hook';
 
 const RESEND_WAIT_SECONDS = 60;
@@ -28,7 +28,7 @@ const FOCUS_MARK = { 'data-veripass-focus': 'true' };
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `signInUrl`.
  * @param {string} [props.locale='en']
- * @param {{ name?: string, logoSrc?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string }} [props.organization]
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
  * @param {string} [props.initialEmail]
@@ -112,7 +112,7 @@ export const VeripassAccessRecover = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

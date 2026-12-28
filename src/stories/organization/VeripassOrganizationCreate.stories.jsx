@@ -146,7 +146,7 @@ const getSubmit = (canvas) => canvas.getByRole('button', { name: 'Create organiz
 
 const Manager = (args) => (
   <MockAuthProvider user={{ identity: 'usr-1' }} isAdmin={args.isAdmin} setAdminContext={args.setAdminContext}>
-    <div style={{ width: 392, padding: 24, background: '#fff' }}>
+    <div style={{ width: 392, padding: 24, background: 'var(--veripass-ui-bg-surface, #fff)' }}>
       <VeripassOrganizationCreate {...args} />
     </div>
   </MockAuthProvider>

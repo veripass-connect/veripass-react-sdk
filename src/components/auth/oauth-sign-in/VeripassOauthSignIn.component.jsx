@@ -6,7 +6,7 @@ import {
   AccessSpinner,
   AccessStack,
 } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
 import { VeripassAccessSignIn } from '@components/auth/access/sign-in/VeripassAccessSignIn.component';
 import { VeripassAccessConsent } from '@components/auth/consent/VeripassAccessConsent.component';
 import { consentCopyOf } from '@components/auth/consent/shared/consent.copy';
@@ -59,7 +59,7 @@ export const VeripassOauthSignIn = ({
     const isReturning = request.phase === OAUTH_SIGN_IN_PHASES.returning;
 
     return (
-      <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo?.src} theme={ui?.theme} locale={locale} copy={ui?.copy}>
+      <VeripassAccessShell heroImage={ui?.heroImage} logo={hostLogoOf({ ui })} theme={ui?.theme} locale={locale} copy={ui?.copy}>
         <AccessStack gap={20}>
           <AccessSpinner label={isReturning ? copy.returning : consentCopy.loading.label} colors={colors} />
           <AccessHeading

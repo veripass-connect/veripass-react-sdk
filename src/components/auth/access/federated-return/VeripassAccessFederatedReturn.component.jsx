@@ -17,7 +17,7 @@ import {
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
 import { takeFederatedStart, takeFederatedBinding, keepFederatedSecondStep } from '../shared/federated-start';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 
 const STATUSES = Object.freeze({ working: 'working', failed: 'failed', done: 'done' });
 
@@ -30,7 +30,7 @@ const STATUSES = Object.freeze({ working: 'working', failed: 'failed', done: 'do
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `signInUrl`.
  * @param {string} [props.locale='en']
- * @param {{ name?: string, logoSrc?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string }} [props.organization]
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
  * @param {string} [props.redirectUrl] Where the product goes once the person is in.
@@ -168,7 +168,7 @@ export const VeripassAccessFederatedReturn = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

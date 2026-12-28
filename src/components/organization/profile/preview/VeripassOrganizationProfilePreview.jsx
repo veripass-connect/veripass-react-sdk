@@ -8,7 +8,8 @@ import { KarlaTypography } from '@components/shared/styling/KarlaTypography';
 import { Box, Avatar, Grid, Typography, MenuList, ListItemIcon, IconButton, Menu, MenuItem, Paper } from '@mui/material';
 import { MoreVert as MoreVertIcon, Edit as EditIcon } from '@mui/icons-material';
 
-
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
+import { THEME_COLORS } from '@constants/theme';
 import { useUrlErrorHandler } from '@hooks/useUrlErrorHandler';
 import { useAuth } from '@hooks/useAuth.hook';
 
@@ -18,6 +19,7 @@ import '@styles/styles.css';
 import defaultCover from '@assets/cover/cover-11.jpg';
 import defaultAvatar from '@assets/characters/character-unknown.svg';
 
+const PAPER = floatingPaperOf({ surface: THEME_COLORS.surfacePrimary, ink: THEME_COLORS.textPrimary });
 
 const ProfileIdentityFullName = styled(KarlaTypography)`
   font-size: 1.5rem;
@@ -152,10 +154,7 @@ export const VeripassOrganizationProfilePreview = ({
                   onClose={handleClose}
                   slotProps={{
                     paper: {
-                      style: {
-                        maxHeight: 48 * 4.5,
-                        width: '20ch',
-                      },
+                      sx: { ...PAPER, maxHeight: 48 * 4.5, width: '20ch' },
                     },
                   }}
                 >
@@ -178,7 +177,7 @@ export const VeripassOrganizationProfilePreview = ({
 
           <main className="profile-content">
             <Typography variant="h6">{identity?.display_name}</Typography>
-            <Typography variant="caption" color="textSecondary" gutterBottom>
+            <Typography variant="caption" sx={{ color: THEME_COLORS.textSecondary }} gutterBottom>
               {identity?.bio}
             </Typography>
 
@@ -214,7 +213,7 @@ export const VeripassOrganizationProfilePreview = ({
                           variant="body2"
                           color="textSecondary"
                           sx={{
-                            color: 'text.secondary',
+                            color: THEME_COLORS.textSecondary,
                             fontSize: '0.875rem',
                             textTransform: 'none',
                             mr: 1,

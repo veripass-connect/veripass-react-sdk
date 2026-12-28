@@ -26,7 +26,13 @@ const Wait = ({ status, locale = 'es', ...props }) => {
   return (
     <div
       className="veripass"
-      style={{ maxWidth: 420, margin: '40px auto', padding: 24, background: '#ffffff', borderRadius: 16 }}
+      style={{
+        maxWidth: 420,
+        margin: '40px auto',
+        padding: 24,
+        background: 'var(--veripass-ui-bg-surface, #ffffff)',
+        borderRadius: 16,
+      }}
     >
       <VeripassSignInApprovalWait
         approval={{ status, number: String(RIGHT), secondsLeft: 112, total: 120 }}

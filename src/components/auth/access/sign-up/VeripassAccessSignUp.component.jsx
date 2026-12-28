@@ -21,7 +21,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 import { SIGN_UP_VIEWS, useAccessSignUp } from './useAccessSignUp.hook';
 
 const FOCUS_MARK = { 'data-veripass-focus': 'true' };
@@ -40,7 +40,7 @@ const EMPTY_FORM = { firstName: '', lastName: '', email: '', password: '', hasAc
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `title`, `showTitle`, `termsUrl`, `privacyUrl`, `loginUrl`, `onLoginClick`.
  * @param {string} [props.locale='en'] Language of the texts (`en`, `es`, `zh`).
- * @param {{ name?: string, logoSrc?: string, slogan?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string, slogan?: string }} [props.organization]
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
  * @param {string} [props.redirectUrl] Where the product goes once the account is opened.
@@ -351,7 +351,7 @@ export const VeripassAccessSignUp = ({
         {...organizationProps}
         ui={{
           theme: ui?.theme,
-          logo: organization?.logoSrc || ui?.logo?.src,
+          logo: hostLogoOf({ organization, ui }),
           heroImage: heroImage || ui?.heroImage,
           loginUrl: finalLoginUrl,
           ...organizationProps?.ui,
@@ -364,7 +364,7 @@ export const VeripassAccessSignUp = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

@@ -8,6 +8,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
 import { PART_STATES, VERIFICATION_LEVELS } from '../verification-flow';
@@ -24,11 +25,11 @@ export const VERIFICATION_TONES = Object.freeze({
 export const VERIFICATION_NARROW = '@container veripass-verification (max-width: 520px)';
 export const FRAME_KINDS = Object.freeze({ dialog: 'dialog', inline: 'inline', page: 'page' });
 
-const RING_IDLE = '#d5dae2';
-const RING_ASKED = '#8a93a2';
-const RING_FAILED = '#e7b4bf';
-const FIGURE = '#c4cad4';
-const FIGURE_GROUND = '#e9edf3';
+const RING_IDLE = 'var(--veripass-ui-border-strong, #d5dae2)';
+const RING_ASKED = 'var(--veripass-ui-text-tertiary, #8a93a2)';
+const RING_FAILED = 'var(--veripass-ui-danger-line, #e7b4bf)';
+const FIGURE = 'var(--veripass-ui-border-strong, #c4cad4)';
+const FIGURE_GROUND = 'var(--veripass-ui-bg-muted, #e9edf3)';
 const RING_DESIGN_SIZE = 240;
 const DIALOG_WIDTH = 560;
 const DIALOG_HEIGHT = 660;
@@ -133,6 +134,7 @@ export const VerificationDialog = ({
           borderRadius: '14px',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
           ...rootStyleOf(colors),
+          ...floatingPaperOf(colors),
         },
       }}
     >
@@ -697,7 +699,7 @@ export const DocumentFrame = ({ image = '', videoRef = null, isLive = false, lab
     <svg viewBox="0 0 320 200" width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       {!image && !isLive && (
         <>
-          <rect x="70" y="52" width="180" height="96" rx="8" fill="#ffffff" stroke={FIGURE} />
+          <rect x="70" y="52" width="180" height="96" rx="8" fill="var(--veripass-ui-bg-surface, #ffffff)" stroke={FIGURE} />
           <rect x="84" y="68" width="44" height="54" rx="4" fill={FIGURE} />
           <rect x="140" y="72" width="92" height="8" rx="4" fill={FIGURE} />
           <rect x="140" y="90" width="70" height="8" rx="4" fill={FIGURE} />

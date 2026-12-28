@@ -43,9 +43,10 @@ screens without changing a line; it must look at them once.
 
 | Prop | What it does |
 |---|---|
-| `ui.theme` | `brandPrimary`, `brandPrimaryForeground`, `linkColor`. Hex colours only; anything else falls back to the Veripass brand `#101C42` |
+| `ui.theme` | `brandPrimary`, `brandPrimaryForeground`, `linkColor`. Hex colours only; anything else falls back to the Veripass brand `#101C42`. They paint the light mode; in dark the accent is the link tone of the host (see `styles.md`) |
 | `ui.heroImage` | `{ src, alt, title, subtitle }`. Without it the screen is the form alone, narrower |
 | `ui.logo.src`, `organization.logoSrc` | Logo of the host. The Veripass logo when there is none |
+| `ui.logo.srcOnDark`, `organization.logoOnDarkSrc` | The logo with light letters, for the host's dark mode. Without it the same logo is drawn on both grounds, so one with dark letters is lost in dark. The logo over the cover does not change |
 | `ui.copy` | Any text, by the same keys as `ACCESS_COPY.en`. Merged over the locale; unknown keys are ignored |
 | `ui.applicationName` | The name of the product, said to a person it does not know yet. Without it: "this application" |
 | `locale` | `en` (default), `es` or `zh`. A regional tag (`es-CO`) falls to its base, then to `en` |
@@ -54,7 +55,11 @@ screens without changing a line; it must look at them once.
 
 Each screen has one more callback that replaces what it does at the end: `onSignedIn`,
 `onSignedUp`, `onSent`, `onSaved`, `onUnlocked`, `onDecision`. The default of a sign-in, a sign-up
-and an unlock is `useAuth().login({ user, redirectUrl })`.
+and an unlock is `useAuth().login({ user, redirectUrl })`. An unlock without `redirectUrl` goes to the page the person was on or
+asked for while it was locked, else to the start of the host.
+
+A code is sent to the service once. It goes out when its last box is filled, and pressing "Verify" before the product opens hands
+over the answer that already came: the service would refuse the same code as used.
 
 ## What the screens decide, and where
 

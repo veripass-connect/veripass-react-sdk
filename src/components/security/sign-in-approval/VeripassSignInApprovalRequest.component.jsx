@@ -15,7 +15,7 @@ import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 import { SignInApprovalService } from '@services';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { formatCountdown } from '@components/auth/access/shared/access-flow';
-import { accessThemeOf } from '@components/auth/access/shared/access-theme';
+import { accessThemeOf, floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { VeripassSecurityProof } from '@components/security/account/proof/VeripassSecurityProof.component';
 import { loadProofMethodsOf, useSecurityProof } from '@components/security/account/proof/useSecurityProof.hook';
@@ -266,7 +266,7 @@ export const SignInApprovalCard = ({
                   borderRadius: '12px',
                   border: isOn ? 0 : `1px solid ${colors.line || colors.hair}`,
                   backgroundColor: isOn ? colors.accent : colors.surface,
-                  color: isOn ? '#ffffff' : colors.ink,
+                  color: isOn ? colors.accentForeground : colors.ink,
                   font: 'inherit',
                   fontSize: 30,
                   fontWeight: 700,
@@ -395,7 +395,7 @@ export const VeripassSignInApprovalRequest = ({
             margin: '12px',
             fontFamily: 'inherit',
             position: 'relative',
-            backgroundColor: colors.surface,
+            ...floatingPaperOf(colors),
           },
         }}
       >

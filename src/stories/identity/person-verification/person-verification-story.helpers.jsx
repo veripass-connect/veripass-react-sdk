@@ -26,7 +26,7 @@ export const narrow = (parameters = {}) => ({ ...parameters, width: NARROW, view
 export const verificationDecorator = (Story, context) => (
   <MemoryRouter>
     <AuthProvider debug>
-      <div style={{ minHeight: '100vh', background: '#f1f4f8' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--veripass-ui-bg-page, #f1f4f8)' }}>
         <div style={{ width: context.parameters.width || WIDE, maxWidth: '100%', padding: context.parameters.padding ?? 24 }}>
           <Story />
         </div>

@@ -25,7 +25,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 import { useCountdown } from '../shared/useCountdown.hook';
 
 const VIEWS = Object.freeze({
@@ -56,7 +56,7 @@ const ofAddress = (name) => {
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `signInUrl`, `recoverUrl`.
  * @param {string} [props.locale='en']
- * @param {{ name?: string, logoSrc?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string }} [props.organization]
  * @param {string} [props.apiKey]
  * @param {string} [props.environment]
  * @param {string} [props.token] The token of the link. Read from `?token=` of the address when it is not given.
@@ -327,7 +327,7 @@ export const VeripassAccessNewPassword = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

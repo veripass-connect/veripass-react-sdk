@@ -20,7 +20,7 @@ export default {
   parameters: { layout: 'padded' },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '24px 0', background: '#f8fafc' }}>
+      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '24px 0', background: 'var(--veripass-ui-bg-page, #f8fafc)' }}>
         <Story />
       </div>
     ),

@@ -127,9 +127,11 @@ export const VeripassOrganizationVerificationStatus = ({
                 textTransform: 'none',
                 fontWeight: 700,
                 borderRadius: '8px',
-                backgroundColor: ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary,
-                color: ui?.theme?.brandPrimaryForeground || '#ffffff',
-                '&:hover': { backgroundColor: `${ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary}cc` },
+                backgroundColor: `var(--veripass-ui-accent, ${ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary})`,
+                color: `var(--veripass-ui-accent-fg, ${ui?.theme?.brandPrimaryForeground || '#ffffff'})`,
+                '&:hover': {
+                  backgroundColor: `var(--veripass-ui-accent, ${ui?.theme?.brandPrimary || THEME_COLORS.brandPrimary}cc)`,
+                },
               }}
             >
               {level === 'basic' ? copy.basicAction : copy.unverifiedAction}

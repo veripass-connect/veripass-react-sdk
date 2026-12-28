@@ -189,8 +189,8 @@ export const VeripassQuickUserBiometricsIdDocument = ({
     py: 1.25,
     borderRadius: '0.75rem',
     boxShadow: 'none',
-    backgroundColor: '#344898',
-    '&:hover': { backgroundColor: '#2a3a7d', boxShadow: '0 8px 24px rgba(52, 72, 152, 0.18)' },
+    backgroundColor: 'var(--veripass-ui-accent, #344898)',
+    '&:hover': { backgroundColor: 'var(--veripass-ui-accent, #2a3a7d)', boxShadow: '0 8px 24px rgba(52, 72, 152, 0.18)' },
   };
 
   return (
@@ -199,7 +199,10 @@ export const VeripassQuickUserBiometricsIdDocument = ({
         <section className="veripass-mb-0">
           {!identificationType && (
             <section className="passport-input">
-              <h4 className="veripass-text-center veripass-mb-1" style={{ fontWeight: 700, color: '#1f2937' }}>
+              <h4
+                className="veripass-text-center veripass-mb-1"
+                style={{ fontWeight: 700, color: 'var(--veripass-ui-text-primary, #1f2937)' }}
+              >
                 Choose your document type
               </h4>
               <p className="veripass-text-center veripass-text-muted veripass-mb-3" style={{ fontSize: '0.9375rem' }}>
@@ -232,7 +235,10 @@ export const VeripassQuickUserBiometricsIdDocument = ({
           {identificationType === 'national-id' && (
             <section className="national-id-input veripass-d-flex veripass-flex-column">
               <header className="veripass-d-flex veripass-justify-content-center veripass-align-items-center veripass-mb-2">
-                <h4 className="veripass-mb-0 veripass-me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
+                <h4
+                  className="veripass-mb-0 veripass-me-2"
+                  style={{ fontWeight: 700, color: 'var(--veripass-ui-text-primary, #1f2937)' }}
+                >
                   National identification
                 </h4>
                 <Button
@@ -243,9 +249,12 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                     textTransform: 'none',
                     fontWeight: 600,
                     borderRadius: '0.625rem',
-                    color: '#344898',
-                    borderColor: '#cbd5e1',
-                    '&:hover': { borderColor: '#344898', backgroundColor: '#eef1f7' },
+                    color: 'var(--veripass-ui-accent, #344898)',
+                    borderColor: 'var(--veripass-ui-border-strong, #cbd5e1)',
+                    '&:hover': {
+                      borderColor: 'var(--veripass-ui-accent, #344898)',
+                      backgroundColor: 'var(--veripass-ui-bg-hover, #eef1f7)',
+                    },
                   }}
                 >
                   Change
@@ -357,7 +366,10 @@ export const VeripassQuickUserBiometricsIdDocument = ({
           {identificationType === 'passport' && (
             <section className="passport-input veripass-d-flex veripass-flex-column">
               <header className="veripass-d-flex veripass-justify-content-center veripass-align-items-center veripass-mb-2">
-                <h4 className="veripass-mb-0 veripass-me-2" style={{ fontWeight: 700, color: '#1f2937' }}>
+                <h4
+                  className="veripass-mb-0 veripass-me-2"
+                  style={{ fontWeight: 700, color: 'var(--veripass-ui-text-primary, #1f2937)' }}
+                >
                   Passport
                 </h4>
                 <Button
@@ -368,9 +380,12 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                     textTransform: 'none',
                     fontWeight: 600,
                     borderRadius: '0.625rem',
-                    color: '#344898',
-                    borderColor: '#cbd5e1',
-                    '&:hover': { borderColor: '#344898', backgroundColor: '#eef1f7' },
+                    color: 'var(--veripass-ui-accent, #344898)',
+                    borderColor: 'var(--veripass-ui-border-strong, #cbd5e1)',
+                    '&:hover': {
+                      borderColor: 'var(--veripass-ui-accent, #344898)',
+                      backgroundColor: 'var(--veripass-ui-bg-hover, #eef1f7)',
+                    },
                   }}
                 >
                   Change
@@ -445,14 +460,18 @@ export const VeripassQuickUserBiometricsIdDocument = ({
                 px: 3,
                 borderRadius: '0.75rem',
                 boxShadow: 'none',
-                backgroundColor: !canSubmit() ? '#cbd5e1' : '#344898',
+                backgroundColor: !canSubmit()
+                  ? 'var(--veripass-ui-border-strong, #cbd5e1)'
+                  : 'var(--veripass-ui-accent, #344898)',
                 '&:hover': {
-                  backgroundColor: !canSubmit() ? '#cbd5e1' : '#2a3a7d',
+                  backgroundColor: !canSubmit()
+                    ? 'var(--veripass-ui-border-strong, #cbd5e1)'
+                    : 'var(--veripass-ui-accent, #2a3a7d)',
                   boxShadow: '0 8px 24px rgba(52, 72, 152, 0.18)',
                 },
                 '&.Mui-disabled': {
                   color: '#ffffff',
-                  backgroundColor: '#cbd5e1',
+                  backgroundColor: 'var(--veripass-ui-border-strong, #cbd5e1)',
                 },
               }}
             >

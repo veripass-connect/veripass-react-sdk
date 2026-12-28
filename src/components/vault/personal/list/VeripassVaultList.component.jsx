@@ -5,6 +5,7 @@ import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 
+import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 import { PeopleField, PeopleTabs } from '@components/user/user-management/shared/elements/VeripassPeopleElements.component';
@@ -57,7 +58,10 @@ export const VaultAddButton = ({ copy, colors, onAdd, onImport = null, sx = null
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
-          paper: { className: 'veripass', sx: { marginTop: '4px', borderRadius: '10px', fontFamily: 'inherit', minWidth: 200 } },
+          paper: {
+            className: 'veripass',
+            sx: { ...floatingPaperOf(colors), marginTop: '4px', borderRadius: '10px', fontFamily: 'inherit', minWidth: 200 },
+          },
         }}
       >
         <MenuItem onClick={() => choose(ITEM_KINDS.password)}>{copy.list.addPassword}</MenuItem>

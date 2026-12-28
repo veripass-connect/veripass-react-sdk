@@ -146,7 +146,7 @@ const ProgressBarContainer = styled('div')({
 
 const ProgressBarFill = styled('div')(({ $progress, $customTheme }) => ({
   height: '100%',
-  backgroundColor: $customTheme?.brandPrimary || '#111827',
+  backgroundColor: `var(--veripass-ui-accent, ${$customTheme?.brandPrimary || '#111827'})`,
   width: `${$progress}%`,
   transition: 'width 1s linear',
 }));

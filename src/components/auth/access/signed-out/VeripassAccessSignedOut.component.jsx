@@ -12,7 +12,7 @@ import {
   AccessStack,
   leaveTo,
 } from '../shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '../shared/shell/VeripassAccessShell.component';
 
 /**
  * Closes the session of the person and says so. Mounting it is what signs out.
@@ -21,7 +21,7 @@ import { VeripassAccessShell } from '../shared/shell/VeripassAccessShell.compone
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `signInUrl`.
  * @param {string} [props.locale='en']
- * @param {{ name?: string, logoSrc?: string }} [props.organization]
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string }} [props.organization]
  * @param {string} [props.signInUrl] Where "sign in again" leads. `/auth/login` by default.
  * @param {function(string, Event): void} [props.onNavigate] Called with `sign-in` instead of following the link.
  */
@@ -46,7 +46,7 @@ export const VeripassAccessSignedOut = ({
   return (
     <VeripassAccessShell
       heroImage={heroImage || ui?.heroImage}
-      logo={organization?.logoSrc || ui?.logo?.src}
+      logo={hostLogoOf({ organization, ui })}
       theme={ui?.theme}
       locale={locale}
       copy={ui?.copy}

@@ -206,6 +206,8 @@
   --veripass-ui-border: var(--ll-border, #283142);
   --veripass-ui-border-strong: var(--ll-border-strong, #36405a);
   --veripass-ui-link: var(--ll-link, #8fb0ff);
+  --veripass-ui-accent: var(--ll-link, #8fb0ff);
+  --veripass-ui-accent-fg: var(--ll-bg-page, #0f141c);
   --veripass-ui-danger: #fda4af;
   --veripass-ui-danger-line: #f43f5e;
   --veripass-ui-error-bg: rgba(244, 63, 94, 0.14);
@@ -216,6 +218,39 @@
   --veripass-ui-info-fg: #cbd5e1;
   --veripass-ui-done-bg: rgba(20, 184, 166, 0.14);
   --veripass-ui-done-fg: #5eead4;
+}
+
+/* Fields that take their colours from Material UI. The theme of the host does not reach the SDK, so in dark they would
+   keep dark letters: a component marks its root with veripass-fields and they take the dark scale. */
+[data-bs-theme="dark"] .veripass-fields {
+  color: var(--veripass-ui-text-primary);
+}
+
+[data-bs-theme="dark"] .veripass-fields .MuiInputBase-root,
+[data-bs-theme="dark"] .veripass-fields .MuiAlert-message {
+  color: var(--veripass-ui-text-primary);
+}
+
+[data-bs-theme="dark"] .veripass-fields .MuiInputBase-input.Mui-disabled {
+  -webkit-text-fill-color: var(--veripass-ui-text-disabled);
+}
+
+[data-bs-theme="dark"] .veripass-fields .MuiOutlinedInput-notchedOutline {
+  border-color: var(--veripass-ui-border-strong);
+}
+
+[data-bs-theme="dark"] .veripass-fields :is(.MuiInputLabel-root, .MuiFormHelperText-root, .MuiFormLabel-asterisk):not(.Mui-error),
+[data-bs-theme="dark"] .veripass-fields :is(.MuiInputAdornment-root, .MuiInputAdornment-root .MuiTypography-root, .MuiSelect-icon, .MuiAutocomplete-popupIndicator, .MuiSvgIcon-colorAction),
+[data-bs-theme="dark"] .veripass-fields .MuiTypography-colorTextSecondary {
+  color: var(--veripass-ui-text-secondary);
+}
+
+[data-bs-theme="dark"] .veripass-fields .MuiInputLabel-root.Mui-focused:not(.Mui-error) {
+  color: var(--veripass-ui-link);
+}
+
+[data-bs-theme="dark"] .veripass-fields .Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline {
+  border-color: var(--veripass-ui-link);
 }
 
 .veripass-bg-surface {

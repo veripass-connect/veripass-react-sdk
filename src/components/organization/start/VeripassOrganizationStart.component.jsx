@@ -25,7 +25,7 @@ import {
   AccessStack,
   leaveTo,
 } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
-import { VeripassAccessShell } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
+import { VeripassAccessShell, hostLogoOf } from '@components/auth/access/shared/shell/VeripassAccessShell.component';
 
 import {
   JOIN_REASONS,
@@ -70,7 +70,7 @@ const HOST_FALLBACK = 'Veripass';
  * @param {Object} props
  * @param {Object} [props.ui] `logo`, `heroImage`, `theme`, `copy`, `loginUrl`, `defaultAction` (`join`, `create`, `solo`), `defaultCreateApp`.
  * @param {string} [props.locale='en'] Language of the texts (`en`, `es`).
- * @param {{ name?: string, logoSrc?: string }} [props.organization] The product that mounts the screen.
+ * @param {{ name?: string, logoSrc?: string, logoOnDarkSrc?: string }} [props.organization] The product that mounts the screen.
  * @param {Object} [props.user] The signed-in person; the one of `useAuth()` when it is not given.
  * @param {'host'|'developer'} [props.mode='host'] `developer` asks for a first application when creating.
  * @param {string} [props.apiKey]
@@ -765,7 +765,7 @@ export const VeripassOrganizationStart = ({
   };
 
   return (
-    <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo || organization?.logoSrc || null} theme={ui?.theme}>
+    <VeripassAccessShell heroImage={ui?.heroImage} logo={ui?.logo || hostLogoOf({ organization })} theme={ui?.theme}>
       <Box ref={bodyRef} className="veripass-d-flex veripass-flex-column" sx={{ gap: '20px' }}>
         {(views[view] || renderHub)()}
       </Box>

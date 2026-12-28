@@ -3,6 +3,8 @@ import { Autocomplete, Box, Chip, TextField } from '@mui/material';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
+import { floatingPaperOf } from '../access-theme';
+
 const fieldStyleOf = (colors, isMultiple) => ({
   '& .MuiOutlinedInput-root': {
     minHeight: 46,
@@ -32,8 +34,7 @@ const listStyleOf = (colors) => ({
       border: `1px solid ${colors.hair}`,
       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.16)',
       fontFamily: 'inherit',
-      backgroundColor: colors.surface,
-      color: colors.ink,
+      ...floatingPaperOf(colors),
       '& .MuiAutocomplete-option': { minHeight: 40, fontSize: 14, color: colors.ink },
       '& .MuiAutocomplete-option.Mui-focused': { backgroundColor: 'var(--veripass-ui-bg-hover, rgba(0, 0, 0, 0.04))' },
       '& .MuiAutocomplete-noOptions': { fontSize: 14, color: colors.soft },

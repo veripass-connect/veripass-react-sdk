@@ -252,7 +252,7 @@ const DataTab = ({ team, draft, setDraft, error, isReadOnly, look, onDelete }) =
         hint={copy.record.slugHint}
         colors={colors}
         InputProps={{ readOnly: true }}
-        sx={{ '& .MuiOutlinedInput-root': { backgroundColor: colors.subtle } }}
+        sx={{ '&& .MuiOutlinedInput-root': { backgroundColor: colors.subtle } }}
       />
       <PeopleField
         label={copy.record.description}

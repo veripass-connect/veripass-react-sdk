@@ -20,7 +20,7 @@ export const PHONE = 375;
 export const peopleDecorator = (Story, context) => (
   <MemoryRouter initialEntries={[context.parameters.path || '/']}>
     <AuthProvider debug>
-      <div style={{ minHeight: '100vh', background: '#f1f4f8' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--veripass-ui-bg-page, #f1f4f8)' }}>
         <div style={{ width: context.parameters.width || 'auto', maxWidth: '100%' }}>
           <Story />
         </div>

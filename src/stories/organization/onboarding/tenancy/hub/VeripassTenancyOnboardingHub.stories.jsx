@@ -29,7 +29,7 @@ const mockUpdateOnAction = (e) => {
 };
 
 const Template = (args) => (
-  <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px', backgroundColor: '#fff' }}>
+  <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px', backgroundColor: 'var(--veripass-ui-bg-surface, #fff)' }}>
     <VeripassTenancyOnboardingHub {...args} itemOnAction={mockItemOnAction} updateOnAction={mockUpdateOnAction} />
   </div>
 );

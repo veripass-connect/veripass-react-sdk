@@ -12,16 +12,39 @@ const FONT_FAMILY = 'Karla, system-ui, sans-serif';
 const HERO_SHADE = 'linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0))';
 const LOGO_HEIGHT = 32;
 
-/** The logo as an image: an address, the `{ src, height }` of `ui.logo`, or a node the host drew. */
-const logoNodeOf = (logo) => {
+/** The logo a host gave through its organization or through `ui.logo`, with the one for a dark ground when there is one. */
+export const hostLogoOf = ({ organization = null, ui = null } = {}) => ({
+  src: organization?.logoSrc || ui?.logo?.src || '',
+  srcOnDark: organization?.logoOnDarkSrc || ui?.logo?.srcOnDark || '',
+});
+
+/**
+ * The logo as an image: an address, the `{ src, srcOnDark, height }` of `ui.logo`, or a node the host drew. `srcOnDark`
+ * replaces it in the host's dark mode; without one the same image is drawn on both grounds. Over the cover, which is the
+ * same picture in both modes, the logo does not change either (`isOnCover`).
+ */
+const logoNodeOf = (logo, { isOnCover = false } = {}) => {
   if (React.isValidElement(logo)) {
     return logo;
   }
 
   const source = typeof logo === 'string' ? logo : logo?.src;
 
+  if (source && logo?.srcOnDark && !isOnCover) {
+    return (
+      <>
+        <img className="veripass-logo-on-light" src={source} alt="" height={logo.height || LOGO_HEIGHT} />
+        <img className="veripass-logo-on-dark" src={logo.srcOnDark} alt="" height={logo.height || LOGO_HEIGHT} />
+      </>
+    );
+  }
+
   if (source) {
     return <img src={source} alt="" height={logo?.height || LOGO_HEIGHT} />;
+  }
+
+  if (isOnCover) {
+    return <img src={veripassLogo} alt="" height={logo?.height || LOGO_HEIGHT} />;
   }
 
   return <VeripassLogo height={logo?.height || LOGO_HEIGHT} alt="" />;
@@ -43,7 +66,7 @@ const VeripassLogo = ({ height, alt }) => (
  * @param {Object} props
  * @param {{ src: string, alt?: string, title?: string, subtitle?: string, logo?: string|Object|React.ReactNode }} [props.heroImage] Cover of
  *   the host. `logo` is the one drawn over the cover, which does not change with the theme; `props.logo` when there is none.
- * @param {string|{ src: string, height?: number }|React.ReactNode} [props.logo] Logo of the host; the one of Veripass when there is none.
+ * @param {string|{ src: string, srcOnDark?: string, height?: number }|React.ReactNode} [props.logo] Logo of the host; the one of Veripass when there is none.
  * @param {Object} [props.theme] `ui.theme` of the host.
  * @param {string} [props.locale='en'] Language of the footer (`en`, `es`, `zh`).
  * @param {Object} [props.copy] `ui.copy` of the host: `common.poweredBy` replaces the footer text.
@@ -53,8 +76,7 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
   const colors = accessThemeOf(theme);
   const poweredBy = accessCopyOf({ locale, copy }).common.poweredBy;
   const hasHero = Boolean(heroImage?.src);
-  const logoNode = logoNodeOf(logo);
-  const heroLogoNode = heroImage?.logo ? logoNodeOf(heroImage.logo) : logoNode;
+  const heroLogo = heroImage?.logo || logo;
 
   return (
     <Box
@@ -96,7 +118,7 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
             style={{ objectFit: 'cover', position: 'absolute', inset: 0 }}
           />
           <Box className="veripass-position-absolute" sx={{ top: 24, left: 24 }}>
-            {heroLogoNode}
+            {logoNodeOf(heroLogo, { isOnCover: true })}
           </Box>
           {(heroImage.title || heroImage.subtitle) && (
             <Box
@@ -120,7 +142,7 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
       )}
 
       <Box component="main" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: { xs: 'block', md: hasHero ? 'none' : 'block' }, padding: '28px 24px 0' }}>{logoNode}</Box>
+        <Box sx={{ display: { xs: 'block', md: hasHero ? 'none' : 'block' }, padding: '28px 24px 0' }}>{logoNodeOf(logo)}</Box>
         <Box
           className="veripass-d-flex veripass-justify-content-center"
           sx={{ flex: 1, alignItems: { xs: 'flex-start', md: 'center' }, padding: { xs: '32px 24px 0', md: '16px 40px 0' } }}

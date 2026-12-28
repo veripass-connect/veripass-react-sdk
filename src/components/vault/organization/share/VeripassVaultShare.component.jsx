@@ -104,7 +104,14 @@ export const VeripassVaultShare = ({ isOpen, entries, vaults, initialVaultId = '
       )}
       <Box>
         <FormControlLabel
-          control={<Checkbox checked={removeAfter} onChange={(event) => setRemoveAfter(event.target.checked)} size="small" />}
+          control={
+            <Checkbox
+              checked={removeAfter}
+              onChange={(event) => setRemoveAfter(event.target.checked)}
+              size="small"
+              sx={{ color: colors.soft, '&.Mui-checked': { color: colors.accent } }}
+            />
+          }
           label={copy.share.removeAfter}
           sx={{ '& .MuiFormControlLabel-label': { fontSize: 14, fontFamily: 'inherit' } }}
         />

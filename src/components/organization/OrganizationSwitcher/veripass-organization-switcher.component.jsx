@@ -11,7 +11,7 @@ import { useAuth, useAdminContext } from '@hooks/useAuth.hook';
 import { useOrganizationSwitch } from '@hooks/useOrganizationSwitch.hook';
 import OrganizationApplicationService from '@services/organization/relationships/organization-application/organization-application.service';
 import { fill } from '@components/auth/access/shared/access.copy';
-import { accessThemeOf } from '@components/auth/access/shared/access-theme';
+import { accessThemeOf, floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { AccessNotice, leaveTo } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import {
   OrganizationChoice,
@@ -466,9 +466,8 @@ export const VeripassOrganizationSwitcher = ({
               gap: '8px',
               border: `1px solid ${colors.hair}`,
               borderRadius: '12px',
-              backgroundColor: colors.surface,
+              ...floatingPaperOf(colors),
               boxShadow: POPOVER_SHADOW,
-              color: colors.ink,
               '--veripass-font': FONT_FAMILY,
               fontFamily: FONT_FAMILY,
             },

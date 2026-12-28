@@ -6,6 +6,9 @@
 export const THEME_COLORS = {
   brandPrimary: '#3A2E4F', // SDK brand (kept; override to Veripass blue #193796 if desired)
   brandPrimaryDark: '#2D243E',
+  action: 'var(--veripass-ui-accent, #3A2E4F)', // What a main button is filled with
+  actionHover: 'var(--veripass-ui-accent, #2D243E)',
+  actionForeground: 'var(--veripass-ui-accent-fg, #ffffff)',
   veripassBrand: '#101C42', // Veripass's own identity color (its panels inside a host keep it)
   success: '#30BBB7',
   successDark: '#299E9C',
@@ -119,5 +122,5 @@ export const PANEL_LEAD_SX = {
   fontFamily: PANEL_TEXT_FONT,
   fontSize: 14,
   lineHeight: '21px',
-  color: 'var(--veripass-ui-text-tertiary, #98a6ad)',
+  color: 'var(--veripass-ui-text-tertiary, #5b6472)',
 };

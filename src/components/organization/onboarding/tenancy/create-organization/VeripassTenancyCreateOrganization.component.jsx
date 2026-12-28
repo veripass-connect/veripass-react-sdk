@@ -227,7 +227,7 @@ function VeripassTenancyCreateOrganizationComponent({
   };
 
   return (
-    <section className="veripass-container-fluid veripass-w-100 veripass-p-0">
+    <section className="veripass-fields veripass-container-fluid veripass-w-100 veripass-p-0">
       {ui.showHeader !== false && (
         <header style={{ marginBottom: ui.compact ? 20 : 24, textAlign: 'left' }}>
           {ui.showTitle !== false && (
