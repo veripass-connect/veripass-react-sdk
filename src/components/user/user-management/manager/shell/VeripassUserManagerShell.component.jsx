@@ -1,10 +1,22 @@
 import React from 'react';
 import { Box } from '@mui/material';
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
+import ArrowOutwardOutlinedIcon from '@mui/icons-material/ArrowOutwardOutlined';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
+import DataObjectOutlinedIcon from '@mui/icons-material/DataObjectOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
+import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 
-import { PANEL_TITLE_SX } from '@constants/theme';
+import { PANEL_CONTAINER, PANEL_SECTION_TITLE_SX } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import {
@@ -22,51 +34,147 @@ import {
   PeopleCardHeading,
   PeopleEmpty,
   PeopleFormActions,
-  PeopleSmallTitle,
-  PeopleVerificationMark,
 } from '../../shared/elements/VeripassPeopleElements.component';
-import { LOAD_STATES, SAVE_OUTCOMES } from '../../shared/people-flow';
-import { NAVIGATION_TARGETS, SECTION_GROUPS, SECTION_KEYS } from '../user-manager-flow';
+import { LOAD_STATES, SAVE_OUTCOMES, VERIFICATION_LEVELS } from '../../shared/people-flow';
+import { STEP_STATES, useUserVerification } from '../sections/verification/useUserVerification.hook';
+import { NAVIGATION_TARGETS, SECTION_GROUPS, SECTION_KEYS, USER_SECTIONS } from '../user-manager-flow';
+import { PANEL_TONES } from './VeripassUserPanelElements.component';
+import { panelStyleOf } from './panel-style';
 
-const PAGE_WIDTH = 1076;
-const NAVIGATION_WIDTH = 190;
-const AVATAR_SIZE = 40;
+const PAGE_WIDTH = 1120;
+const NAVIGATION_WIDTH = 228;
+const RING_SIZE = 84;
+const RING_RADIUS = 39;
+// Three arcs with a gap between them: the length of one and of the whole ring.
+const RING_DASH = '70 175';
+const RING_TURNS = [-84, 36, 156];
+const STATE_SX = { padding: '32px', [PEOPLE_NARROW]: { padding: '16px' } };
+/** Under this measure the menu becomes a field to pick the section from. */
+const SHELL_NARROW = '@container veripass-security (max-width: 720px)';
 
-const groupOf = (section) => SECTION_GROUPS.find((group) => group.sections.includes(section));
+const SECTION_ICONS = Object.freeze({
+  [USER_SECTIONS.overview]: HomeOutlinedIcon,
+  [USER_SECTIONS.profile]: PersonOutlineOutlinedIcon,
+  [USER_SECTIONS.identity]: BadgeOutlinedIcon,
+  [USER_SECTIONS.information]: ArticleOutlinedIcon,
+  [USER_SECTIONS.accessMap]: ApartmentOutlinedIcon,
+  [USER_SECTIONS.security]: LockOutlinedIcon,
+  [USER_SECTIONS.biometrics]: VerifiedUserOutlinedIcon,
+  [USER_SECTIONS.contracts]: DescriptionOutlinedIcon,
+  [USER_SECTIONS.sensitive]: VisibilityOffOutlinedIcon,
+  [USER_SECTIONS.logs]: ScheduleOutlinedIcon,
+  [USER_SECTIONS.metadata]: DataObjectOutlinedIcon,
+  [USER_SECTIONS.settings]: TuneOutlinedIcon,
+});
+
+const LEVEL_LOOKS = Object.freeze({
+  [VERIFICATION_LEVELS.verified]: { text: 'verified', tone: 'done' },
+  [VERIFICATION_LEVELS.identified]: { text: 'identified', tone: 'warn' },
+  [VERIFICATION_LEVELS.none]: { text: 'none', tone: '' },
+});
+
+const ringColorOf = (step, colors) => {
+  if (step.state === STEP_STATES.ready) {
+    return PANEL_TONES.done;
+  }
+
+  return step.detail === 'documentRecorded' ? PANEL_TONES.warn : colors.line;
+};
+
+/** The person inside a ring of three arcs: their data, their document and their face, each in the colour of its state. */
+const VerificationRing = ({ account, name, look }) => {
+  const { copy, colors } = look;
+  const { steps } = useUserVerification({ account });
+  const done = steps.filter((step) => step.state === STEP_STATES.ready).length;
+  const center = RING_SIZE / 2;
+
+  return (
+    <Box sx={{ position: 'relative', width: RING_SIZE, height: RING_SIZE, flex: 'none' }}>
+      <svg
+        role="img"
+        aria-label={fill(copy.shell.ring, { done, total: steps.length })}
+        width={RING_SIZE}
+        height={RING_SIZE}
+        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+        fill="none"
+        strokeWidth="4"
+        strokeLinecap="round"
+      >
+        {steps.map((step, index) => (
+          <circle
+            key={step.key}
+            cx={center}
+            cy={center}
+            r={RING_RADIUS}
+            strokeDasharray={RING_DASH}
+            transform={`rotate(${RING_TURNS[index]} ${center} ${center})`}
+            style={{ stroke: ringColorOf(step, colors) }}
+          />
+        ))}
+      </svg>
+      <Box sx={{ position: 'absolute', inset: '9px' }}>
+        <PeopleAvatar
+          name={name}
+          id={account.account.id}
+          src={account.account.profile?.profile_ui_settings?.profile_picture_url || ''}
+          size={RING_SIZE - 18}
+          colors={colors}
+        />
+      </Box>
+    </Box>
+  );
+};
 
 const Header = ({ account, look, personalPortalUrl }) => {
   const { copy, colors } = look;
   const name = account.name || copy.shell.nameless;
+  const level = LEVEL_LOOKS[account.level];
 
   return (
-    <PeopleCard
-      colors={colors}
+    <Box
       component="header"
+      className="veripass-d-flex veripass-align-items-center"
       sx={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: '12px',
-        padding: '12px 14px',
-        [PEOPLE_NARROW]: { flexWrap: 'wrap', padding: '10px 12px' },
+        gap: '20px',
+        padding: '28px 32px',
+        borderBottom: `1px solid ${colors.hair}`,
+        [SHELL_NARROW]: { flexWrap: 'wrap', gap: '16px', padding: '20px 16px' },
       }}
     >
-      <PeopleAvatar
-        name={name}
-        id={account.account.id}
-        src={account.account.profile?.profile_ui_settings?.profile_picture_url || ''}
-        size={AVATAR_SIZE}
-        colors={colors}
-      />
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="h2" sx={PANEL_TITLE_SX}>
+      <VerificationRing account={account} name={name} look={look} />
+      <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 180, gap: '3px' }}>
+        <Box
+          component="h2"
+          sx={{
+            ...PANEL_SECTION_TITLE_SX,
+            fontSize: 24,
+            lineHeight: '30px',
+            letterSpacing: '-0.01em',
+            color: colors.ink,
+            overflowWrap: 'anywhere',
+            [SHELL_NARROW]: { fontSize: 21, lineHeight: '27px' },
+          }}
+        >
           {name}
         </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
+        <Box
+          component="span"
+          sx={{
+            fontSize: 15,
+            lineHeight: '22px',
+            color: colors.soft,
+            overflowWrap: 'anywhere',
+            [SHELL_NARROW]: { fontSize: 14, lineHeight: '20px' },
+          }}
+        >
           {account.account.profile?.primary_email_address}
         </Box>
-      </Box>
-      <Box sx={{ flex: 'none', [PEOPLE_NARROW]: { display: 'none' } }}>
-        <PeopleVerificationMark level={account.level} copy={copy} colors={colors} />
+        <Box
+          component="span"
+          sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, color: PANEL_TONES[level?.tone] || colors.soft }}
+        >
+          {copy.verification[level?.text]}
+        </Box>
       </Box>
       {personalPortalUrl && (
         <PeopleButton
@@ -76,13 +184,60 @@ const Header = ({ account, look, personalPortalUrl }) => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={copy.shell.personalPortalLabel}
-          lead={<OpenInNewOutlinedIcon sx={{ fontSize: 16 }} />}
-          sx={{ flex: 'none', [PEOPLE_NARROW]: { width: '100%' } }}
+          sx={{
+            height: 44,
+            padding: '0 16px',
+            borderRadius: '8px',
+            fontSize: 14,
+            gap: '8px',
+            [SHELL_NARROW]: { width: '100%' },
+          }}
         >
           {copy.shell.personalPortal}
+          <ArrowOutwardOutlinedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
         </PeopleButton>
       )}
-    </PeopleCard>
+    </Box>
+  );
+};
+
+const NavigationItem = ({ section, isCurrent, onSection, look }) => {
+  const { copy, colors } = look;
+  const Icon = SECTION_ICONS[section];
+  const selected = 'var(--veripass-ui-bg-selected, #e6e9f2)';
+
+  return (
+    <Box
+      component="a"
+      href={`#${section}`}
+      aria-current={isCurrent ? 'page' : undefined}
+      className="veripass-d-flex veripass-align-items-center"
+      onClick={(event) => {
+        event.preventDefault();
+        onSection(section);
+      }}
+      sx={{
+        gap: '11px',
+        minHeight: 38,
+        padding: '6px 11px',
+        borderRadius: '8px',
+        textDecoration: 'none',
+        backgroundColor: isCurrent ? selected : 'transparent',
+        fontFamily: 'inherit',
+        fontSize: 14,
+        lineHeight: '20px',
+        fontWeight: isCurrent ? 700 : 500,
+        color: isCurrent ? colors.ink : colors.soft,
+        '&:hover': {
+          backgroundColor: isCurrent ? selected : 'var(--veripass-ui-bg-hover, #eff1f6)',
+          color: colors.ink,
+        },
+        '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
+      }}
+    >
+      <Icon aria-hidden="true" sx={{ flex: 'none', fontSize: 18 }} />
+      <span>{copy.sections[section]}</span>
+    </Box>
   );
 };
 
@@ -93,57 +248,30 @@ const Navigation = ({ section, onSection, look }) => {
     <Box
       component="nav"
       aria-label={copy.shell.navigation}
-      className="veripass-flex-column"
       sx={{
         // Not the `veripass-d-flex` class: it is `!important` and would keep the list on a narrow screen.
         display: 'flex',
+        flexDirection: 'column',
+        gap: '18px',
         width: NAVIGATION_WIDTH,
         flex: 'none',
-        gap: '12px',
-        [PEOPLE_NARROW]: { display: 'none' },
+        padding: '20px 12px 28px',
+        borderRight: `1px solid ${colors.hair}`,
+        backgroundColor: `var(--veripass-panel-menu, ${colors.subtle})`,
+        [SHELL_NARROW]: { display: 'none' },
       }}
     >
       {SECTION_GROUPS.map((group) => (
-        <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
-          <Box sx={{ padding: '0 10px 4px' }}>
-            <PeopleSmallTitle colors={colors} as="h2">
-              {copy.groups[group.key]}
-            </PeopleSmallTitle>
-          </Box>
-          {group.sections.map((key) => {
-            const isCurrent = key === section;
-
-            return (
-              <Box
-                key={key}
-                component="a"
-                href={`#${key}`}
-                aria-current={isCurrent ? 'page' : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onSection(key);
-                }}
-                sx={{
-                  padding: '5px 10px',
-                  borderRadius: '6px',
-                  textDecoration: 'none',
-                  backgroundColor: isCurrent ? 'var(--veripass-ui-bg-selected, #e6eaf1)' : 'transparent',
-                  fontFamily: 'inherit',
-                  fontSize: 13,
-                  lineHeight: '18px',
-                  fontWeight: isCurrent ? 700 : 500,
-                  color: colors.ink,
-                  '&:hover': {
-                    backgroundColor: isCurrent ? 'var(--veripass-ui-bg-selected, #e6eaf1)' : colors.tint,
-                    color: colors.ink,
-                  },
-                  '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
-                }}
-              >
-                {copy.sections[key]}
-              </Box>
-            );
-          })}
+        <Box
+          key={group.key}
+          role="group"
+          aria-label={copy.groups[group.key]}
+          className="veripass-d-flex veripass-flex-column"
+          sx={{ gap: '2px' }}
+        >
+          {group.sections.map((key) => (
+            <NavigationItem key={key} section={key} isCurrent={key === section} onSection={onSection} look={look} />
+          ))}
         </Box>
       ))}
     </Box>
@@ -154,7 +282,7 @@ const SectionPicker = ({ section, onSection, look }) => {
   const { copy, colors } = look;
 
   return (
-    <Box sx={{ display: 'none', [PEOPLE_NARROW]: { display: 'block' } }}>
+    <Box sx={{ display: 'none', padding: '20px 16px 0', [SHELL_NARROW]: { display: 'block' } }}>
       <PeopleAutocomplete
         disableClearable
         label={copy.shell.sectionPicker}
@@ -162,7 +290,6 @@ const SectionPicker = ({ section, onSection, look }) => {
         value={section}
         colors={colors}
         copy={copy}
-        groupBy={(key) => copy.groups[groupOf(key).key]}
         getOptionLabel={(key) => copy.sections[key]}
         onChange={(event, key) => onSection(key)}
       />
@@ -171,9 +298,9 @@ const SectionPicker = ({ section, onSection, look }) => {
 };
 
 /**
- * The frame every section of an account is drawn in: who the account belongs to, the sections to
- * go to (a list at the left; a field to pick from when narrow) and the section itself. Before the
- * account arrives it says so; an account the person cannot see says that and nothing else.
+ * The panel an account is drawn in, one surface: who the account belongs to, the sections to go to
+ * (a menu at the left; a field to pick from when narrow) and the section itself. Before the account
+ * arrives it says so; an account the person cannot see says that and nothing else.
  *
  * @component
  * @param {Object} props
@@ -184,6 +311,7 @@ const SectionPicker = ({ section, onSection, look }) => {
  * @param {boolean} props.isFramed Draws the page behind.
  * @param {Function} [props.onNavigate] The host's way to its own pages. Without it "Back to the list" is not drawn.
  * @param {string} props.userId
+ * @param {Object} [props.card] The look the host gives the panel: see `panelStyleOf`.
  * @param {string} [props.personalPortalUrl] The person's own portal, or '' when it is not offered.
  */
 export const VeripassUserManagerShell = ({
@@ -194,6 +322,7 @@ export const VeripassUserManagerShell = ({
   isFramed,
   onNavigate = null,
   userId,
+  card = null,
   personalPortalUrl = '',
   children,
 }) => {
@@ -202,13 +331,34 @@ export const VeripassUserManagerShell = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed}>
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '14px', maxWidth: PAGE_WIDTH }}>
-        {account.state === LOAD_STATES.loading && <SecurityLoading label={copy.shell.loading} colors={colors} rows={4} />}
+      <Box
+        sx={{
+          maxWidth: PAGE_WIDTH,
+          margin: '0 auto',
+          overflow: 'hidden',
+          border: `1px solid ${colors.hair}`,
+          backgroundColor: colors.surface,
+          color: colors.ink,
+          ...panelStyleOf(card),
+        }}
+      >
+        {account.state === LOAD_STATES.loading && (
+          <Box sx={STATE_SX}>
+            <SecurityLoading label={copy.shell.loading} colors={colors} rows={4} />
+          </Box>
+        )}
         {account.state === LOAD_STATES.failed && (
-          <SecurityFailure message={copy.shell.failed} retryLabel={copy.common.retry} onRetry={account.reload} colors={colors} />
+          <Box sx={STATE_SX}>
+            <SecurityFailure
+              message={copy.shell.failed}
+              retryLabel={copy.common.retry}
+              onRetry={account.reload}
+              colors={colors}
+            />
+          </Box>
         )}
         {isHidden && (
-          <PeopleCard colors={colors}>
+          <Box sx={STATE_SX}>
             <PeopleEmpty
               icon={BlockOutlinedIcon}
               tone="block"
@@ -227,28 +377,31 @@ export const VeripassUserManagerShell = ({
                 )
               }
             />
-          </PeopleCard>
+          </Box>
         )}
         {account.state === LOAD_STATES.ready && (
           <>
             <Header account={account} look={look} personalPortalUrl={personalPortalUrl} />
-            <Box
-              className="veripass-d-flex"
-              sx={{
-                gap: '20px',
-                alignItems: 'flex-start',
-                [PEOPLE_NARROW]: { flexDirection: 'column', gap: '12px', alignItems: 'stretch' },
-              }}
-            >
+            <Box sx={{ display: 'flex', alignItems: 'stretch', [SHELL_NARROW]: { flexDirection: 'column' } }}>
               <Navigation section={section} onSection={onSection} look={look} />
               <SectionPicker section={section} onSection={onSection} look={look} />
               <Box
                 component="main"
                 aria-label={copy.sections[section]}
-                className="veripass-d-flex veripass-flex-column"
-                sx={{ flex: 1, minWidth: 0, gap: '10px' }}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  minHeight: 560,
+                  padding: '28px 32px 36px',
+                  [SHELL_NARROW]: { padding: '20px 16px 28px' },
+                }}
               >
-                {children}
+                <Box
+                  className="veripass-d-flex veripass-flex-column"
+                  sx={{ gap: '28px', containerType: 'inline-size', containerName: PANEL_CONTAINER }}
+                >
+                  {children}
+                </Box>
               </Box>
             </Box>
           </>

@@ -11,7 +11,8 @@ import {
   PeopleSwitchRow,
 } from '../../../shared/elements/VeripassPeopleElements.component';
 import { failureTextOf } from '../../shell/VeripassUserManagerShell.component';
-import { ACCOUNT_LANGUAGES } from '../../user-manager-flow';
+import { PanelSectionHeading } from '../../shell/VeripassUserPanelElements.component';
+import { ACCOUNT_LANGUAGES, USER_SECTIONS } from '../../user-manager-flow';
 import { useUserPreferences } from './useUserPreferences.hook';
 
 const LANGUAGE_WIDTH = 320;
@@ -34,6 +35,7 @@ export const VeripassUserPreferences = ({ account, look }) => {
 
   return (
     <>
+      <PanelSectionHeading section={USER_SECTIONS.settings} account={account} look={look} />
       {failure && <AccessNotice tone="error">{failure}</AccessNotice>}
       <PeopleCard colors={colors} aria-label={copy.preferences.languageTitle}>
         <PeopleCardHeading title={copy.preferences.languageTitle} colors={colors} />
@@ -55,7 +57,7 @@ export const VeripassUserPreferences = ({ account, look }) => {
       </PeopleCard>
       <PeopleCard colors={colors} aria-label={copy.preferences.noticesTitle}>
         <PeopleCardHeading title={copy.preferences.noticesTitle} lead={copy.preferences.noticesLead} colors={colors} />
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
           {preferences.notices.map((notice) => (
             <PeopleSwitchRow
               key={notice.key}

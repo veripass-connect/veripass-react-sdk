@@ -6,6 +6,7 @@ import GppGoodOutlinedIcon from '@mui/icons-material/GppGoodOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
+import { IN_PANEL, PANEL_BLOCK_TITLE_SX } from '@constants/theme';
 import { SECURITY_FONT, SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
 import { VERIFICATION_LEVELS, avatarHueOf, personInitialsOf } from '../people-flow';
@@ -156,7 +157,7 @@ export const PeoplePerson = ({ person, size = 28, isMuted = false, fallbackName 
   </Box>
 );
 
-/** A white block of a page. */
+/** A white block of a page. Inside a panel, which already is the surface, only its content is drawn. */
 export const PeopleCard = React.forwardRef(({ children, colors, sx = null, ...props }, ref) => (
   <Box
     ref={ref}
@@ -172,6 +173,7 @@ export const PeopleCard = React.forwardRef(({ children, colors, sx = null, ...pr
       backgroundColor: colors.surface,
       minWidth: 0,
       ...sx,
+      [IN_PANEL]: { gap: '14px', padding: 0, border: 0, borderRadius: 0, backgroundColor: 'transparent' },
     }}
     {...props}
   >
@@ -184,11 +186,31 @@ PeopleCard.displayName = 'PeopleCard';
 export const PeopleCardHeading = ({ title, lead = '', action = null, colors, id = undefined, as = 'h2' }) => (
   <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '10px', [PEOPLE_NARROW]: { flexWrap: 'wrap' } }}>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Box component={as} id={id} sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
+      <Box
+        component={as}
+        id={id}
+        sx={{
+          margin: 0,
+          fontSize: 15,
+          lineHeight: '20px',
+          fontWeight: 700,
+          color: colors.ink,
+          [IN_PANEL]: PANEL_BLOCK_TITLE_SX,
+        }}
+      >
         {title}
       </Box>
       {lead && (
-        <Box component="p" sx={{ margin: '2px 0 0', fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+        <Box
+          component="p"
+          sx={{
+            margin: '2px 0 0',
+            fontSize: 13,
+            lineHeight: '18px',
+            color: colors.soft,
+            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+          }}
+        >
           {lead}
         </Box>
       )}
@@ -214,6 +236,7 @@ export const PeopleSmallTitle = ({ children, colors, as = 'h2', id = undefined }
       letterSpacing: '0.04em',
       textTransform: 'uppercase',
       color: colors.soft,
+      [IN_PANEL]: { ...PANEL_BLOCK_TITLE_SX, letterSpacing: 'normal', textTransform: 'none', color: colors.ink },
     }}
   >
     {children}
@@ -663,13 +686,23 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       gap: '10px 16px',
       margin: 0,
+      [IN_PANEL]: { gap: '16px 32px' },
       [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
       [PEOPLE_DIALOG_NARROW]: { gridTemplateColumns: '1fr' },
     }}
   >
     {facts.map((fact) => (
       <Box key={fact.key || fact.label} className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px', minWidth: 0 }}>
-        <Box component="dt" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 400, color: colors.soft }}>
+        <Box
+          component="dt"
+          sx={{
+            fontSize: 12,
+            lineHeight: '16px',
+            fontWeight: 400,
+            color: colors.soft,
+            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+          }}
+        >
           {fact.label}
         </Box>
         <Box
@@ -680,6 +713,7 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
             lineHeight: '18px',
             color: fact.value ? colors.ink : colors.soft,
             overflowWrap: 'anywhere',
+            [IN_PANEL]: { fontSize: 15, lineHeight: '22px', fontWeight: fact.value ? 600 : 400 },
           }}
         >
           {fact.value || emptyText}
@@ -750,13 +784,37 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
   return (
     <Box
       className="veripass-d-flex veripass-align-items-center"
-      sx={{ gap: '10px', padding: '6px 10px', borderRadius: '6px', backgroundColor: colors.subtle }}
+      sx={{
+        gap: '10px',
+        padding: '6px 10px',
+        borderRadius: '6px',
+        backgroundColor: colors.subtle,
+        [IN_PANEL]: { minHeight: 60, padding: '8px 0', backgroundColor: 'transparent' },
+      }}
     >
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" id={titleId} sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
+        <Box
+          component="span"
+          id={titleId}
+          sx={{
+            fontSize: 13,
+            lineHeight: '18px',
+            fontWeight: 600,
+            color: colors.ink,
+            [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
+          }}
+        >
           {title}
         </Box>
-        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: colors.soft }}>
+        <Box
+          component="span"
+          sx={{
+            fontSize: 12,
+            lineHeight: '16px',
+            color: colors.soft,
+            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+          }}
+        >
           {summary}
         </Box>
       </Box>
@@ -815,6 +873,7 @@ export const PeopleLink = ({ children, onClick, colors, href = '', ...props }) =
       cursor: 'pointer',
       textAlign: 'left',
       textDecoration: 'none',
+      [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
       '&:hover': { textDecoration: 'underline', color: colors.link },
       '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2, borderRadius: '4px' },
     }}

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { readList, twoStepSummaryOf } from '@components/security/account/shared/security-flow';
+import { readList, readOverview, twoStepSummaryOf } from '@components/security/account/shared/security-flow';
 import { useSecurityServices } from '@components/security/account/shared/useSecurityServices.hook';
 
 import { LOAD_STATES, itemsOf, readItems } from '../../../shared/people-flow';
@@ -10,6 +10,7 @@ import { useUserRead } from '../../useUserRead.hook';
 
 const WITHOUT_DELETED = 'deleted';
 const ROLE_PAGE = 200;
+const RECENT_EVENTS = 3;
 const SKIPPED = Object.freeze({ state: LOAD_STATES.ready, value: null });
 const stateOnly = (state) => ({ state, value: null });
 
@@ -23,8 +24,9 @@ const stateOnly = (state) => ({ state, value: null });
  * @param {Object} args.account What `useUserAccount` answers.
  * @param {{ services: Object, apiKey: string, environment: string }} args.host What the host handed the manager.
  * @param {string} args.locale
+ * @param {string} [args.organizationId] The organization of who looks: it is the one shown when the person belongs to it.
  */
-export function useUserOverview({ services, account, host, locale }) {
+export function useUserOverview({ services, account, host, locale, organizationId = '' }) {
   const { id: userId, identity } = account.account;
   const { isOwn } = account;
   const securityServices = useSecurityServices({ services: host.services, apiKey: host.apiKey, environment: host.environment });
@@ -45,20 +47,20 @@ export function useUserOverview({ services, account, host, locale }) {
     }
 
     const map = accessMapOf({ memberships: itemsOf(memberships), assignments: itemsOf(assignments), locale });
-    const [first] = map;
+    const shown = map.find((organization) => organization.id === organizationId) || map[0] || null;
 
     // An assignment names its role by id: the overview names the roles of the organization it shows.
-    if (first?.roles.some((role) => !role.roleSlug)) {
+    if (shown?.roles.some((role) => !role.roleSlug)) {
       const roles = itemsOf(
-        await services.roleService.getByParameters({ queryselector: 'organization-id', search: first.id, pageSize: ROLE_PAGE }),
+        await services.roleService.getByParameters({ queryselector: 'organization-id', search: shown.id, pageSize: ROLE_PAGE }),
       );
       const namesById = new Map((roles || []).map((role) => [role.id, role.name || role.slug || '']));
 
-      first.roles = first.roles.map((role) => ({ ...role, roleName: namesById.get(role.roleId) || '' }));
+      shown.roles = shown.roles.map((role) => ({ ...role, roleName: namesById.get(role.roleId) || '' }));
     }
 
-    return { state: LOAD_STATES.ready, value: map };
-  }, [services, userId, locale]);
+    return { state: LOAD_STATES.ready, value: { shown, count: map.length } };
+  }, [services, userId, locale, organizationId]);
 
   const loadTeams = useCallback(async () => {
     const organizations = readItems(
@@ -126,9 +128,10 @@ export function useUserOverview({ services, account, host, locale }) {
       return SKIPPED;
     }
 
-    const [factors, passkeys] = await Promise.all([
+    const [factors, passkeys, summary] = await Promise.all([
       securityServices.factorService.get({ queryselector: 'mine' }),
       securityServices.passkeyService.get({ queryselector: 'mine' }),
+      securityServices.accountSecurityService.get({ queryselector: 'mine' }),
     ]);
     const factorList = readList(factors);
     const passkeyList = readList(passkeys);
@@ -139,7 +142,12 @@ export function useUserOverview({ services, account, host, locale }) {
 
     return {
       state: LOAD_STATES.ready,
-      value: { isTwoStepOn: twoStepSummaryOf({ factors: factorList.items }).isActive, passkeyCount: passkeyList.items.length },
+      value: {
+        isTwoStepOn: twoStepSummaryOf({ factors: factorList.items }).isActive,
+        passkeyCount: passkeyList.items.length,
+        // Without the summary the account is taken as one that manages its own sign-in.
+        isManagedByProvider: Boolean(readOverview(summary).isManagedByProvider),
+      },
     };
   }, [securityServices, isOwn]);
 
@@ -166,7 +174,7 @@ export function useUserOverview({ services, account, host, locale }) {
     const read = readItems(answer);
 
     return read.state === LOAD_STATES.ready
-      ? { state: LOAD_STATES.ready, value: readActivity(read.items, { locale })[0] || null }
+      ? { state: LOAD_STATES.ready, value: readActivity(read.items, { locale }).slice(0, RECENT_EVENTS) }
       : stateOnly(read.state);
   }, [services, userId, locale]);
 

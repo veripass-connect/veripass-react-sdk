@@ -458,6 +458,7 @@ const isDeleted = (record) => record.status?.name === 'deleted';
  * @param {string[]} [options.refusing=[]] Operations the service refuses with a 403, by the same names.
  * @param {string[]} [options.pending=[]] Operations that never answer, by the same names.
  * @param {number} [options.delay=40] Milliseconds every answer takes.
+ * @param {boolean} [options.isVerified=true] False when the identity of the own account is not verified yet.
  * @param {Object} [options.security] What `securityServicesOf` takes, for the security screens of the own account.
  * @param {Object} [options.verification] What `verificationServicesOf` takes, for the verification of the own account. By default a verified person.
  */
@@ -469,12 +470,13 @@ export function peopleServicesOf({
   refusing = [],
   pending = [],
   delay = 40,
+  isVerified = true,
   security = {},
   verification = { stage: 'sent' },
 } = {}) {
   const now = Date.now();
   const store = {
-    accounts: copyOf([LAURA, DIEGO, KNOWN]),
+    accounts: copyOf([{ ...LAURA, profile: { ...LAURA.profile, is_verified: isVerified } }, DIEGO, KNOWN]),
     teams: teamsKind === 'empty' ? [] : copyOf(TEAMS),
     teamLinks: teamsKind === 'empty' ? [] : copyOf(TEAM_LINKS),
     teamRoles: teamsKind === 'empty' ? [] : copyOf(TEAM_ROLES),

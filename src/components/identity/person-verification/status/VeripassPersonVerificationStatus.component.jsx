@@ -11,6 +11,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import { ACCESS_TONES } from '@components/auth/access/shared/access-theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { SecurityButton, SecurityFailure } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { IN_PANEL, PANEL_BLOCK_TITLE_SX } from '@constants/theme';
 import { useAuth } from '@hooks/useAuth.hook';
 
 import { VeripassPersonVerification } from '../VeripassPersonVerification.component';
@@ -106,7 +107,14 @@ export const PersonVerificationAssurance = ({ level, copy, colors }) => {
   const value = reached < 0 ? copy.status.unverifiedTitle : copy.status.assurance[level];
 
   return (
-    <Box sx={{ padding: '16px 18px', borderRadius: '16px', backgroundColor: colors.subtle }}>
+    <Box
+      sx={{
+        padding: '16px 18px',
+        borderRadius: '16px',
+        backgroundColor: colors.subtle,
+        [IN_PANEL]: { maxWidth: 480, padding: 0, borderRadius: 0, backgroundColor: 'transparent' },
+      }}
+    >
       <Box className="veripass-d-flex veripass-justify-content-between veripass-align-items-baseline" sx={{ gap: '12px' }}>
         <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: colors.ink }}>
           {copy.status.assuranceTitle}
@@ -195,15 +203,35 @@ export const PersonVerificationCardView = ({ record, copy, colors, locale = 'en'
         border: `1px solid ${colors.hair}`,
         borderRadius: '24px',
         backgroundColor: colors.surface,
+        [IN_PANEL]: { gap: '24px', padding: 0, border: 0, borderRadius: 0, backgroundColor: 'transparent' },
       }}
     >
       <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '10px' }}>
         <CardMark isVerified={record.isVerified} colors={colors} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Box component="h3" sx={{ margin: 0, fontSize: 18, lineHeight: '24px', fontWeight: 600, color: colors.ink }}>
+          <Box
+            component="h3"
+            sx={{
+              margin: 0,
+              fontSize: 18,
+              lineHeight: '24px',
+              fontWeight: 600,
+              color: colors.ink,
+              [IN_PANEL]: PANEL_BLOCK_TITLE_SX,
+            }}
+          >
             {copy.status[look.title]}
           </Box>
-          <Box component="p" sx={{ margin: 0, fontSize: 12.5, lineHeight: '18px', color: colors.soft }}>
+          <Box
+            component="p"
+            sx={{
+              margin: 0,
+              fontSize: 12.5,
+              lineHeight: '18px',
+              color: colors.soft,
+              [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+            }}
+          >
             {lead}
           </Box>
         </Box>

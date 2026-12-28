@@ -1,7 +1,9 @@
 import React from 'react';
+import { Box } from '@mui/material';
 
 import { fill } from '@components/auth/access/shared/access.copy';
-import { AccessNotice, AccessStack } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
+import { IN_PANEL } from '@constants/theme';
 import { useAuth } from '@hooks/useAuth.hook';
 
 import { SecurityBiometricsGroup } from './biometrics/VeripassSecurityBiometrics.component';
@@ -106,7 +108,11 @@ export const VeripassAccountSecurity = ({
 
   return (
     <SecurityRoot colors={colors} padded={isFramed} sx={{ maxWidth: PANEL_WIDTH }}>
-      <AccessStack gap={16}>
+      <Box
+        className="veripass-flex-column"
+        // In `sx`, not as the flex class: the class is `!important`.
+        sx={{ display: 'flex', gap: '16px', [IN_PANEL]: { gap: '28px' } }}
+      >
         <SecurityHeading title={copy.panel.title} lead={copy.panel.lead} leadShort={copy.panel.leadShort} colors={colors} />
         {done && <AccessNotice tone="done">{done}</AccessNotice>}
         {security.overviewState === LIST_STATES.failed && (
@@ -156,7 +162,7 @@ export const VeripassAccountSecurity = ({
           <SecurityPersonalKeysRow as="li" state={security.personalKeys} open={opens.personalKeys} {...look} />
           <SecurityConnectedAppsRow as="li" state={security.connectedApps} open={opens.connectedApps} {...look} />
         </SecurityGroup>
-      </AccessStack>
+      </Box>
       <VeripassSecurityProof proof={security.proofDialog} copy={copy} colors={colors} />
     </SecurityRoot>
   );

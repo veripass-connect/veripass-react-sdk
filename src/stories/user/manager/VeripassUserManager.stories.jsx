@@ -15,7 +15,6 @@ import {
   pasteCode,
   peopleDecorator,
   pick,
-  rowOf,
   typeInto,
   withPeople,
 } from '../people-story.helpers';
@@ -34,6 +33,8 @@ const OTHER = { userId: DIEGO_ID };
 const OUTSIDER = { userId: 'user-carlos' };
 const NOT_ADMIN = { viewer: { ids: ['user-someone'], isAdmin: false } };
 const sectionOf = (page, name) => page.findByRole('main', { name }, { timeout: SETTLE });
+/** An entry of a list by a text in it. */
+const itemOf = async (page, text) => within((await page.findByText(text, {}, { timeout: SETTLE })).closest('li'));
 const reasonOf = async (button, reason) => {
   await expect(button).toHaveAttribute('aria-disabled', 'true');
   await expect(button).toHaveAttribute('title', reason);
@@ -45,17 +46,25 @@ export const Overview = {
   play: async ({ canvasElement, args }) => {
     const page = pageOf(canvasElement);
 
-    await expect(await page.findByRole('heading', { name: 'Laura Rojas', level: 1 }, { timeout: SETTLE })).toBeVisible();
+    await expect(await page.findByRole('heading', { name: 'Laura Rojas', level: 2 }, { timeout: SETTLE })).toBeVisible();
     await expect(page.getByText('laura.rojas@acme.co')).toBeVisible();
     await expect(page.getByText('Verificada')).toBeVisible();
     await expect(
       within(page.getByRole('navigation', { name: 'Secciones de la cuenta' })).getByRole('link', { name: 'Resumen' }),
     ).toHaveAttribute('aria-current', 'page');
-    await expect(await page.findByText('3 organizaciones. En Acme S.A.S.: Administrador, Tesorera.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Mi Veripass, se abre en otra pestaña' })).toHaveTextContent('Mi Veripass');
+    await expect(page.getByRole('img', { name: 'Verificación: 3 de 3 pasos listos' })).toBeInTheDocument();
+
+    const where = await cardOf(page, 'Dónde trabajas');
+
+    await expect(await where.findByText('Acme S.A.S.')).toBeVisible();
+    await expect(where.getByText('Administrador y Tesorera')).toBeVisible();
+    await expect(await where.findByText('Equipos: Finanzas y Operaciones')).toBeVisible();
+    await expect(where.getByText('Y 2 organizaciones más.')).toBeVisible();
     await expect(await page.findByText('Verificación en dos pasos activa. 2 passkeys.')).toBeVisible();
-    await expect(await page.findByText('Finanzas y Operaciones.')).toBeVisible();
     await expect(await page.findByText('1 documento espera tu firma.')).toBeVisible();
-    await expect(await page.findByText(/^Lo último: Cambió de organización a Acme S\.A\.S\. Hoy, /)).toBeVisible();
+    await expect((await itemOf(page, 'Cambió de organización a Acme S.A.S.')).getByText(/^Hoy, /)).toBeVisible();
+    await expect(page.queryByRole('heading', { name: /para proteger tu cuenta$/ })).toBeNull();
 
     const host = await cardOf(page, 'En este producto');
 
@@ -71,7 +80,7 @@ export const OverviewWithoutHostPages = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
 
-    await expect(await page.findByText('Finanzas y Operaciones.', {}, { timeout: SETTLE })).toBeVisible();
+    await expect(await page.findByText('Equipos: Finanzas y Operaciones', {}, { timeout: SETTLE })).toBeVisible();
     await expect(page.queryByRole('region', { name: 'En este producto' })).toBeNull();
   },
 };
@@ -81,11 +90,68 @@ export const OverviewOfAnotherPerson = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
 
-    await expect(await page.findByRole('heading', { name: 'Diego Mora', level: 1 }, { timeout: SETTLE })).toBeVisible();
+    await expect(await page.findByRole('heading', { name: 'Diego Mora', level: 2 }, { timeout: SETTLE })).toBeVisible();
     await expect(page.getByText('Identificada, sin verificar')).toBeVisible();
-    await expect(await page.findByText('1 organización. En Acme S.A.S.: Miembro.')).toBeVisible();
+    await expect(await (await cardOf(page, 'Dónde trabaja')).findByText('Miembro')).toBeVisible();
+    await expect(page.queryByRole('link', { name: /^Mi Veripass/ })).toBeNull();
     await expect(await page.findByText('La administra Diego desde su propia cuenta.')).toBeVisible();
     await expect(await page.findByText('Solo los ve su dueño.')).toBeVisible();
+  },
+};
+
+export const OverviewWithStepsToTake = {
+  parameters: { people: { isVerified: false, security: { account: 'new' } } },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+
+    await expect(
+      await page.findByRole('heading', { name: 'Dos pasos para proteger tu cuenta' }, { timeout: SETTLE }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Termina de verificar tu identidad' })).toBeVisible();
+    await expect(page.queryByRole('region', { name: 'Seguridad' })).toBeNull();
+    await click(page, 'Activar');
+    await expect(await sectionOf(page, 'Seguridad')).toBeVisible();
+  },
+};
+
+export const OverviewWithoutPermissionForTeamsAndActivity = {
+  parameters: { people: { refusing: ['teams', 'activity'] } },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+
+    await expect(await page.findByText('Administrador y Tesorera', {}, { timeout: SETTLE })).toBeVisible();
+    await expect(await page.findByText('1 documento espera tu firma.')).toBeVisible();
+    await waitFor(() => expect(page.queryByRole('region', { name: 'Lo último en tu cuenta' })).toBeNull());
+    await expect(page.queryByText(/permiso/)).toBeNull();
+    await expect(page.queryByText(/^Equipos/)).toBeNull();
+  },
+};
+
+/** The host gives the panel its own look: `ui.card`. */
+export const WithTheLookOfTheHost = {
+  args: {
+    ui: {
+      card: {
+        elevation: 4,
+        borderRadius: 24,
+        backgroundColor: '#fffdf8',
+        borderColor: 'transparent',
+        menuBackgroundColor: '#f6f1e7',
+        selectedBackgroundColor: '#e9dfcb',
+        color: '#2b2418',
+        secondaryColor: '#6b5f4c',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    const heading = await page.findByRole('heading', { name: 'Laura Rojas', level: 2 }, { timeout: SETTLE });
+    const panel = getComputedStyle(heading.closest('header').parentElement);
+
+    await expect(panel.borderRadius).toBe('24px');
+    await expect(panel.backgroundColor).toBe('rgb(255, 253, 248)');
+    await expect(panel.boxShadow).not.toBe('none');
+    await expect(getComputedStyle(heading).color).toBe('rgb(43, 36, 24)');
   },
 };
 
@@ -150,7 +216,7 @@ export const Profile = {
     const page = pageOf(canvasElement);
     const name = await cardOf(page, 'Nombre');
 
-    await expect(name.getByText('Cómo te ven en los productos.')).toBeVisible();
+    await expect(page.getByText('Cómo te ven en los productos y cómo te avisamos.')).toBeVisible();
     await expect(name.getByText('Laura Marcela')).toBeVisible();
     await expect(name.getByText('Rojas Pineda')).toBeVisible();
     await expect(name.getByText('laura.rojas')).toBeVisible();
@@ -179,7 +245,7 @@ export const ProfileEditing = {
     await userEvent.clear(name.getByLabelText('Nombre visible'));
     await typeInto(name.getByLabelText('Nombre visible'), 'Laura M. Rojas');
     await click(name, 'Guardar');
-    await expect(await page.findByRole('heading', { name: 'Laura M. Rojas', level: 1 }, { timeout: SETTLE })).toBeVisible();
+    await expect(await page.findByRole('heading', { name: 'Laura M. Rojas', level: 2 }, { timeout: SETTLE })).toBeVisible();
     await expect(name.queryByLabelText('Nombres')).toBeNull();
     await expect(args.onEvent).toHaveBeenCalledWith(
       expect.objectContaining({ action: USER_EVENTS.updated, namespace: 'veripass' }),
@@ -224,7 +290,7 @@ export const ProfileOfAnotherPersonWithoutPermission = {
     const page = pageOf(canvasElement);
     const name = await cardOf(page, 'Nombre');
 
-    await expect(name.getByText('Cómo se ve esta persona en los productos.')).toBeVisible();
+    await expect(page.getByText('Cómo se ve esta persona en los productos y cómo se le avisa.')).toBeVisible();
     await reasonOf(name.getByRole('button', { name: 'Editar Nombre' }), 'Solo Diego puede cambiar esto, desde su propia cuenta');
   },
 };
@@ -236,11 +302,10 @@ export const Identity = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
     const documents = await cardOf(page, 'Documentos de identidad');
-    const row = await rowOf(documents, 'Cédula de ciudadanía');
 
-    await expect(row.getByText('Colombia')).toBeVisible();
-    await expect(row.getByText('Termina en 6789')).toBeVisible();
-    await expect(row.getByText('Verificado')).toBeVisible();
+    await expect(documents.getByText('Cédula de ciudadanía')).toBeVisible();
+    await expect(documents.getByText('Colombia. Termina en 6789')).toBeVisible();
+    await expect(documents.getByText('Verificado')).toBeVisible();
     await expect(documents.queryByText('1020456789')).toBeNull();
     await reasonOf(
       documents.getByRole('button', { name: 'Agregar documento' }),
@@ -322,14 +387,11 @@ export const Access = {
     const page = pageOf(canvasElement);
     const access = await cardOf(page, 'Organizaciones y roles');
 
-    await expect(access.getByText(/^Qué puede hacer esta persona y por qué/)).toBeVisible();
+    await expect(page.getByText('Qué puedes hacer en cada organización y por qué.')).toBeVisible();
     await expect(await access.findByText('2 roles en 1 aplicación')).toBeVisible();
     await expect(access.getByText('Miembro')).toBeVisible();
     await expect(access.getByText('Auditor')).toBeVisible();
-    await reasonOf(
-      access.getByRole('button', { name: 'Agregar a una organización' }),
-      'Ya hace parte de todas tus organizaciones',
-    );
+    await reasonOf(page.getByRole('button', { name: 'Agregar a una organización' }), 'Ya hace parte de todas tus organizaciones');
   },
 };
 
@@ -487,7 +549,7 @@ export const AccessAddToAnOrganization = {
     const access = await cardOf(page, 'Organizaciones y roles');
 
     await expect(await access.findByText('No hace parte de ninguna organización.')).toBeVisible();
-    await click(access, 'Agregar a una organización');
+    await click(page, 'Agregar a una organización');
 
     const dialog = await dialogOf(page, 'Agregar a una organización');
 
@@ -665,12 +727,11 @@ export const Contracts = {
   parameters: at('contracts'),
   play: async ({ canvasElement, args }) => {
     const page = pageOf(canvasElement);
-    const pending = await rowOf(page, 'Contrato de servicios 2027.pdf');
+    const pending = await itemOf(page, 'Contrato de servicios 2027.pdf');
 
-    await expect(pending.getByText('Acme S.A.S.')).toBeVisible();
+    await expect(pending.getByText('Acme S.A.S., 18 dic 2026')).toBeVisible();
     await expect(pending.getByText('Espera tu firma')).toBeVisible();
-    await expect(pending.getByText('18 dic 2026')).toBeVisible();
-    await expect((await rowOf(page, 'Otrosí 2.pdf')).getByText('Firmado')).toBeVisible();
+    await expect((await itemOf(page, 'Otrosí 2.pdf')).getByText('Firmado')).toBeVisible();
     await click(pending, 'Firmar Contrato de servicios 2027.pdf');
     await expect(args.onNavigate).toHaveBeenCalledWith(NAVIGATION_TARGETS.contractSign, LAURA_ID, {
       contractId: 'contract-services',
@@ -683,7 +744,7 @@ export const ContractsWithoutASigningPage = {
   parameters: at('contracts'),
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    const pending = await rowOf(page, 'Contrato de servicios 2027.pdf');
+    const pending = await itemOf(page, 'Contrato de servicios 2027.pdf');
 
     await reasonOf(
       pending.getByRole('button', { name: 'Firmar Contrato de servicios 2027.pdf' }),
@@ -839,15 +900,15 @@ export const Activity = {
   parameters: at('logs'),
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    const first = await rowOf(page, 'Entró con passkey');
+    const first = await itemOf(page, 'Entró con passkey');
 
     await expect(first.getByText('Chrome en macOS, Colombia')).toBeVisible();
     await expect(first.getByText(/^Hoy, \d{1,2}:\d{2}$/)).toBeVisible();
-    await expect((await rowOf(page, 'Registró su rostro')).getByText('Safari en iPhone, Colombia')).toBeVisible();
-    await expect((await rowOf(page, 'Cambió su contraseña')).getByText('3 dic 2026, 8:27')).toBeVisible();
-    await expect(page.getAllByRole('row')).toHaveLength(11);
+    await expect((await itemOf(page, 'Registró su rostro')).getByText('Safari en iPhone, Colombia')).toBeVisible();
+    await expect((await itemOf(page, 'Cambió su contraseña')).getByText('3 dic 2026, 8:27')).toBeVisible();
+    await expect((await cardOf(page, 'Actividad de la cuenta')).getAllByRole('listitem')).toHaveLength(10);
     await click(page, 'Ver más');
-    await waitFor(() => expect(page.getAllByRole('row')).toHaveLength(15));
+    await waitFor(() => expect(page.getAllByRole('listitem')).toHaveLength(14));
     await expect(page.queryByRole('button', { name: 'Ver más' })).toBeNull();
   },
 };

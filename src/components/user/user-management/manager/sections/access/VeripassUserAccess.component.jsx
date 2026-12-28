@@ -13,12 +13,12 @@ import {
   PeopleAvatar,
   PeopleButton,
   PeopleCard,
-  PeopleCardHeading,
   PeopleLink,
   PeopleSkeleton,
-  PeopleSmallTitle,
 } from '../../../shared/elements/VeripassPeopleElements.component';
 import { LOAD_STATES, longDayOf, pluralOf } from '../../../shared/people-flow';
+import { PanelRow, PanelRows, PanelSectionHeading, PanelText } from '../../shell/VeripassUserPanelElements.component';
+import { USER_SECTIONS } from '../../user-manager-flow';
 import { accessLayersOf, accessSummaryOf, roleScopeOf, roleNameOf } from '../../user-access-map';
 import { useUserAccess } from './useUserAccess.hook';
 import {
@@ -90,59 +90,41 @@ const RoleRow = ({ role, detail, manageReason, look, onAllows, onRemove }) => {
   const period = periodTextOf({ role, copy, locale });
 
   return (
-    <Box
-      className="veripass-d-flex"
-      sx={{
-        // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
-        alignItems: 'center',
-        gap: '12px',
-        padding: '6px 10px',
-        borderRadius: '8px',
-        backgroundColor: colors.subtle,
-        [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
-      }}
-    >
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
-          {name}
-        </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {[scopeTextOf(scope, copy), period].filter(Boolean).join('. ')}
-        </Box>
-      </Box>
-      <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '14px', flex: 'none' }}>
-        <PeopleLink
-          colors={colors}
-          aria-label={fill(copy.access.whatAllowsLabel, { role: name })}
-          onClick={() =>
-            onAllows({ roleId: role.roleId, slug: role.roleSlug || detail?.rolesById.get(role.roleId)?.slug || '', name, scope })
-          }
-        >
-          {copy.access.whatAllows}
-        </PeopleLink>
-        <PeopleButton
-          colors={colors}
-          kind="quiet"
-          aria-label={fill(copy.access.removeRoleLabel, { role: name })}
-          reason={manageReason}
-          onClick={() => onRemove({ id: role.id, name })}
-        >
-          {copy.common.remove}
-        </PeopleButton>
-      </Box>
-    </Box>
+    <PanelRow
+      title={name}
+      titleAs="h5"
+      summary={[scopeTextOf(scope, copy), period].filter(Boolean).join('. ')}
+      colors={colors}
+      action={
+        <>
+          <PeopleLink
+            colors={colors}
+            aria-label={fill(copy.access.whatAllowsLabel, { role: name })}
+            onClick={() =>
+              onAllows({
+                roleId: role.roleId,
+                slug: role.roleSlug || detail?.rolesById.get(role.roleId)?.slug || '',
+                name,
+                scope,
+              })
+            }
+          >
+            {copy.access.whatAllows}
+          </PeopleLink>
+          <PeopleButton
+            colors={colors}
+            kind="quiet"
+            aria-label={fill(copy.access.removeRoleLabel, { role: name })}
+            reason={manageReason}
+            onClick={() => onRemove({ id: role.id, name })}
+          >
+            {copy.common.remove}
+          </PeopleButton>
+        </>
+      }
+    />
   );
 };
-
-const rowSx = (colors) => ({
-  // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
-  alignItems: 'center',
-  gap: '12px',
-  padding: '6px 10px',
-  borderRadius: '8px',
-  backgroundColor: colors.subtle,
-  [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
-});
 
 /** A role the person holds because a team gives it: it is not removed here, the team is opened instead. */
 const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
@@ -160,60 +142,63 @@ const TeamRoleRow = ({ role, detail, look, onAllows, onOpenTeam }) => {
     : fill(copy.access.byTeam, { team: onlyTeam.name });
 
   return (
-    <Box className="veripass-d-flex" sx={rowSx(colors)}>
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
-          {name}
-        </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {`${scopeTextOf(scope, copy)}. ${through}`}
-        </Box>
-      </Box>
-      <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '14px', flex: 'none' }}>
-        <PeopleLink
-          colors={colors}
-          aria-label={fill(copy.access.whatAllowsLabel, { role: name })}
-          onClick={() =>
-            onAllows({ roleId: role.roleId, slug: role.roleSlug || detail?.rolesById.get(role.roleId)?.slug || '', name, scope })
-          }
-        >
-          {copy.access.whatAllows}
-        </PeopleLink>
-        <PeopleButton
-          colors={colors}
-          aria-label={
-            isSeveral
-              ? fill(copy.access.openTeamsLabel, { role: name })
-              : fill(copy.access.openTeamLabel, { team: onlyTeam.name })
-          }
-          aria-haspopup={isSeveral ? 'menu' : undefined}
-          reason={onOpenTeam ? '' : copy.access.openTeamReason}
-          lead={isSeveral ? <ExpandMoreOutlinedIcon sx={{ fontSize: 16 }} /> : null}
-          onClick={(event) => (isSeveral ? setAnchor(event.currentTarget) : onOpenTeam(onlyTeam.id))}
-        >
-          {copy.access.openTeam}
-        </PeopleButton>
-        <Menu
-          anchorEl={anchor}
-          open={Boolean(anchor)}
-          onClose={() => setAnchor(null)}
-          slotProps={{ paper: { sx: floatingPaperOf(colors) } }}
-        >
-          {role.teams.map((team) => (
-            <MenuItem
-              key={team.id}
-              onClick={() => {
-                setAnchor(null);
-                onOpenTeam(team.id);
-              }}
-              sx={{ fontFamily: 'inherit', fontSize: 13 }}
-            >
-              {team.name}
-            </MenuItem>
-          ))}
-        </Menu>
-      </Box>
-    </Box>
+    <PanelRow
+      title={name}
+      titleAs="h5"
+      summary={`${scopeTextOf(scope, copy)}. ${through}`}
+      colors={colors}
+      action={
+        <>
+          <PeopleLink
+            colors={colors}
+            aria-label={fill(copy.access.whatAllowsLabel, { role: name })}
+            onClick={() =>
+              onAllows({
+                roleId: role.roleId,
+                slug: role.roleSlug || detail?.rolesById.get(role.roleId)?.slug || '',
+                name,
+                scope,
+              })
+            }
+          >
+            {copy.access.whatAllows}
+          </PeopleLink>
+          <PeopleButton
+            colors={colors}
+            aria-label={
+              isSeveral
+                ? fill(copy.access.openTeamsLabel, { role: name })
+                : fill(copy.access.openTeamLabel, { team: onlyTeam.name })
+            }
+            aria-haspopup={isSeveral ? 'menu' : undefined}
+            reason={onOpenTeam ? '' : copy.access.openTeamReason}
+            lead={isSeveral ? <ExpandMoreOutlinedIcon sx={{ fontSize: 16 }} /> : null}
+            onClick={(event) => (isSeveral ? setAnchor(event.currentTarget) : onOpenTeam(onlyTeam.id))}
+          >
+            {copy.access.openTeam}
+          </PeopleButton>
+          <Menu
+            anchorEl={anchor}
+            open={Boolean(anchor)}
+            onClose={() => setAnchor(null)}
+            slotProps={{ paper: { sx: floatingPaperOf(colors) } }}
+          >
+            {role.teams.map((team) => (
+              <MenuItem
+                key={team.id}
+                onClick={() => {
+                  setAnchor(null);
+                  onOpenTeam(team.id);
+                }}
+                sx={{ fontFamily: 'inherit', fontSize: 13 }}
+              >
+                {team.name}
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
+      }
+    />
   );
 };
 
@@ -252,12 +237,8 @@ const OrganizationDetail = ({
   const hasAnyRole = organization.roles.length > 0 || detail.teamRoles.length > 0;
 
   return (
-    <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '10px' }}>
-      {!hasAnyRole && (
-        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {copy.access.noRoles}
-        </Box>
-      )}
+    <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '16px' }}>
+      {!hasAnyRole && <PanelText colors={colors}>{copy.access.noRoles}</PanelText>}
       {layers.throughProduct && (
         <AccessNotice tone="warn">
           <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
@@ -286,39 +267,37 @@ const OrganizationDetail = ({
             teamRoles: layers.teamApplications,
           },
         ].map((group) => (
-          <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-            <PeopleSmallTitle colors={colors} as="h4">
+          <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
+            <Box component="h4" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.soft }}>
               {group.title}
-            </PeopleSmallTitle>
+            </Box>
             {!group.roles.length && !group.teamRoles.length && (
-              <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+              <PanelText colors={colors}>
                 {group.key === 'veripass' ? copy.access.noVeripassRole : copy.access.noApplicationRole}
-              </Box>
+              </PanelText>
             )}
-            {group.roles.map((role) => (
-              <RoleRow
-                key={role.id}
-                role={role}
-                detail={detail}
-                manageReason={manageReason}
-                look={look}
-                onAllows={onAllows}
-                onRemove={onRemove}
-              />
-            ))}
-            {group.teamRoles.map((role) => (
-              <TeamRoleRow key={role.id} role={role} detail={detail} look={look} onAllows={onAllows} onOpenTeam={onOpenTeam} />
-            ))}
+            <PanelRows label={group.title}>
+              {group.roles.map((role) => (
+                <RoleRow
+                  key={role.id}
+                  role={role}
+                  detail={detail}
+                  manageReason={manageReason}
+                  look={look}
+                  onAllows={onAllows}
+                  onRemove={onRemove}
+                />
+              ))}
+              {group.teamRoles.map((role) => (
+                <TeamRoleRow key={role.id} role={role} detail={detail} look={look} onAllows={onAllows} onOpenTeam={onOpenTeam} />
+              ))}
+            </PanelRows>
           </Box>
         ))}
-      {detail.teamRoles.length > 0 && (
-        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {copy.access.teamRolesNote}
-        </Box>
-      )}
-      <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+      {detail.teamRoles.length > 0 && <PanelText colors={colors}>{copy.access.teamRolesNote}</PanelText>}
+      <PanelText colors={colors}>
         {detail.teamNames.length ? fill(copy.access.teams, { teams: detail.teamNames.join(', ') }) : copy.access.noTeams}
-      </Box>
+      </PanelText>
       <Box className="veripass-d-flex veripass-flex-wrap" sx={{ gap: '10px', [PEOPLE_NARROW]: { flexDirection: 'column' } }}>
         <PeopleButton
           colors={colors}
@@ -383,25 +362,24 @@ export const VeripassUserAccess = ({
 
   return (
     <>
+      <PanelSectionHeading
+        section={USER_SECTIONS.accessMap}
+        account={account}
+        look={look}
+        action={
+          <PeopleButton
+            colors={colors}
+            reason={access.state === LOAD_STATES.ready ? addOrganizationReason : copy.common.loading}
+            lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
+            onClick={() => setDialog(DIALOGS.addOrganization)}
+          >
+            {copy.access.addOrganization}
+          </PeopleButton>
+        }
+      />
       <PeopleCard colors={colors} aria-label={copy.sections['access-map']}>
-        <PeopleCardHeading
-          title={copy.sections['access-map']}
-          lead={copy.access.lead}
-          colors={colors}
-          action={
-            <PeopleButton
-              colors={colors}
-              reason={access.state === LOAD_STATES.ready ? addOrganizationReason : copy.common.loading}
-              lead={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
-              onClick={() => setDialog(DIALOGS.addOrganization)}
-              sx={{ [PEOPLE_NARROW]: { width: '100%' } }}
-            >
-              {copy.access.addOrganization}
-            </PeopleButton>
-          }
-        />
         {access.state === LOAD_STATES.loading && (
-          <PeopleSkeleton label={copy.access.loading} rows={3} height={44} colors={colors} />
+          <PeopleSkeleton label={copy.access.loading} rows={3} height={60} colors={colors} />
         )}
         {access.state === LOAD_STATES.failed && (
           <SecurityFailure
@@ -413,23 +391,18 @@ export const VeripassUserAccess = ({
         )}
         {access.state === LOAD_STATES.refused && <AccessNotice tone="info">{copy.access.refused}</AccessNotice>}
         {access.state === LOAD_STATES.ready && !access.organizations.length && (
-          <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-            {copy.access.empty}
-          </Box>
+          <PanelText colors={colors}>{copy.access.empty}</PanelText>
         )}
         {access.state === LOAD_STATES.ready && (
-          <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+          <PanelRows>
             {access.organizations.map((organization) => {
               const isOpen = organization.id === access.openId;
               const name = organization.name || copy.access.nameless;
 
               return (
-                <Box
+                <PanelRow
                   key={organization.id}
-                  className="veripass-d-flex veripass-flex-column"
-                  sx={{ gap: '10px', padding: '6px 0' }}
-                >
-                  <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
+                  mark={
                     <PeopleAvatar
                       name={name}
                       id={organization.id}
@@ -438,26 +411,17 @@ export const VeripassUserAccess = ({
                       isSquare
                       colors={colors}
                     />
-                    <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-                      <Box
-                        component="h3"
-                        sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}
-                      >
-                        {name}
-                      </Box>
-                      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-                        {summaryTextOf({ organization, detail: isOpen ? access.detail?.value : null, copy })}
-                      </Box>
-                    </Box>
-                    <PeopleButton
-                      colors={colors}
-                      aria-expanded={isOpen}
-                      aria-label={fill(isOpen ? copy.access.collapseLabel : copy.access.manageLabel, { organization: name })}
-                      onClick={() => access.toggle(organization.id)}
-                    >
-                      {isOpen ? copy.common.collapse : copy.common.manage}
-                    </PeopleButton>
-                  </Box>
+                  }
+                  title={name}
+                  titleAs="h3"
+                  summary={summaryTextOf({ organization, detail: isOpen ? access.detail?.value : null, copy })}
+                  toggle={{
+                    isOpen,
+                    label: fill(isOpen ? copy.access.collapseLabel : copy.access.manageLabel, { organization: name }),
+                    onToggle: () => access.toggle(organization.id),
+                  }}
+                  colors={colors}
+                >
                   {isOpen && (
                     <OrganizationDetail
                       organization={organization}
@@ -472,10 +436,10 @@ export const VeripassUserAccess = ({
                       onReviewRoles={onReviewRoles}
                     />
                   )}
-                </Box>
+                </PanelRow>
               );
             })}
-          </Box>
+          </PanelRows>
         )}
       </PeopleCard>
       <UserRoleAllowsDialog

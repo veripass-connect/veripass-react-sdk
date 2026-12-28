@@ -8,7 +8,6 @@ import { VeripassSecurityProof } from '@components/security/account/proof/Veripa
 import { useSecurityBase, useSecurityLook } from '@components/security/account/shared/useSecurityBase.hook';
 
 import {
-  PEOPLE_NARROW,
   PeopleButton,
   PeopleCard,
   PeopleFacts,
@@ -17,30 +16,28 @@ import {
   PeopleFormGrid,
 } from '../../../shared/elements/VeripassPeopleElements.component';
 import { failureTextOf } from '../../shell/VeripassUserManagerShell.component';
+import { PanelRow, PanelRows, PanelSectionHeading } from '../../shell/VeripassUserPanelElements.component';
+import { USER_SECTIONS } from '../../user-manager-flow';
 import { SENSITIVE_GROUPS } from '../../user-sensitive-groups';
 import { useUserSensitive } from './useUserSensitive.hook';
 
-const GroupHeading = ({ group, isOpen, look, action }) => {
+const GroupRow = ({ group, isOpen = false, action, children = null, look }) => {
   const { copy, colors } = look;
-  const count = { count: group.fields.length };
 
   return (
-    <Box className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
-      <LockOutlinedIcon aria-hidden="true" sx={{ fontSize: 16, flex: 'none', color: colors.soft }} />
-      <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
-          {copy.sensitive.groups[group.key]}
-        </Box>
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {fill(isOpen ? copy.sensitive.count : copy.sensitive.countHidden, count)}
-        </Box>
-      </Box>
-      {action}
-    </Box>
+    <PanelRow
+      icon={LockOutlinedIcon}
+      title={copy.sensitive.groups[group.key]}
+      titleAs="h3"
+      summary={fill(isOpen ? copy.sensitive.count : copy.sensitive.countHidden, { count: group.fields.length })}
+      action={action}
+      isActionBeside={!isOpen}
+      colors={colors}
+    >
+      {children}
+    </PanelRow>
   );
 };
-
-const groupSx = (colors) => ({ gap: '10px', padding: '10px', borderRadius: '8px', backgroundColor: colors.subtle });
 
 const OpenGroup = ({ group, section, look }) => {
   const { copy, colors } = look;
@@ -116,51 +113,54 @@ const OwnSensitive = ({ account, look, host }) => {
 
   return (
     <>
-      <AccessNotice tone="info">{section.hasOpened ? copy.sensitive.shownNotice : copy.sensitive.hiddenNotice}</AccessNotice>
+      <PanelSectionHeading
+        section={USER_SECTIONS.sensitive}
+        account={account}
+        look={look}
+        lead={section.hasOpened ? copy.sensitive.shownNotice : copy.sensitive.hiddenNotice}
+      />
       <PeopleCard colors={colors} aria-label={copy.sections['sensitive-information']}>
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+        <PanelRows>
           {SENSITIVE_GROUPS.map((group) => {
             const isOpen = section.isOpen(group.key);
             const title = copy.sensitive.groups[group.key];
 
             return (
-              <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={groupSx(colors)}>
-                <GroupHeading
-                  group={group}
-                  isOpen={isOpen}
-                  look={look}
-                  action={
-                    <Box
-                      className="veripass-d-flex"
-                      sx={{ gap: '8px', flex: 'none', [PEOPLE_NARROW]: { flexDirection: 'column' } }}
-                    >
-                      {isOpen && (
-                        <PeopleButton
-                          colors={colors}
-                          aria-label={fill(copy.sensitive.editLabel, { group: title })}
-                          reason={section.editor.key ? copy.common.editingOther : ''}
-                          onClick={() => section.edit(group.key)}
-                        >
-                          {copy.common.edit}
-                        </PeopleButton>
-                      )}
+              <GroupRow
+                key={group.key}
+                group={group}
+                isOpen={isOpen}
+                look={look}
+                action={
+                  <>
+                    {isOpen && (
                       <PeopleButton
                         colors={colors}
-                        aria-expanded={isOpen}
-                        aria-label={fill(isOpen ? copy.sensitive.hideLabel : copy.sensitive.showLabel, { group: title })}
-                        reason={section.editor.key === group.key ? copy.common.editingOther : ''}
-                        onClick={() => (isOpen ? section.hide(group.key) : section.show(group.key))}
+                        aria-label={fill(copy.sensitive.editLabel, { group: title })}
+                        reason={section.editor.key ? copy.common.editingOther : ''}
+                        onClick={() => section.edit(group.key)}
                       >
-                        {isOpen ? copy.common.hide : copy.common.show}
+                        {copy.common.edit}
                       </PeopleButton>
-                    </Box>
-                  }
-                />
+                    )}
+                    <PeopleButton
+                      colors={colors}
+                      kind="quiet"
+                      aria-expanded={isOpen}
+                      aria-label={fill(isOpen ? copy.sensitive.hideLabel : copy.sensitive.showLabel, { group: title })}
+                      reason={section.editor.key === group.key ? copy.common.editingOther : ''}
+                      onClick={() => (isOpen ? section.hide(group.key) : section.show(group.key))}
+                    >
+                      {isOpen ? copy.common.hide : copy.common.show}
+                    </PeopleButton>
+                  </>
+                }
+              >
                 {isOpen && <OpenGroup group={group} section={section} look={look} />}
-              </Box>
+              </GroupRow>
             );
           })}
-        </Box>
+        </PanelRows>
       </PeopleCard>
       <VeripassSecurityProof proof={security.proofDialog} copy={securityLook.copy} colors={securityLook.colors} />
     </>
@@ -187,28 +187,26 @@ export const VeripassUserSensitive = ({ account, look, host }) => {
 
   return (
     <>
-      <AccessNotice tone="info">{copy.sensitive.otherNotice}</AccessNotice>
+      <PanelSectionHeading section={USER_SECTIONS.sensitive} account={account} look={look} lead={copy.sensitive.otherNotice} />
       <PeopleCard colors={colors} aria-label={copy.sections['sensitive-information']}>
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+        <PanelRows>
           {SENSITIVE_GROUPS.map((group) => (
-            <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={groupSx(colors)}>
-              <GroupHeading
-                group={group}
-                isOpen={false}
-                look={look}
-                action={
-                  <PeopleButton
-                    colors={colors}
-                    reason={copy.sensitive.ownerReason}
-                    aria-label={fill(copy.sensitive.showLabel, { group: copy.sensitive.groups[group.key] })}
-                  >
-                    {copy.common.show}
-                  </PeopleButton>
-                }
-              />
-            </Box>
+            <GroupRow
+              key={group.key}
+              group={group}
+              look={look}
+              action={
+                <PeopleButton
+                  colors={colors}
+                  reason={copy.sensitive.ownerReason}
+                  aria-label={fill(copy.sensitive.showLabel, { group: copy.sensitive.groups[group.key] })}
+                >
+                  {copy.common.show}
+                </PeopleButton>
+              }
+            />
           ))}
-        </Box>
+        </PanelRows>
       </PeopleCard>
     </>
   );

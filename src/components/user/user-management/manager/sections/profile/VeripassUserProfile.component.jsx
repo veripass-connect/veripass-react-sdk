@@ -5,12 +5,13 @@ import { fill } from '@components/auth/access/shared/access.copy';
 import { PeopleFacts, PeopleField, PeopleFormGrid } from '../../../shared/elements/VeripassPeopleElements.component';
 import { phoneTextOf } from '../../../shared/people-flow';
 import { UserEditableCard, editReasonOf } from '../../shell/VeripassUserManagerShell.component';
-import { PROFILE_CARDS, PROFILE_LOCKED_FIELDS } from '../../user-manager-flow';
+import { PanelSectionHeading } from '../../shell/VeripassUserPanelElements.component';
+import { PROFILE_CARDS, PROFILE_LOCKED_FIELDS, USER_SECTIONS } from '../../user-manager-flow';
 import { useUserProfile } from './useUserProfile.hook';
 
 const CARDS = [
-  { key: 'name', title: 'nameTitle', lead: 'nameLead' },
-  { key: 'contact', title: 'contactTitle', lead: 'contactLead' },
+  { key: 'name', title: 'nameTitle' },
+  { key: 'contact', title: 'contactTitle' },
 ];
 
 const valueOf = (profile, field) => (field === 'primary_phone_number' ? phoneTextOf(profile[field]) : profile[field] || '');
@@ -28,7 +29,7 @@ export const VeripassUserProfile = ({ account, look }) => {
   const section = useUserProfile({ account });
   const { editor, profile } = section;
 
-  return CARDS.map((card) => {
+  const cards = CARDS.map((card) => {
     const title = copy.profile[card.title];
     const fields = PROFILE_CARDS[card.key];
 
@@ -37,7 +38,6 @@ export const VeripassUserProfile = ({ account, look }) => {
         key={card.key}
         cardKey={card.key}
         title={title}
-        lead={copy.profile[account.isOwn ? card.lead : `${card.lead}Other`]}
         editLabel={fill(copy.profile.editLabel, { card: title })}
         editor={editor}
         editReason={editReasonOf({ account, editor, cardKey: card.key, copy })}
@@ -75,4 +75,11 @@ export const VeripassUserProfile = ({ account, look }) => {
       />
     );
   });
+
+  return (
+    <>
+      <PanelSectionHeading section={USER_SECTIONS.profile} account={account} look={look} />
+      {cards}
+    </>
+  );
 };

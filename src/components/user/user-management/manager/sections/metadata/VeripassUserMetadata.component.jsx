@@ -6,6 +6,8 @@ import { fill } from '@components/auth/access/shared/access.copy';
 
 import { PEOPLE_NARROW, PeopleButton, PeopleField, PeopleMono } from '../../../shared/elements/VeripassPeopleElements.component';
 import { UserEditableCard, editReasonOf } from '../../shell/VeripassUserManagerShell.component';
+import { PanelSectionHeading, PanelText } from '../../shell/VeripassUserPanelElements.component';
+import { USER_SECTIONS } from '../../user-manager-flow';
 import { METADATA_BAGS, METADATA_ERRORS } from '../../user-metadata-values';
 import { useUserMetadata } from './useUserMetadata.hook';
 
@@ -22,11 +24,7 @@ const BagView = ({ rows, look }) => {
   const { copy, colors } = look;
 
   if (!rows.length) {
-    return (
-      <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-        {copy.metadata.empty}
-      </Box>
-    );
+    return <PanelText colors={colors}>{copy.metadata.empty}</PanelText>;
   }
 
   return (
@@ -44,7 +42,17 @@ const BagView = ({ rows, look }) => {
           <Box component="dt" sx={{ fontWeight: 400 }}>
             <PeopleMono colors={colors}>{row.name}</PeopleMono>
           </Box>
-          <Box component="dd" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere' }}>
+          <Box
+            component="dd"
+            sx={{
+              margin: 0,
+              fontSize: 15,
+              lineHeight: '22px',
+              fontWeight: 600,
+              color: colors.ink,
+              overflowWrap: 'anywhere',
+            }}
+          >
             {row.text}
           </Box>
         </Box>
@@ -101,9 +109,7 @@ const BagForm = ({ section, look }) => {
           </PeopleButton>
         </Box>
       ))}
-      <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-        {copy.metadata.hint}
-      </Box>
+      <PanelText colors={colors}>{copy.metadata.hint}</PanelText>
     </Box>
   );
 };
@@ -122,7 +128,7 @@ export const VeripassUserMetadata = ({ account, look }) => {
   const section = useUserMetadata({ account });
   const { editor } = section;
 
-  return BAGS.map((bag) => {
+  const bags = BAGS.map((bag) => {
     const title = copy.metadata.bags[bag];
     const rows = section.rowsOf(bag);
 
@@ -150,4 +156,11 @@ export const VeripassUserMetadata = ({ account, look }) => {
       />
     );
   });
+
+  return (
+    <>
+      <PanelSectionHeading section={USER_SECTIONS.metadata} account={account} look={look} />
+      {bags}
+    </>
+  );
 };

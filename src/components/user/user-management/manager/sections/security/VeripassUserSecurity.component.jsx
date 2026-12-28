@@ -1,43 +1,18 @@
 import React from 'react';
-import { Box } from '@mui/material';
+import DevicesOutlinedIcon from '@mui/icons-material/DevicesOutlined';
+import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
 import { VeripassAccountSecurity } from '@components/security/account/VeripassAccountSecurity.component';
 import { VeripassPersonOpenSessions } from '@components/security/organization/sessions/VeripassPersonOpenSessions.component';
 
-import {
-  PEOPLE_NARROW,
-  PeopleButton,
-  PeopleCard,
-  PeopleSmallTitle,
-} from '../../../shared/elements/VeripassPeopleElements.component';
+import { PeopleButton, PeopleCard, PeopleSmallTitle } from '../../../shared/elements/VeripassPeopleElements.component';
+import { PanelRow, PanelRows, PanelSectionHeading, PanelText } from '../../shell/VeripassUserPanelElements.component';
+import { USER_SECTIONS } from '../../user-manager-flow';
 import { RESET_LINK_STATES, useUserSecurity } from './useUserSecurity.hook';
-
-const Row = ({ title, summary, action, colors }) => (
-  <Box
-    className="veripass-d-flex"
-    sx={{
-      // In `sx`, not as a class: the class is `!important` and would win over the narrow rule.
-      alignItems: 'center',
-      gap: '12px',
-      padding: '6px 10px',
-      borderRadius: '8px',
-      backgroundColor: colors.subtle,
-      [PEOPLE_NARROW]: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' },
-    }}
-  >
-    <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
-        {title}
-      </Box>
-      <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-        {summary}
-      </Box>
-    </Box>
-    {action}
-  </Box>
-);
 
 const OtherAccountSecurity = ({ account, services, look, host, session, onSent }) => {
   const { copy, colors } = look;
@@ -52,7 +27,7 @@ const OtherAccountSecurity = ({ account, services, look, host, session, onSent }
 
   return (
     <>
-      <AccessNotice tone="info">{copy.security.otherNotice}</AccessNotice>
+      <PanelSectionHeading section={USER_SECTIONS.security} account={account} look={look} lead={copy.security.otherNotice} />
       {security.state === RESET_LINK_STATES.sent && (
         <AccessNotice tone="done">{fill(copy.security.linkSent, { email: security.email })}</AccessNotice>
       )}
@@ -60,8 +35,9 @@ const OtherAccountSecurity = ({ account, services, look, host, session, onSent }
       {security.state === RESET_LINK_STATES.failed && <AccessNotice tone="error">{copy.common.actionFailed}</AccessNotice>}
       <PeopleCard colors={colors} aria-label={copy.security.group}>
         <PeopleSmallTitle colors={colors}>{copy.security.group}</PeopleSmallTitle>
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
-          <Row
+        <PanelRows>
+          <PanelRow
+            icon={LockOutlinedIcon}
             title={copy.security.password}
             summary={copy.security.passwordText}
             colors={colors}
@@ -76,9 +52,13 @@ const OtherAccountSecurity = ({ account, services, look, host, session, onSent }
               </PeopleButton>
             }
           />
-          {[copy.security.twoStep, copy.security.passkeys].map((title) => (
-            <Row
+          {[
+            { icon: SecurityOutlinedIcon, title: copy.security.twoStep },
+            { icon: KeyOutlinedIcon, title: copy.security.passkeys },
+          ].map(({ icon, title }) => (
+            <PanelRow
               key={title}
+              icon={icon}
               title={title}
               summary={copy.security.ownerSees}
               colors={colors}
@@ -89,10 +69,8 @@ const OtherAccountSecurity = ({ account, services, look, host, session, onSent }
               }
             />
           ))}
-        </Box>
-        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {fill(copy.security.footnote, { name })}
-        </Box>
+        </PanelRows>
+        <PanelText colors={colors}>{fill(copy.security.footnote, { name })}</PanelText>
       </PeopleCard>
       {session?.organization?.id && (
         <VeripassPersonOpenSessions
@@ -108,7 +86,9 @@ const OtherAccountSecurity = ({ account, services, look, host, session, onSent }
           {(sessions) => (
             <PeopleCard colors={colors} aria-label={sessions.group}>
               <PeopleSmallTitle colors={colors}>{sessions.group}</PeopleSmallTitle>
-              <Row
+              <PanelRow
+                as="div"
+                icon={DevicesOutlinedIcon}
                 title={sessions.title}
                 summary={sessions.summary}
                 colors={colors}

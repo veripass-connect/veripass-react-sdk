@@ -10,6 +10,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 
 import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
+import { IN_PANEL } from '@constants/theme';
 
 import { PART_STATES, VERIFICATION_LEVELS } from '../verification-flow';
 
@@ -400,6 +401,7 @@ export const VerificationLine = ({ icon: Icon, title, summary = '', state = '', 
       padding: '10px 12px',
       borderRadius: '8px',
       backgroundColor: colors.subtle,
+      [IN_PANEL]: { gap: '14px', minHeight: 60, padding: '8px 0', backgroundColor: 'transparent' },
       [VERIFICATION_NARROW]: action ? { flexWrap: 'wrap' } : {},
     }}
   >
@@ -407,16 +409,36 @@ export const VerificationLine = ({ icon: Icon, title, summary = '', state = '', 
       component="span"
       aria-hidden="true"
       className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-      sx={{ width: 36, height: 36, flex: 'none', borderRadius: '8px', backgroundColor: colors.tint, color: colors.accent }}
+      sx={{
+        width: 36,
+        height: 36,
+        flex: 'none',
+        borderRadius: '8px',
+        backgroundColor: colors.tint,
+        color: colors.accent,
+        [IN_PANEL]: { width: 20, height: 20, backgroundColor: 'transparent', color: colors.soft },
+      }}
     >
-      <Icon sx={{ fontSize: 18 }} />
+      <Icon sx={{ fontSize: 18, [IN_PANEL]: { fontSize: 20 } }} />
     </Box>
     <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-      <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.ink }}>
+      <Box
+        component="span"
+        sx={{
+          fontSize: 14,
+          lineHeight: '20px',
+          fontWeight: 600,
+          color: colors.ink,
+          [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
+        }}
+      >
         {title}
       </Box>
       {summary && (
-        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
+        <Box
+          component="span"
+          sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, [IN_PANEL]: { fontSize: 14, lineHeight: '20px' } }}
+        >
           {summary}
         </Box>
       )}

@@ -124,3 +124,33 @@ export const PANEL_LEAD_SX = {
   lineHeight: '21px',
   color: 'var(--veripass-ui-text-tertiary, #5b6472)',
 };
+
+/**
+ * One surface holds the whole account manager (`VeripassUserManager`). What is drawn inside it, shared with other
+ * screens, answers to this container: no border, no ground of its own and a larger text. A dialog is drawn outside the
+ * container, so it keeps its look.
+ */
+export const PANEL_CONTAINER = 'veripass-panel';
+export const IN_PANEL = `@container ${PANEL_CONTAINER} (min-width: 0px)`;
+export const IN_NARROW_PANEL = `@container ${PANEL_CONTAINER} (max-width: 420px)`;
+export const PANEL_HEADING_FONT = 'Inter, Karla, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+const headingOf = (fontSize, lineHeight) => ({
+  margin: 0,
+  '--veripass-font': PANEL_HEADING_FONT,
+  fontFamily: PANEL_HEADING_FONT,
+  fontSize,
+  lineHeight,
+  fontWeight: 600,
+});
+
+export const PANEL_SECTION_TITLE_SX = headingOf(20, '28px');
+export const PANEL_SECTION_LEAD_SX = {
+  margin: '3px 0 0',
+  maxWidth: '62ch',
+  '--veripass-font': PANEL_TITLE_FONT,
+  fontFamily: PANEL_TITLE_FONT,
+  fontSize: 15,
+  lineHeight: '22px',
+};
+export const PANEL_BLOCK_TITLE_SX = headingOf(16, '24px');

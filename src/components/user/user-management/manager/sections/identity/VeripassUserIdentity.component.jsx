@@ -1,6 +1,16 @@
 import React from 'react';
 import { Box } from '@mui/material';
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import AlternateEmailOutlinedIcon from '@mui/icons-material/AlternateEmailOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
+import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 
 import { fill } from '@components/auth/access/shared/access.copy';
 import { AccessNotice } from '@components/auth/access/shared/elements/VeripassAccessElements.component';
@@ -13,14 +23,24 @@ import {
   PeopleCardHeading,
   PeopleField,
   PeopleSmallTitle,
-  PeopleTable,
 } from '../../../shared/elements/VeripassPeopleElements.component';
 import { pluralOf } from '../../../shared/people-flow';
 import { failureTextOf } from '../../shell/VeripassUserManagerShell.component';
-import { CONTACT_GROUPS } from '../../user-manager-flow';
+import { PanelRow, PanelRows, PanelSectionHeading, PanelText } from '../../shell/VeripassUserPanelElements.component';
+import { CONTACT_GROUPS, USER_SECTIONS } from '../../user-manager-flow';
 import { useUserIdentity } from './useUserIdentity.hook';
 
-const DOCUMENT_COLUMNS = ['columnDocument', 'columnCountry', 'columnNumber'];
+const LIST_ICONS = Object.freeze({
+  email_addresses: MailOutlinedIcon,
+  phone_numbers: PhoneOutlinedIcon,
+  addresses: PlaceOutlinedIcon,
+  social_media_profiles: AlternateEmailOutlinedIcon,
+  personal_websites: LanguageOutlinedIcon,
+  professional_portfolios: WorkOutlineOutlinedIcon,
+  web3_wallets: AccountBalanceWalletOutlinedIcon,
+  gaming_usernames: SportsEsportsOutlinedIcon,
+  online_marketplace_usernames: StorefrontOutlinedIcon,
+});
 
 const Documents = ({ section, account, look }) => {
   const { copy, colors, locale } = look;
@@ -44,32 +64,22 @@ const Documents = ({ section, account, look }) => {
         }
       />
       {document ? (
-        <PeopleTable
-          label={copy.identity.table}
+        <PanelRow
+          as="div"
+          icon={BadgeOutlinedIcon}
+          title={document.type || copy.identity.documentFallback}
+          summary={[
+            countryOf(document.countryCode, locale) || document.country,
+            fill(copy.identity.endsIn, { end: document.end }),
+          ]
+            .filter(Boolean)
+            .join('. ')}
+          state={document.isVerified ? copy.identity.verified : copy.identity.notVerified}
+          tone={document.isVerified ? 'done' : 'warn'}
           colors={colors}
-          template="1.3fr 0.8fr 1fr 120px"
-          columns={[
-            ...DOCUMENT_COLUMNS.map((key) => ({ key, title: copy.identity[key] })),
-            { key: 'status', title: '', hiddenTitle: copy.identity.columnStatus },
-          ]}
-          rows={[
-            {
-              key: 'primary',
-              cells: [
-                <Box component="span" sx={{ fontWeight: 600 }}>
-                  {document.type || copy.identity.documentFallback}
-                </Box>,
-                countryOf(document.countryCode, locale) || document.country || copy.common.empty,
-                fill(copy.identity.endsIn, { end: document.end }),
-                document.isVerified ? copy.identity.verified : copy.identity.notVerified,
-              ],
-            },
-          ]}
         />
       ) : (
-        <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }}>
-          {copy.identity.noDocument}
-        </Box>
+        <PanelText colors={colors}>{copy.identity.noDocument}</PanelText>
       )}
     </PeopleCard>
   );
@@ -91,35 +101,26 @@ const ContactList = ({ list, section, account, look }) => {
   const failure = isOpen ? failureTextOf(section.failure, copy) : '';
 
   return (
-    <Box
-      className="veripass-d-flex veripass-flex-column"
-      sx={{ gap: '10px', padding: '6px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
+    <PanelRow
+      icon={LIST_ICONS[list]}
+      title={title}
+      summary={
+        isOpen || !entries.length
+          ? pluralOf(entries.length, {
+              none: copy.identity.countNone,
+              one: copy.identity.countOne,
+              many: fill(copy.identity.countMany, { count: entries.length }),
+            })
+          : entries.map((entry) => entry.text).join(', ')
+      }
+      toggle={{
+        isOpen,
+        label: fill(isOpen ? copy.identity.closeLabel : copy.identity.manageLabel, { list: title }),
+        reason: manageReasonOf({ account, section, list, copy }),
+        onToggle: () => section.toggle(list),
+      }}
+      colors={colors}
     >
-      <Box className="veripass-d-flex veripass-align-items-center veripass-flex-wrap" sx={{ gap: '12px' }}>
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 160 }}>
-          <Box component="h3" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
-            {title}
-          </Box>
-          <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, overflowWrap: 'anywhere' }}>
-            {isOpen || !entries.length
-              ? pluralOf(entries.length, {
-                  none: copy.identity.countNone,
-                  one: copy.identity.countOne,
-                  many: fill(copy.identity.countMany, { count: entries.length }),
-                })
-              : entries.map((entry) => entry.text).join(', ')}
-          </Box>
-        </Box>
-        <PeopleButton
-          colors={colors}
-          aria-label={isOpen ? undefined : fill(copy.identity.manageLabel, { list: title })}
-          aria-expanded={isOpen}
-          reason={manageReasonOf({ account, section, list, copy })}
-          onClick={() => section.toggle(list)}
-        >
-          {isOpen ? copy.common.collapse : copy.common.manage}
-        </PeopleButton>
-      </Box>
       {isOpen && (
         <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '8px' }}>
           {failure && <AccessNotice tone="error">{failure}</AccessNotice>}
@@ -127,11 +128,11 @@ const ContactList = ({ list, section, account, look }) => {
             <Box key={entry.index} className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
               <Box
                 component="span"
-                sx={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere' }}
+                sx={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: '22px', color: colors.ink, overflowWrap: 'anywhere' }}
               >
                 {entry.text}
                 {entry.isPrimary && (
-                  <Box component="span" sx={{ marginLeft: '8px', fontSize: 13, color: colors.soft }}>
+                  <Box component="span" sx={{ marginLeft: '8px', fontSize: 14, color: colors.soft }}>
                     {copy.identity.primary}
                   </Box>
                 )}
@@ -186,7 +187,7 @@ const ContactList = ({ list, section, account, look }) => {
           </Box>
         </Box>
       )}
-    </Box>
+    </PanelRow>
   );
 };
 
@@ -205,15 +206,16 @@ export const VeripassUserIdentity = ({ account, look }) => {
 
   return (
     <>
+      <PanelSectionHeading section={USER_SECTIONS.identity} account={account} look={look} />
       <Documents section={section} account={account} look={look} />
       {CONTACT_GROUPS.map((group) => (
         <PeopleCard key={group.key} colors={colors} aria-label={copy.identity.groups[group.key]}>
           <PeopleSmallTitle colors={colors}>{copy.identity.groups[group.key]}</PeopleSmallTitle>
-          <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '6px' }}>
+          <PanelRows>
             {group.lists.map((list) => (
               <ContactList key={list} list={list} section={section} account={account} look={look} />
             ))}
-          </Box>
+          </PanelRows>
         </PeopleCard>
       ))}
     </>

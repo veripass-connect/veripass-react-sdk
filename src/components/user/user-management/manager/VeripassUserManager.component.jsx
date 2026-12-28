@@ -21,6 +21,7 @@ import { VeripassUserSecurity } from './sections/security/VeripassUserSecurity.c
 import { VeripassUserSensitive } from './sections/sensitive/VeripassUserSensitive.component';
 import { VeripassUserVerification } from './sections/verification/VeripassUserVerification.component';
 import { VeripassUserManagerShell } from './shell/VeripassUserManagerShell.component';
+import { PanelSectionHeading } from './shell/VeripassUserPanelElements.component';
 import {
   NAVIGATION_TARGETS,
   PUBLIC_PROFILE_ORIGIN,
@@ -52,7 +53,9 @@ import { useUserAccount } from './useUserAccount.hook';
  * @param {string} [props.contractSignPath] The page of the host where a contract is signed or read. The manager goes to
  *   `{contractSignPath}/{contractId}?return_path=…` through the router. Without it, `onNavigate('contract-sign')` is used.
  * @param {string} [props.locale='en'] `en`, `es` or `zh`.
- * @param {{ theme: Object, copy: Object }} [props.ui] The accent and any text to replace (`USER_MANAGER_COPY`).
+ * @param {{ theme: Object, copy: Object, card: Object }} [props.ui] The accent, any text to replace (`USER_MANAGER_COPY`) and
+ *   the look of the panel: `card: { elevation, borderRadius, backgroundColor, borderColor, color, secondaryColor,
+ *   menuBackgroundColor, selectedBackgroundColor }`. What `card` does not say keeps the look of the family.
  * @param {Object} [props.services] Stand-ins of the services (tests, stories).
  * @param {Function} [props.onEvent] Called with `{ action, namespace: 'veripass', payload }` after every change (`USER_EVENTS`).
  * @param {Function} [props.renderVerification] Draws the section "Verification" instead of what the manager shows:
@@ -120,6 +123,19 @@ const VeripassUserManager = ({
   const onOpenContract = (contractSignPath && signPage) || (onNavigate && signThroughHost) || null;
   const shared = { account, services: resolved, look };
 
+  const drawVerification = () => {
+    if (renderVerification) {
+      return renderVerification({ account: account.account, isOwn: account.isOwn, level: account.level });
+    }
+
+    // Only its owner verifies an identity: on the own account the real state and the way to continue.
+    if (account.isOwn) {
+      return <VeripassPersonVerificationCard {...host} continueUrl={verificationContinueUrl} onEvent={onEvent} />;
+    }
+
+    return <VeripassUserVerification {...shared} />;
+  };
+
   const sections = {
     [USER_SECTIONS.overview]: () => (
       <VeripassUserOverview
@@ -153,18 +169,12 @@ const VeripassUserManager = ({
         onSent={(email) => announce(USER_EVENTS.resetLinkSent, { userId: account.account.id, email })}
       />
     ),
-    [USER_SECTIONS.biometrics]: () => {
-      if (renderVerification) {
-        return renderVerification({ account: account.account, isOwn: account.isOwn, level: account.level });
-      }
-
-      // Only its owner verifies an identity: on the own account the real state and the way to continue.
-      if (account.isOwn) {
-        return <VeripassPersonVerificationCard {...host} continueUrl={verificationContinueUrl} onEvent={onEvent} />;
-      }
-
-      return <VeripassUserVerification {...shared} />;
-    },
+    [USER_SECTIONS.biometrics]: () => (
+      <>
+        <PanelSectionHeading section={USER_SECTIONS.biometrics} account={account} look={look} />
+        {drawVerification()}
+      </>
+    ),
     [USER_SECTIONS.contracts]: () => <VeripassUserContracts {...shared} onOpen={onOpenContract} />,
     [USER_SECTIONS.sensitive]: () => <VeripassUserSensitive {...shared} host={host} />,
     [USER_SECTIONS.logs]: () => <VeripassUserActivity {...shared} />,
@@ -181,6 +191,7 @@ const VeripassUserManager = ({
       isFramed={isFramed}
       onNavigate={onNavigate}
       userId={userId}
+      card={ui?.card}
       personalPortalUrl={personalPortalUrlOf({
         url: personalPortalUrl,
         isOwn: account.isOwn,

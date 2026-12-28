@@ -280,7 +280,7 @@ Common props: `locale` (`en`, `es`, `zh`), `ui.theme.brandPrimary`, `ui.copy`, `
 |---|---|
 | `VeripassTeamManagementList` | The teams of the organization: search, create, and the record of a team (members and data). `readOnly` keeps every action in place, off, with its reason |
 | `VeripassMyPrincipalTeamList` | The card "My team" of the signed-in person |
-| `VeripassUserManager` | The account of a person in twelve sections chosen by the hash (`#overview` … `#settings`). Pages of the host are asked through `onNavigate(target, userId, detail)`. On the own account, "Verification" is the verification card with the way into the assistant |
+| `VeripassUserManager` | The account of a person in twelve sections chosen by the hash (`#overview` … `#settings`). Pages of the host are asked through `onNavigate(target, userId, detail)`. On the own account, "Verification" is the verification card with the way into the assistant. The look of its panel (elevation, radius, colours) is `ui.card` |
 | `VeripassUserQuickStandardCreate`, `VeripassUserQuickStandardCreateDialog` | Create a person by document; an existing account is found, not duplicated. Events `veripass-user-quick-standard::created` / `::error` |
 | `VeripassQuickUserPreview`, `VeripassQuickUserPreviewDialog` | The quick view of a person; `onNavigate('account', id)` opens the account |
 | `VeripassAssignAccessProfile` | Gives a person the roles of an access profile. Events `veripass-assign-access-profile::assigned` / `::error` |

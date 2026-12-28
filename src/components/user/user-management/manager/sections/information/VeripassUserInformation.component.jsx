@@ -11,7 +11,8 @@ import {
 import { findCountry } from '../../../shared/people-countries';
 import { dateInputToMoment, longDayOf } from '../../../shared/people-flow';
 import { UserEditableCard, editReasonOf } from '../../shell/VeripassUserManagerShell.component';
-import { ADDRESS_FIELDS, GENDERS } from '../../user-manager-flow';
+import { PanelSectionHeading } from '../../shell/VeripassUserPanelElements.component';
+import { ADDRESS_FIELDS, GENDERS, USER_SECTIONS } from '../../user-manager-flow';
 import { INFORMATION_CARDS, useUserInformation } from './useUserInformation.hook';
 
 const ADDRESS_TEXT_FIELDS = ADDRESS_FIELDS.filter((field) => field !== 'country');
@@ -48,6 +49,7 @@ export const VeripassUserInformation = ({ account, look }) => {
 
   return (
     <>
+      <PanelSectionHeading section={USER_SECTIONS.information} account={account} look={look} />
       <UserEditableCard
         {...cardProps(INFORMATION_CARDS.personal, copy.information.personalTitle)}
         view={

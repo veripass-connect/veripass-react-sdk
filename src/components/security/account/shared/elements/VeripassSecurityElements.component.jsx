@@ -7,7 +7,15 @@ import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
 import { floatingPaperOf } from '@components/auth/access/shared/access-theme';
 import { qrCodeOf } from '@/utils/qr-code';
-import { PANEL_LEAD_SX, PANEL_TITLE_SX } from '@constants/theme';
+import {
+  IN_NARROW_PANEL,
+  IN_PANEL,
+  PANEL_BLOCK_TITLE_SX,
+  PANEL_LEAD_SX,
+  PANEL_SECTION_LEAD_SX,
+  PANEL_SECTION_TITLE_SX,
+  PANEL_TITLE_SX,
+} from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
 
 import '@styles/bootstrap-namespaced.css';
@@ -23,6 +31,24 @@ const COPIED_MILLISECONDS = 2000;
  * their own, larger measure: the admin pages are condensed, those flows are not.
  */
 const IN_FULL_FLOW = ['@container veripass-guided (min-width: 0px)', '@container veripass-verification (min-width: 0px)'];
+/** Inside a panel the button that opens a row is its arrow, and the whole row presses it. */
+export const ROW_TOGGLE_CLASS = 'veripass-row-toggle';
+export const ROW_TOGGLE_IN_PANEL = {
+  position: 'static',
+  width: 36,
+  height: 36,
+  padding: 0,
+  border: 0,
+  gap: 0,
+  fontSize: 0,
+  backgroundColor: 'transparent',
+  '&::after': { content: '""', position: 'absolute', inset: 0, borderRadius: '10px' },
+  // With the class: these states are also written, and later, by the button itself.
+  [`&.${ROW_TOGGLE_CLASS}:hover`]: { border: 0, backgroundColor: 'transparent' },
+  [`&.${ROW_TOGGLE_CLASS}:focus-visible`]: { outline: 'none' },
+  '&:focus-visible::after': { outline: '2px solid currentColor', outlineOffset: '-2px' },
+  '& svg': { fontSize: 20 },
+};
 const inFullFlow = (styles) => Object.fromEntries(IN_FULL_FLOW.map((query) => [query, styles]));
 
 const visuallyHidden = {
@@ -97,6 +123,7 @@ export const SecurityButton = ({
         fontWeight: 600,
         gap: '6px',
         ...inFullFlow({ height: 36, padding: '0 14px', borderRadius: '8px', fontSize: 14, gap: '8px' }),
+        [IN_PANEL]: { height: 36, padding: '0 14px', borderRadius: '8px', fontSize: 14 },
         flex: 'none',
         whiteSpace: 'nowrap',
         ...look,
@@ -132,25 +159,47 @@ export const SecurityToggle = ({ isOpen, onToggle, controls, copy, colors, label
     aria-controls={controls}
     aria-label={`${isOpen ? copy.common.collapse : copy.common.manage}: ${label}`}
     lead={isOpen ? <ExpandLessOutlinedIcon sx={{ fontSize: 16 }} /> : <ExpandMoreOutlinedIcon sx={{ fontSize: 16 }} />}
+    className={ROW_TOGGLE_CLASS}
+    sx={{ [IN_PANEL]: ROW_TOGGLE_IN_PANEL }}
   >
     {isOpen ? copy.common.collapse : copy.common.manage}
   </SecurityButton>
 );
+
+const IN_PANEL_SMALL = { fontSize: 14, lineHeight: '20px' };
 
 const Tile = ({ icon: Icon, colors }) => (
   <Box
     component="span"
     aria-hidden="true"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ width: 30, height: 30, borderRadius: '6px', backgroundColor: colors.tint, color: colors.accent, flex: 'none' }}
+    sx={{
+      width: 30,
+      height: 30,
+      borderRadius: '6px',
+      backgroundColor: colors.tint,
+      color: colors.accent,
+      flex: 'none',
+      [IN_PANEL]: { width: 20, height: 20, backgroundColor: 'transparent', color: colors.soft },
+    }}
   >
-    <Icon sx={{ fontSize: 16 }} />
+    <Icon sx={{ fontSize: 16, [IN_PANEL]: { fontSize: 20 } }} />
   </Box>
 );
 
 const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId = undefined }) => (
   <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-    <Box component="span" id={titleId} sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
+    <Box
+      component="span"
+      id={titleId}
+      sx={{
+        fontSize: 13,
+        lineHeight: '18px',
+        fontWeight: 600,
+        color: colors.ink,
+        [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
+      }}
+    >
       {title}
     </Box>
     {summary && (
@@ -161,6 +210,7 @@ const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId
           lineHeight: '16px',
           color: colors.soft,
           overflowWrap: 'anywhere',
+          [IN_PANEL]: IN_PANEL_SMALL,
           ...(summaryShort ? { [NARROW]: { display: 'none' } } : {}),
         }}
       >
@@ -170,18 +220,49 @@ const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId
     {summary && summaryShort && (
       <Box
         component="span"
-        sx={{ display: 'none', fontSize: 12, lineHeight: '16px', color: colors.soft, [NARROW]: { display: 'inline' } }}
+        sx={{
+          display: 'none',
+          fontSize: 12,
+          lineHeight: '16px',
+          color: colors.soft,
+          [IN_PANEL]: IN_PANEL_SMALL,
+          [NARROW]: { display: 'inline' },
+        }}
       >
         {summaryShort}
       </Box>
     )}
     {strong && (
-      <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent }}>
+      <Box
+        component="span"
+        sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent, [IN_PANEL]: IN_PANEL_SMALL }}
+      >
         {strong}
       </Box>
     )}
   </Box>
 );
+
+/** The heading of a row inside a panel: the row is lit when all of it can be pressed. */
+export const rowInPanelOf = (colors) => ({
+  position: 'relative',
+  flexWrap: 'nowrap',
+  gap: '14px',
+  minHeight: 60,
+  margin: '0 -12px',
+  padding: '8px 12px',
+  borderRadius: '10px',
+  '& > .veripass-security-action': { width: 'auto' },
+  [`&:has(.${ROW_TOGGLE_CLASS}:not([aria-disabled="true"])):hover`]: {
+    backgroundColor: `var(--veripass-ui-bg-hover, ${colors.subtle})`,
+  },
+});
+
+/** With little room, an action that is not the arrow goes under the text of its row. */
+export const rowInNarrowPanelOf = (indent = 34) => ({
+  [`&:not(:has(.${ROW_TOGGLE_CLASS}))`]: { flexWrap: 'wrap' },
+  [`&:not(:has(.${ROW_TOGGLE_CLASS})) > .veripass-security-action`]: { width: '100%', paddingLeft: `${indent}px` },
+});
 
 /**
  * One row of the security panel. What it manages opens in its place, under it: no drawer and no
@@ -214,11 +295,17 @@ export const SecurityRow = ({
         borderRadius: '8px',
         backgroundColor: colors.surface,
         listStyle: 'none',
+        [IN_PANEL]: { padding: 0, border: 0, backgroundColor: 'transparent' },
       }}
     >
       <Box
         className="veripass-d-flex veripass-align-items-center"
-        sx={{ gap: '10px', [NARROW]: { flexWrap: 'wrap', '& > .veripass-security-action': { width: '100%', paddingLeft: 0 } } }}
+        sx={{
+          gap: '10px',
+          [NARROW]: { flexWrap: 'wrap', '& > .veripass-security-action': { width: '100%', paddingLeft: 0 } },
+          [IN_PANEL]: rowInPanelOf(colors),
+          [IN_NARROW_PANEL]: rowInNarrowPanelOf(),
+        }}
       >
         <Tile icon={icon} colors={colors} />
         <Texts title={title} summary={summary} summaryShort={summaryShort} strong={strong} colors={colors} titleId={titleId} />
@@ -236,7 +323,13 @@ export const SecurityRow = ({
             role="region"
             aria-labelledby={titleId}
             className="veripass-d-flex veripass-flex-column"
-            sx={{ gap: '6px', padding: '2px 0 4px 40px', [NARROW]: { paddingLeft: 0 } }}
+            sx={{
+              gap: '6px',
+              padding: '2px 0 4px 40px',
+              [NARROW]: { paddingLeft: 0 },
+              [IN_PANEL]: { gap: '8px', padding: '4px 0 12px 34px' },
+              [IN_NARROW_PANEL]: { paddingLeft: 0 },
+            }}
           >
             {children}
           </Box>
@@ -311,6 +404,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
           color: colors.soft,
+          [IN_PANEL]: { ...PANEL_BLOCK_TITLE_SX, letterSpacing: 'normal', textTransform: 'none', color: colors.ink },
         }}
       >
         {title}
@@ -318,7 +412,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
       <Box
         component="ul"
         className="veripass-d-flex veripass-flex-column"
-        sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '6px' }}
+        sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '6px', [IN_PANEL]: { gap: '2px' } }}
       >
         {children}
       </Box>
@@ -329,10 +423,10 @@ export const SecurityGroup = ({ title, children, colors }) => {
 /** The title of the panel and the sentence under it. A narrow panel says the short one. */
 export const SecurityHeading = ({ title, lead, leadShort = '', colors }) => (
   <header>
-    <Box component="h2" sx={PANEL_TITLE_SX}>
+    <Box component="h2" sx={{ ...PANEL_TITLE_SX, [IN_PANEL]: { ...PANEL_SECTION_TITLE_SX, color: colors.ink } }}>
       {title}
     </Box>
-    <Box component="p" sx={PANEL_LEAD_SX}>
+    <Box component="p" sx={{ ...PANEL_LEAD_SX, [IN_PANEL]: { ...PANEL_SECTION_LEAD_SX, color: colors.soft } }}>
       <Box component="span" sx={leadShort ? { [NARROW]: { display: 'none' } } : null}>
         {lead}
       </Box>

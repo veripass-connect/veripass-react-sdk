@@ -6,18 +6,11 @@ import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import { fill } from '@components/auth/access/shared/access.copy';
 import { SecurityFailure } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
-import {
-  PeopleButton,
-  PeopleCard,
-  PeopleCardHeading,
-  PeopleEmpty,
-  PeopleSkeleton,
-  PeopleTable,
-} from '../../../shared/elements/VeripassPeopleElements.component';
+import { PeopleButton, PeopleCard, PeopleEmpty, PeopleSkeleton } from '../../../shared/elements/VeripassPeopleElements.component';
 import { LOAD_STATES, momentTextOf } from '../../../shared/people-flow';
+import { PanelRow, PanelRows, PanelSectionHeading } from '../../shell/VeripassUserPanelElements.component';
+import { USER_SECTIONS } from '../../user-manager-flow';
 import { useUserActivity } from './useUserActivity.hook';
-
-const COLUMNS = ['columnWhat', 'columnWhere', 'columnWhen'];
 
 /** When something happened, as a table says it: "Today, 14:32" or "18 Dec 2026, 14:32". */
 export const whenTextOf = (moment, { copy, locale }) => {
@@ -30,7 +23,8 @@ export const whenTextOf = (moment, { copy, locale }) => {
   return isToday ? fill(copy.activity.today, { hour }) : fill(copy.activity.dayAt, { day, hour });
 };
 
-const whereTextOf = (event, copy) => {
+/** Where it happened: the browser, its system and the country. */
+export const whereTextOf = (event, copy) => {
   const device =
     event.browser && event.system ? fill(copy.activity.device, { browser: event.browser, system: event.system }) : '';
 
@@ -50,60 +44,54 @@ export const VeripassUserActivity = ({ account, services, look }) => {
   const { copy, colors, locale } = look;
   const activity = useUserActivity({ services, account, locale });
 
-  if (activity.state === LOAD_STATES.refused) {
-    return (
-      <PeopleCard colors={colors} aria-label={copy.activity.title}>
-        <PeopleEmpty
-          icon={BlockOutlinedIcon}
-          tone="block"
-          title={copy.activity.refusedTitle}
-          text={copy.activity.refusedText}
-          colors={colors}
-        />
-      </PeopleCard>
-    );
-  }
-
   return (
-    <PeopleCard colors={colors} aria-label={copy.activity.title}>
-      <PeopleCardHeading title={copy.activity.title} lead={copy.activity.lead} colors={colors} />
-      {activity.state === LOAD_STATES.loading && <PeopleSkeleton label={copy.activity.loading} colors={colors} />}
-      {activity.state === LOAD_STATES.failed && (
-        <SecurityFailure
-          message={copy.common.loadFailed}
-          retryLabel={copy.common.retry}
-          onRetry={activity.reload}
-          colors={colors}
-        />
-      )}
-      {activity.state === LOAD_STATES.ready && !activity.events.length && (
-        <PeopleEmpty icon={HistoryOutlinedIcon} text={copy.activity.empty} colors={colors} />
-      )}
-      {activity.state === LOAD_STATES.ready && activity.events.length > 0 && (
-        <PeopleTable
-          label={copy.activity.table}
-          colors={colors}
-          template="1.4fr 1.2fr 0.8fr"
-          columns={COLUMNS.map((key) => ({ key, title: copy.activity[key] }))}
-          rows={activity.events.map((event, index) => ({
-            key: event.id || index,
-            cells: [
-              <Box component="span" sx={{ fontWeight: 600 }}>
-                {event.what || copy.activity.unnamed}
-              </Box>,
-              whereTextOf(event, copy),
-              whenTextOf(event.at, look),
-            ],
-          }))}
-        />
-      )}
-      {activity.hasMore && (
-        <Box className="veripass-d-flex veripass-justify-content-center">
-          <PeopleButton colors={colors} onClick={activity.showMore}>
-            {copy.activity.more}
-          </PeopleButton>
-        </Box>
-      )}
-    </PeopleCard>
+    <>
+      <PanelSectionHeading section={USER_SECTIONS.logs} account={account} look={look} />
+      <PeopleCard colors={colors} aria-label={copy.activity.title}>
+        {activity.state === LOAD_STATES.refused && (
+          <PeopleEmpty
+            icon={BlockOutlinedIcon}
+            tone="block"
+            title={copy.activity.refusedTitle}
+            text={copy.activity.refusedText}
+            colors={colors}
+          />
+        )}
+        {activity.state === LOAD_STATES.loading && <PeopleSkeleton label={copy.activity.loading} height={60} colors={colors} />}
+        {activity.state === LOAD_STATES.failed && (
+          <SecurityFailure
+            message={copy.common.loadFailed}
+            retryLabel={copy.common.retry}
+            onRetry={activity.reload}
+            colors={colors}
+          />
+        )}
+        {activity.state === LOAD_STATES.ready && !activity.events.length && (
+          <PeopleEmpty icon={HistoryOutlinedIcon} text={copy.activity.empty} colors={colors} />
+        )}
+        {activity.state === LOAD_STATES.ready && activity.events.length > 0 && (
+          <PanelRows label={copy.activity.table}>
+            {activity.events.map((event, index) => (
+              <PanelRow
+                key={event.id || index}
+                icon={HistoryOutlinedIcon}
+                title={event.what || copy.activity.unnamed}
+                titleAs="h3"
+                summary={whereTextOf(event, copy)}
+                state={whenTextOf(event.at, look)}
+                colors={colors}
+              />
+            ))}
+          </PanelRows>
+        )}
+        {activity.hasMore && (
+          <Box className="veripass-d-flex veripass-justify-content-center">
+            <PeopleButton colors={colors} onClick={activity.showMore}>
+              {copy.activity.more}
+            </PeopleButton>
+          </Box>
+        )}
+      </PeopleCard>
+    </>
   );
 };

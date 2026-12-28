@@ -130,7 +130,8 @@ autocomplete. `ui.showLogo` is no longer read.
 | `locale`, `ui`, `services`, `onEvent` |                                 | As above                                                                                                                                                                                                                                               |
 | `renderVerification`                  | `null`                          | Draws the section "Verification" instead of what the manager shows. Called with `{ account, isOwn, level }`                                                                                                                                            |
 | `verificationContinueUrl`             | `''`                            | The page of the host that mounts `VeripassPersonVerificationPhone`, so the face step of the own verification can be continued on a phone                                                                                                               |
-| `personalPortalUrl`                   | `'https://me.veripass.com.co'`  | The portal where a person manages their own Veripass account. The header offers it, in another tab, on the own account only; not when the host is that portal. `''` does not offer it                                                                  |
+| `ui.card`                             |                                 | The look of the panel. See "The look of the panel"                                                                                                                                                                                                     |
+| `personalPortalUrl`                   | `'https://me.veripass.com.co'`  | The portal where a person manages their own Veripass account. The button "My Veripass" of the header opens it, in another tab, on the own account only; not when the host is that portal. `''` does not offer it                                       |
 | `viewer`                              | from the session                | `{ ids, isAdmin }`                                                                                                                                                                                                                                     |
 | `organization`                        | from the session                | `{ id, name }`                                                                                                                                                                                                                                         |
 | `canEdit`                             | owner or platform administrator | Overrides who may change the account                                                                                                                                                                                                                   |
@@ -139,32 +140,70 @@ autocomplete. `ui.showLogo` is no longer read.
 
 The manager needs a router above it (`useLocation`, `useNavigate`) and an `AuthProvider`.
 
+### The look of the panel
+
+The manager is one surface: a header, a menu at the left and the section. The ring around the picture
+has three arcs, one for each step of the verification (data, document, face): green when it is done,
+amber when the document waits to be checked, grey when it is missing. With less than 720 px the menu
+becomes a field to pick the section from.
+
+`ui.card` changes how the panel looks. Everything is optional; what is left out keeps the look of the family:
+
+| Key                       | Default      | What it changes                                                                     |
+| ------------------------- | ------------ | ----------------------------------------------------------------------------------- |
+| `elevation`               | `0`          | The shadow: `0` to `24`, as a MUI paper, or a CSS `box-shadow`                      |
+| `borderRadius`            | `14`         | Pixels, or a CSS length                                                             |
+| `backgroundColor`         | the surface  | The ground of the panel, its fields and its plain buttons                           |
+| `borderColor`             | the border   | The border and the lines between header, menu and section. `transparent` draws none |
+| `color`, `secondaryColor` | the text     | The text and the quiet text                                                         |
+| `menuBackgroundColor`     | the muted    | The ground of the menu                                                              |
+| `selectedBackgroundColor` | the selected | The ground of the section that is open                                              |
+
+```jsx
+<VeripassUserManager
+  userId={userId}
+  ui={{
+    theme: { brandPrimary: '#101C42' },
+    card: { elevation: 2, borderRadius: 20, backgroundColor: 'var(--ll-bg-surface)', borderColor: 'transparent' },
+  }}
+/>
+```
+
+A colour written as a value is the same in light and in dark. A host with both modes passes a variable
+of its own that changes with the mode, as above. The accent is still `ui.theme.brandPrimary`. Dialogs
+and menus open outside the panel and do not take this look.
+
+The elements the panel shares with other screens (the security and verification of the account) lose
+their cards inside it through the container `veripass-panel` (`IN_PANEL` in `src/constants/theme.js`);
+mounted on their own they look as before.
+
 ### Sections
 
 The hash of the address chooses the section. The twelve keys are the ones hosts already link to;
 an unknown hash is the overview. Each section has a hook and a component under
 `src/components/user/user-management/manager/sections/<name>/`.
 
-| Hash                     | Section                 | Hook                  | What it reads and changes                                                                                                                                                                                                                                                                                        |
-| ------------------------ | ----------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `#overview`              | Overview                | `useUserOverview`     | Informational only. Four tiles (access, security, teams, activity), each read on its own so one that fails does not hide the others. Security is read only on the person's own account                                                                                                                           |
-| `#profile`               | Profile                 | `useUserProfile`      | Two cards: name (names, visible name, username) and contact (email, read only, and phone). `PATCH user-management` with only what changed                                                                                                                                                                        |
-| `#identity`              | Identity                | `useUserIdentity`     | The primary document (end only, read only) and the nine contact lists of `identity` in two groups. An entry is added or removed; the first of a list is its primary one                                                                                                                                          |
-| `#information`           | Information             | `useUserInformation`  | Personal data (birth date, gender, nationality) and the address. Country and nationality are autocompletes of ISO 3166-1 named by `Intl.DisplayNames`                                                                                                                                                            |
-| `#access-map`            | Organizations and roles | `useUserAccess`       | See below                                                                                                                                                                                                                                                                                                        |
-| `#security`              | Security                | `useUserSecurity`     | On the own account it mounts `VeripassAccountSecurity` as it is. On another person's account only "Send a link to reset the password" works; every other row is off and says it belongs to its owner                                                                                                             |
-| `#biometrics`            | Verification            | `useUserVerification` | On the own account, `VeripassPersonVerificationCard`: the real level, what is missing and the way into the assistant. On another person's, the level (verified, identified, none) and three steps read from the profile, with no action: only its owner verifies an identity. `renderVerification` replaces both |
-| `#contracts`             | Contracts               | `useUserContracts`    | On the own account, the documents of `identity-contract` `mine`, the ones that wait for the person first. On another's it says contracts are visible only to their owner                                                                                                                                         |
-| `#sensitive-information` | Sensitive information   | `useUserSensitive`    | The 31 data in eight groups. See below                                                                                                                                                                                                                                                                           |
-| `#logs`                  | Activity                | `useUserActivity`     | `event-logger` by `user-id`, the most recent first, ten at a time with "See more". A 403 is "you cannot see this"                                                                                                                                                                                                |
-| `#metadata`              | Metadata                | `useUserMetadata`     | Three bags as rows of name and value. See below                                                                                                                                                                                                                                                                  |
-| `#settings`              | Preferences             | `useUserPreferences`  | Language of the account and two notices                                                                                                                                                                                                                                                                          |
+| Hash                     | Section                 | Hook                  | What it reads and changes                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------ | ----------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#overview`              | Overview                | `useUserOverview`     | Nothing is changed here. On the own account it starts with what is left to protect it: verify the identity and turn on two-step verification (not offered when a provider manages the sign-in). Then where the person works, security, documents and the last three events, each read on its own so one that fails does not hide the others. Teams and activity are left out when the person who looks may not see them |
+| `#profile`               | Profile                 | `useUserProfile`      | Two blocks: name (names, visible name, username) and contact (email, read only, and phone). `PATCH user-management` with only what changed                                                                                                                                                                                                                                                                              |
+| `#identity`              | Identity                | `useUserIdentity`     | The primary document (end only, read only) and the nine contact lists of `identity` in two groups. An entry is added or removed; the first of a list is its primary one                                                                                                                                                                                                                                                 |
+| `#information`           | Information             | `useUserInformation`  | Personal data (birth date, gender, nationality) and the address. Country and nationality are autocompletes of ISO 3166-1 named by `Intl.DisplayNames`                                                                                                                                                                                                                                                                   |
+| `#access-map`            | Organizations and roles | `useUserAccess`       | See below                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `#security`              | Security                | `useUserSecurity`     | On the own account it mounts `VeripassAccountSecurity` as it is. On another person's account only "Send a link to reset the password" works; every other row is off and says it belongs to its owner                                                                                                                                                                                                                    |
+| `#biometrics`            | Verification            | `useUserVerification` | On the own account, `VeripassPersonVerificationCard`: the real level, what is missing and the way into the assistant. On another person's, the level (verified, identified, none) and three steps read from the profile, with no action: only its owner verifies an identity. `renderVerification` replaces both                                                                                                        |
+| `#contracts`             | Contracts               | `useUserContracts`    | On the own account, the documents of `identity-contract` `mine`, the ones that wait for the person first. On another's it says contracts are visible only to their owner                                                                                                                                                                                                                                                |
+| `#sensitive-information` | Sensitive information   | `useUserSensitive`    | The 31 data in eight groups. See below                                                                                                                                                                                                                                                                                                                                                                                  |
+| `#logs`                  | Activity                | `useUserActivity`     | `event-logger` by `user-id`, the most recent first, ten at a time with "See more". A 403 is "you cannot see this"                                                                                                                                                                                                                                                                                                       |
+| `#metadata`              | Metadata                | `useUserMetadata`     | Three bags as rows of name and value. See below                                                                                                                                                                                                                                                                                                                                                                         |
+| `#settings`              | Preferences             | `useUserPreferences`  | Language of the account and two notices                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Shared by the sections: `useUserAccount` (reads the account once, `save(changes)` sends only what
 changed and replaces the account in memory), `useCardEditor` (one card is edited at a time; "Edit"
 of the others keeps its place and says why it is off), `useUserRead` (a read with its state),
-`VeripassUserManagerShell` (heading, navigation, the states of the whole page: loading, not found,
-"you cannot see this account", failed).
+`VeripassUserManagerShell` (the panel, its header and its menu, and the states of the whole account:
+loading, not found, "you cannot see this account", failed) and `VeripassUserPanelElements`
+(`PanelSectionHeading`, `PanelRows`, `PanelRow`, `PanelText`).
 
 ### Organizations and roles
 
