@@ -75,6 +75,7 @@ export const useAccessSignIn = ({
   const [chosenSource, setChosenSource] = useState(null);
   const passwordSource = passwordSourceOf({ methods: options.methods, chosen: chosenSource });
   const knownOptions = useRef(null);
+  const proof = useRef({ key: '', session: null });
   const isMounted = useRef(true);
   const lock = useCountdown();
   const resend = useCountdown();
@@ -387,6 +388,34 @@ export const useAccessSignIn = ({
 
   const sendCode = useCallback(() => run('send-code', () => sendCodeTo(email)), [run, sendCodeTo, email]);
 
+  // A code works once. It goes out when its last box is filled, and the person may still press "Verify" before the
+  // product opens: the same code is not sent again (it would be refused as used), its answer is handed over again.
+  const proveOnce = useCallback(
+    (key, work) => {
+      if (proof.current.key === key) {
+        return proof.current.session ? onSignedIn(proof.current.session) : null;
+      }
+
+      proof.current = { key, session: null };
+
+      return run('verify', async () => {
+        let session = null;
+
+        try {
+          const read = await settle(await work(), { where: 'code', wrongKey: 'badCode' });
+          const isIn = read?.outcome === SIGN_IN_OUTCOMES.signedIn || read?.outcome === SIGN_IN_OUTCOMES.onboarding;
+
+          session = isIn ? read.session : null;
+
+          return read;
+        } finally {
+          proof.current = session ? { key, session } : { key: '', session: null };
+        }
+      });
+    },
+    [run, settle, onSignedIn],
+  );
+
   const verifyCode = useCallback(
     (code) => {
       if (`${code || ''}`.length !== CODE_LENGTH) {
@@ -394,14 +423,9 @@ export const useAccessSignIn = ({
         return null;
       }
 
-      return run('verify', async () =>
-        settle(await standard().signInWithCode({ email, challenge_id: challengeId, code }), {
-          where: 'code',
-          wrongKey: 'badCode',
-        }),
-      );
+      return proveOnce(`${challengeId}:${code}`, () => standard().signInWithCode({ email, challenge_id: challengeId, code }));
     },
-    [run, settle, standard, email, challengeId],
+    [proveOnce, standard, email, challengeId],
   );
 
   const continueWithProvider = useCallback(
@@ -496,17 +520,11 @@ export const useAccessSignIn = ({
         return null;
       }
 
-      return run('verify', async () =>
-        settle(
-          await standard().signInSecondFactor({ ticket: second.ticket, method: second.method, ...proofs[second.method]() }),
-          {
-            where: 'code',
-            wrongKey: 'badCode',
-          },
-        ),
+      return proveOnce(`${second.ticket}:${second.method}:${typed}`, () =>
+        standard().signInSecondFactor({ ticket: second.ticket, method: second.method, ...proofs[second.method]() }),
       );
     },
-    [second, run, settle, standard],
+    [second, proveOnce, standard],
   );
 
   const confirmSecondPasskey = useCallback(

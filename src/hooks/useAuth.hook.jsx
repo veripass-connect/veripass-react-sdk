@@ -15,8 +15,8 @@ import {
 } from '../config/veripass-session-vault';
 import { RENEWAL, renewVeripassSession } from '../services/security/token/renew-session';
 import { withoutRefreshSecrets, withoutSessionSecrets } from './session-persistence';
-import { guardTargetOf, personOfSession } from './session-lock';
-import { forgetReturnTo, rememberReturnTo } from './return-to';
+import { guardTargetOf, lockUrlOf, personOfSession } from './session-lock';
+import { consumeReturnTo, forgetReturnTo, rememberReturnTo } from './return-to';
 
 export { personOfSession };
 
@@ -53,7 +53,8 @@ export const AuthContext = createContext();
  *   restored after a reload (one request). Only used with `configureVeripass({ protectedSession: true })`.
  * @param {string} [props.lockPath] - The lock screen, relative to `basename`. With it, a session that ends on its own
  *   (its token expired, its renewal refused) is locked instead of signed out, `lock()` locks it on demand, and while
- *   it is locked every page that is not public sends the person back to it. Without it nothing locks.
+ *   it is locked every page that is not public sends the person back to it. Without it a session that ends signs out,
+ *   and only opening the lock screen itself locks it.
  * @returns {JSX.Element} The provider component for AuthContext.
  */
 export const AuthProvider = ({
@@ -245,6 +246,14 @@ export const AuthProvider = ({
     signOut();
   };
 
+  const rememberPage = () => {
+    const { pathname, search, hash } = window.location;
+
+    if (!isPublicPath(pathname, publicUrlsList) && pathname !== lockUrl) {
+      rememberReturnTo(`${pathname}${search}${hash}`);
+    }
+  };
+
   /**
    * Locks the session: it is closed on the service like a sign-out, but the person is remembered (name and e-mail,
    * no token) and every page that is not public sends them to the lock screen until they prove it is them again, so
@@ -258,6 +267,7 @@ export const AuthProvider = ({
       return;
     }
 
+    rememberPage();
     closeSession();
     setLockedPerson(person);
 
@@ -265,6 +275,26 @@ export const AuthProvider = ({
       window.location.replace(lockUrl);
     }
   };
+
+  /**
+   * Locks the session on the page it is on. The lock screen calls it when it opens over a session that is still open
+   * (the host took the person there with a link, or never gave `lockPath`), so leaving the screen by typing another
+   * address does not open the product.
+   */
+  const lockHere = () => {
+    const person = personOfSession(user);
+
+    if (!user?.token || !person) {
+      return;
+    }
+
+    forgetReturnTo();
+    closeSession();
+    setLockedPerson({ ...person, lockUrl: window.location.pathname });
+  };
+
+  /** Where a person goes once they unlock: the page they were on or asked for while it was locked, else the start. */
+  const takeUnlockedUrl = () => consumeReturnTo() || withBasename(basename, '/');
 
   // A session that ends on its own is locked when the host has a lock screen, signed out otherwise.
   const endExpiredSession = () => (lockUrl ? lock() : signOut());
@@ -436,11 +466,11 @@ export const AuthProvider = ({
     const loginUrl = resolveLoginUrl({ loginPath, basename });
 
     const guard = () => {
-      const { pathname, search, hash } = window.location;
+      const { pathname } = window.location;
       const target = guardTargetOf({
         pathname,
         isPublic: isPublicPath(pathname, publicUrlsList),
-        lockUrl,
+        lockUrl: lockUrlOf({ lockUrl, lockedPerson }),
         lockedPerson,
         user,
         loginUrl,
@@ -450,8 +480,8 @@ export const AuthProvider = ({
         return;
       }
 
-      if (target === loginUrl && !isSigningOut.current) {
-        rememberReturnTo(`${pathname}${search}${hash}`);
+      if (!isSigningOut.current) {
+        rememberPage();
       }
 
       window.location.replace(target);
@@ -471,6 +501,8 @@ export const AuthProvider = ({
    * @property {function(object): Promise<void>} login - Function to log in the user.
    * @property {function(): void} logout - Function to log out the user.
    * @property {function(): void} lock - Locks the session (see `lockPath`).
+   * @property {function(): void} lockHere - Locks an open session on the page it is on (the lock screen calls it).
+   * @property {function(): string} takeUnlockedUrl - Where to go after unlocking. It is spent by reading it.
    * @property {{ name: string, email: string }|null} lockedPerson - Who the locked session belongs to, if it is locked.
    * @property {function(): object|null} getToken - Function to get the current user's token.
    * @property {function(): object} getContextAsHeaders - Function to get the context as headers.
@@ -483,6 +515,8 @@ export const AuthProvider = ({
       login,
       logout,
       lock,
+      lockHere,
+      takeUnlockedUrl,
       lockedPerson,
       getToken,
       getAuthDecision,

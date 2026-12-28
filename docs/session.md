@@ -114,10 +114,16 @@ purpose (a "Lock" button, the lock page itself).
 - While locked, every page that is not public goes to the lock screen, the back button included
   (the guard runs again on `popstate`). `login()` and `logout()` clear the lock; "Sign in with
   another account" on the lock screen calls `logout()`.
-- Without `lockPath` nothing changes: the session ends with a sign-out, as before.
+- **Opening the lock screen locks.** `VeripassAccessUnlock` (and `VeripassStandardUnlock`), mounted over a session that is still
+  open, closes it: typing another address in the bar no longer opens the product. The page it is on is kept as the lock screen, so
+  it works in a host that never gave `lockPath`. It does not lock when the host passes `person`: then the host owns the lock.
+- Without `lockPath` a session that ends on its own still ends with a sign-out; only opening the lock screen locks it.
+- The page the person was on, or asked for while it was locked, is kept (see the next section) and is where they go once they
+  unlock, unless the screen has a `redirectUrl`, `onUnlocked` or `onSignedIn`. With none kept, they go to the start of the host.
+- The guard reaches the lock screen with a full page load. A host with a boot loader must remove it on that page too.
 - `VeripassAccessUnlock` shows `useAuth().lockedPerson` when the session is already closed.
 
-The decision of the guard is `guardTargetOf` in `src/hooks/session-lock.js`, tested in
+The decision of the guard is `guardTargetOf`, and the address that keeps a session locked `lockUrlOf`, in `src/hooks/session-lock.js`, tested in
 `tests/session-lock.test.js`.
 
 ## Going back to the page somebody asked for

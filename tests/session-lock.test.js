@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { guardTargetOf, personOfSession } from '../src/hooks/session-lock.js';
+import { guardTargetOf, lockUrlOf, personOfSession } from '../src/hooks/session-lock.js';
 
 const LOCK = '/auth/lock-screen';
 const LOGIN = '/auth/login';
@@ -33,4 +33,21 @@ test('without a lock screen nothing locks: the host keeps signing out as before'
     guardTargetOf({ pathname: '/client/overview', isPublic: false, lockedPerson: PERSON, user: null, loginUrl: LOGIN }),
     LOGIN,
   );
+});
+
+test('a session locked by its lock screen stays locked in a host that never named the path', () => {
+  const lockedPerson = { ...PERSON, lockUrl: LOCK };
+  const lockUrl = lockUrlOf({ lockedPerson });
+
+  assert.equal(lockUrl, LOCK);
+  assert.equal(guardTargetOf({ pathname: '/client/overview', isPublic: false, lockUrl, lockedPerson, user: null, loginUrl: LOGIN }), LOCK);
+  assert.equal(guardTargetOf({ pathname: LOCK, isPublic: false, lockUrl, lockedPerson, user: null, loginUrl: LOGIN }), null);
+});
+
+test('the path the host named wins, and a path kept in the browser never leads to another site', () => {
+  assert.equal(lockUrlOf({ lockUrl: '/lock', lockedPerson: { ...PERSON, lockUrl: LOCK } }), '/lock');
+  assert.equal(lockUrlOf({ lockedPerson: { ...PERSON, lockUrl: 'https://evil.example/lock' } }), '');
+  assert.equal(lockUrlOf({ lockedPerson: { ...PERSON, lockUrl: '//evil.example' } }), '');
+  assert.equal(lockUrlOf({ lockedPerson: PERSON }), '');
+  assert.equal(lockUrlOf(), '');
 });
