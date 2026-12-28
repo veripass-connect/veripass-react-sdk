@@ -85,8 +85,12 @@ export const VeripassAccessShell = ({ heroImage = null, logo = null, theme = nul
       sx={{
         boxSizing: 'border-box',
         maxWidth: hasHero ? 960 : 520,
-        // A host that centres its page shrinks it to its content: the frame keeps the width of a page.
-        minWidth: `min(${hasHero ? 960 : 520}px, calc(100vw - 32px))`,
+        // A host that centres its page shrinks it to its content: the frame keeps the width of a page. Without the cover
+        // it only needs the width of the form, so a narrower column of the host does not push it off the window.
+        minWidth: {
+          xs: 'min(520px, calc(100vw - 32px))',
+          md: `min(${hasHero ? 960 : 520}px, calc(100vw - 48px))`,
+        },
         minHeight: { xs: '100%', md: 680 },
         margin: '0 auto',
         backgroundColor: colors.surface,
