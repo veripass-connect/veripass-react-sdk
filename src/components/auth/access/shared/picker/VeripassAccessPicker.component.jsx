@@ -3,14 +3,16 @@ import { Autocomplete, Box, Chip, TextField } from '@mui/material';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 
+import { lookOf } from '@constants/compact-look';
+
 import { floatingPaperOf } from '../access-theme';
 
 const fieldStyleOf = (colors, isMultiple) => ({
   '& .MuiOutlinedInput-root': {
-    minHeight: 46,
+    minHeight: lookOf('field', '46px'),
     borderRadius: '6px',
     fontFamily: 'inherit',
-    fontSize: 15,
+    fontSize: lookOf('text', '15px'),
     color: colors.ink,
     backgroundColor: colors.surface,
     paddingTop: isMultiple ? '6px' : 0,
@@ -20,6 +22,8 @@ const fieldStyleOf = (colors, isMultiple) => ({
     '&.Mui-focused fieldset': { borderColor: colors.accent },
     '&.Mui-error fieldset': { borderColor: colors.dangerLine },
   },
+  // The gap of the border answers to the label, not to the text of the field.
+  '& .MuiOutlinedInput-notchedOutline legend': { fontSize: '0.75rem' },
   '& .MuiInputLabel-root': { fontFamily: 'inherit', color: colors.soft },
   '& .MuiInputLabel-root.Mui-focused': { color: colors.accent },
   '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error': { color: colors.danger },

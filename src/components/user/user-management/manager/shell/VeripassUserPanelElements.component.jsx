@@ -12,6 +12,7 @@ import {
 import { IN_NARROW_PANEL, IN_PANEL, PANEL_SECTION_LEAD_SX, PANEL_SECTION_TITLE_SX } from '@constants/theme';
 
 import { PeopleButton } from '../../shared/elements/VeripassPeopleElements.component';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 /** The colours of what a row says at its right. */
 export const PANEL_TONES = Object.freeze({
@@ -52,7 +53,7 @@ export const PanelSectionHeading = ({ section, account, look, lead = '', action 
 
 /** A sentence of a section, in the quiet colour. */
 export const PanelText = ({ children, colors, ...props }) => (
-  <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }} {...props}>
+  <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', color: colors.soft }} {...props}>
     {children}
   </Box>
 );
@@ -122,15 +123,15 @@ export const PanelRow = ({
         sx={{ ...rowInPanelOf(colors), ...(isActionBeside ? {} : { [IN_NARROW_PANEL]: rowInNarrowPanelOf(indent) }) }}
       >
         {mark}
-        {Icon && <Icon aria-hidden="true" sx={{ flex: 'none', fontSize: 20, color: colors.soft }} />}
+        {Icon && <Icon aria-hidden="true" sx={{ flex: 'none', width: 20, fontSize: 18, color: colors.soft }} />}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box
             component={titleAs}
             sx={{
               margin: 0,
-              fontSize: 15,
-              lineHeight: '21px',
-              fontWeight: 600,
+              fontSize: 13,
+              lineHeight: '18px',
+              fontWeight: TYPE_WEIGHTS.strong,
               color: colors.ink,
               overflowWrap: 'anywhere',
             }}
@@ -138,7 +139,7 @@ export const PanelRow = ({
             {title}
           </Box>
           {summary && (
-            <Box sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 400, color: colors.soft, overflowWrap: 'anywhere' }}>
+            <Box sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 400, color: colors.soft, overflowWrap: 'anywhere' }}>
               {summary}
             </Box>
           )}
@@ -148,9 +149,9 @@ export const PanelRow = ({
             component="span"
             sx={{
               flex: 'none',
-              fontSize: 14,
-              lineHeight: '20px',
-              fontWeight: tone ? 600 : 400,
+              fontSize: 13,
+              lineHeight: '18px',
+              fontWeight: tone ? TYPE_WEIGHTS.strong : 400,
               color: PANEL_TONES[tone] || colors.soft,
             }}
           >

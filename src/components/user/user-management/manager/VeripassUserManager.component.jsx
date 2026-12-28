@@ -195,6 +195,7 @@ const VeripassUserManager = ({
       personalPortalUrl={personalPortalUrlOf({
         url: personalPortalUrl,
         isOwn: account.isOwn,
+        username: account.account?.profile?.username,
         currentOrigin: window.location.origin,
       })}
     >

@@ -53,6 +53,11 @@ export const Overview = {
       within(page.getByRole('navigation', { name: 'Secciones de la cuenta' })).getByRole('link', { name: 'Resumen' }),
     ).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('link', { name: 'Mi Veripass, se abre en otra pestaña' })).toHaveTextContent('Mi Veripass');
+    await expect(page.getByRole('link', { name: 'Mi Veripass, se abre en otra pestaña' })).toHaveAttribute(
+      'href',
+      'https://me.veripass.com.co/laura.rojas',
+    );
+    await expect(within(page.getByRole('group', { name: 'Confianza' })).getAllByRole('link')).toHaveLength(3);
     await expect(page.getByRole('img', { name: 'Verificación: 3 de 3 pasos listos' })).toBeInTheDocument();
 
     const where = await cardOf(page, 'Dónde trabajas');

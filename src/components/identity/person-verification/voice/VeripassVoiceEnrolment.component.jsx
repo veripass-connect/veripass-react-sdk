@@ -30,6 +30,7 @@ import {
 import { useVerificationBase, useVerificationEvents, useVerificationLook } from '../shared/useVerificationBase.hook';
 import { VERIFICATION_EVENTS } from '../shared/verification-flow';
 import { VOICE_PHASES, VOICE_TROUBLES, useVoiceCapture } from './useVoiceCapture.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const VOICE_HEIGHT = 520;
 const TALKING = [VOICE_PHASES.ready, VOICE_PHASES.recording, VOICE_PHASES.checking];
@@ -68,7 +69,14 @@ export const VoiceCaptureStage = ({ state, copy, colors, hasCount = true }) => {
       <Box
         component="p"
         aria-live="polite"
-        sx={{ margin: 0, fontSize: 30, lineHeight: '38px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}
+        sx={{
+          margin: 0,
+          fontSize: 30,
+          lineHeight: '38px',
+          fontWeight: TYPE_WEIGHTS.title,
+          color: colors.ink,
+          overflowWrap: 'anywhere',
+        }}
       >
         {state.phrase}
       </Box>

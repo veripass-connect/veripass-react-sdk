@@ -78,6 +78,7 @@ const OpenGroup = ({ group, section, look }) => {
       <PeopleFormGrid>
         {group.fields.map((field) => (
           <PeopleField
+            isDense
             key={field}
             label={copy.sensitive.fields[field]}
             placeholder={copy.sensitive.placeholders[field]}

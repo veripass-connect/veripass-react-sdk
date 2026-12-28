@@ -10,6 +10,7 @@ import { IN_PANEL, PANEL_BLOCK_TITLE_SX } from '@constants/theme';
 import { SECURITY_FONT, SecurityButton } from '@components/security/account/shared/elements/VeripassSecurityElements.component';
 
 import { VERIFICATION_LEVELS, avatarHueOf, personInitialsOf } from '../people-flow';
+import { TYPE_WEIGHTS, useCompactLook, lookOf } from '@constants/compact-look';
 
 import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
@@ -42,8 +43,8 @@ export const visuallyHidden = {
 
 const fieldSx = (colors, { isMultiline = false, isDense = false } = {}) => ({
   '& .MuiOutlinedInput-root': {
-    minHeight: isDense ? 32 : 46,
-    ...(isMultiline ? {} : { height: isDense ? 32 : 46 }),
+    minHeight: isDense ? lookOf('field', '32px') : 46,
+    ...(isMultiline ? {} : { height: isDense ? lookOf('field', '32px') : 46 }),
     borderRadius: '6px',
     fontFamily: 'inherit',
     fontSize: isDense ? 13 : 15,
@@ -57,10 +58,20 @@ const fieldSx = (colors, { isMultiline = false, isDense = false } = {}) => ({
   },
   '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--veripass-ui-text-disabled, rgba(0, 0, 0, 0.38))' },
   '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator': { color: colors.soft },
+  // The browser draws the calendar of a date; only this tells it that the field is dark.
+  '[data-bs-theme="dark"] & .MuiInputBase-input[type="date"]': { colorScheme: 'dark' },
+  // The gap of the border answers to the label, not to the text of the field.
+  '& .MuiOutlinedInput-notchedOutline legend': { fontSize: '0.75rem' },
   '& .MuiInputLabel-root': { fontFamily: 'inherit', color: colors.soft },
   '& .MuiInputLabel-root.Mui-focused': { color: colors.accent },
   '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error': { color: colors.danger },
-  '& .MuiFormHelperText-root': { margin: '6px 0 0', fontFamily: 'inherit', fontSize: 13, lineHeight: '18px', color: colors.soft },
+  '& .MuiFormHelperText-root': {
+    margin: '6px 0 0',
+    fontFamily: 'inherit',
+    fontSize: isDense ? 12 : 13,
+    lineHeight: isDense ? '16px' : '18px',
+    color: colors.soft,
+  },
 });
 
 /**
@@ -103,7 +114,7 @@ export const PeopleAvatar = ({ name = '', id = '', src = '', size = 28, isSquare
         backgroundColor: isMuted ? '#8a93a2' : hue,
         color: !isMuted && hue === colors.accent ? colors.accentForeground : '#ffffff',
         fontSize: Math.max(10, Math.round(size * 0.36)),
-        fontWeight: 700,
+        fontWeight: TYPE_WEIGHTS.title,
         letterSpacing: '0.02em',
       }}
     >
@@ -133,7 +144,7 @@ export const PeoplePerson = ({ person, size = 28, isMuted = false, fallbackName 
         sx={{
           fontSize: 13,
           lineHeight: '18px',
-          fontWeight: 600,
+          fontWeight: TYPE_WEIGHTS.strong,
           color: isMuted ? 'var(--veripass-ui-text-tertiary, #8a93a2)' : colors.ink,
           overflowWrap: 'anywhere',
         }}
@@ -193,7 +204,7 @@ export const PeopleCardHeading = ({ title, lead = '', action = null, colors, id 
           margin: 0,
           fontSize: 15,
           lineHeight: '20px',
-          fontWeight: 700,
+          fontWeight: TYPE_WEIGHTS.title,
           color: colors.ink,
           [IN_PANEL]: PANEL_BLOCK_TITLE_SX,
         }}
@@ -208,7 +219,7 @@ export const PeopleCardHeading = ({ title, lead = '', action = null, colors, id 
             fontSize: 13,
             lineHeight: '18px',
             color: colors.soft,
-            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+            [IN_PANEL]: { fontSize: 13, lineHeight: '18px' },
           }}
         >
           {lead}
@@ -232,7 +243,7 @@ export const PeopleSmallTitle = ({ children, colors, as = 'h2', id = undefined }
       margin: 0,
       fontSize: 12,
       lineHeight: '16px',
-      fontWeight: 700,
+      fontWeight: TYPE_WEIGHTS.title,
       letterSpacing: '0.04em',
       textTransform: 'uppercase',
       color: colors.soft,
@@ -375,6 +386,7 @@ export const PeopleDialog = ({
   onSubmit = null,
 }) => {
   const titleId = useId();
+  const compactLook = useCompactLook();
   const bodySx = {
     display: 'flex',
     flexDirection: 'column',
@@ -400,7 +412,7 @@ export const PeopleDialog = ({
           <Box
             component="h1"
             id={titleId}
-            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}
+            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: TYPE_WEIGHTS.title, color: colors.ink }}
           >
             {title}
           </Box>
@@ -449,6 +461,7 @@ export const PeopleDialog = ({
           margin: '16px',
           borderRadius: '14px',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+          ...compactLook,
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
           ...floatingPaperOf(colors),
@@ -519,7 +532,7 @@ export const PeopleTabs = ({ tabs, current, onChange, label, colors, idPrefix })
             fontFamily: 'inherit',
             fontSize: 13,
             lineHeight: '18px',
-            fontWeight: isCurrent ? 700 : 500,
+            fontWeight: isCurrent ? TYPE_WEIGHTS.title : 500,
             color: isCurrent ? colors.ink : colors.soft,
             cursor: 'pointer',
             '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
@@ -569,7 +582,7 @@ export const PeopleTable = ({ label, columns, template, narrowTemplate = '1fr', 
           sx={{
             fontSize: 12,
             lineHeight: '16px',
-            fontWeight: 700,
+            fontWeight: TYPE_WEIGHTS.title,
             letterSpacing: '0.04em',
             textTransform: 'uppercase',
             color: colors.soft,
@@ -666,7 +679,7 @@ export const PeopleEmpty = ({ icon: Icon, title = '', text, action = null, color
       </Box>
     )}
     {title && (
-      <Box component="h2" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}>
+      <Box component="h2" sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: TYPE_WEIGHTS.title, color: colors.ink }}>
         {title}
       </Box>
     )}
@@ -700,7 +713,7 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
             lineHeight: '16px',
             fontWeight: 400,
             color: colors.soft,
-            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+            [IN_PANEL]: { fontSize: 13, lineHeight: '18px' },
           }}
         >
           {fact.label}
@@ -713,7 +726,7 @@ export const PeopleFacts = ({ facts, columns = 2, emptyText, colors }) => (
             lineHeight: '18px',
             color: fact.value ? colors.ink : colors.soft,
             overflowWrap: 'anywhere',
-            [IN_PANEL]: { fontSize: 15, lineHeight: '22px', fontWeight: fact.value ? 600 : 400 },
+            [IN_PANEL]: { fontSize: 13, lineHeight: '18px', fontWeight: fact.value ? TYPE_WEIGHTS.strong : 400 },
           }}
         >
           {fact.value || emptyText}
@@ -729,8 +742,8 @@ export const PeopleFormGrid = ({ children, columns = 2 }) => (
     sx={{
       display: 'grid',
       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-      gap: '12px',
-      paddingTop: '2px',
+      gap: '14px 12px',
+      paddingTop: '4px',
       [PEOPLE_NARROW]: { gridTemplateColumns: '1fr' },
       [PEOPLE_DIALOG_NARROW]: { gridTemplateColumns: '1fr' },
     }}
@@ -767,7 +780,7 @@ export const PeopleVerificationMark = ({ level, copy, colors }) => {
         gap: '4px',
         fontSize: 12,
         lineHeight: '16px',
-        fontWeight: 700,
+        fontWeight: TYPE_WEIGHTS.title,
         color: isVerified ? VERIFIED_GREEN : level === VERIFICATION_LEVELS.identified ? IDENTIFIED_AMBER : colors.soft,
       }}
     >
@@ -789,7 +802,7 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
         padding: '6px 10px',
         borderRadius: '6px',
         backgroundColor: colors.subtle,
-        [IN_PANEL]: { minHeight: 60, padding: '8px 0', backgroundColor: 'transparent' },
+        [IN_PANEL]: { minHeight: 52, padding: '6px 0', backgroundColor: 'transparent' },
       }}
     >
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
@@ -799,9 +812,8 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
           sx={{
             fontSize: 13,
             lineHeight: '18px',
-            fontWeight: 600,
+            fontWeight: TYPE_WEIGHTS.strong,
             color: colors.ink,
-            [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
           }}
         >
           {title}
@@ -812,7 +824,7 @@ export const PeopleSwitchRow = ({ title, summary, isOn, onChange, reason = '', i
             fontSize: 12,
             lineHeight: '16px',
             color: colors.soft,
-            [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+            [IN_PANEL]: { fontSize: 13, lineHeight: '18px' },
           }}
         >
           {summary}
@@ -868,12 +880,12 @@ export const PeopleLink = ({ children, onClick, colors, href = '', ...props }) =
       fontFamily: 'inherit',
       fontSize: 13,
       lineHeight: '18px',
-      fontWeight: 600,
+      fontWeight: TYPE_WEIGHTS.strong,
       color: colors.link,
       cursor: 'pointer',
       textAlign: 'left',
       textDecoration: 'none',
-      [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+      [IN_PANEL]: { fontSize: 13, lineHeight: '18px' },
       '&:hover': { textDecoration: 'underline', color: colors.link },
       '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2, borderRadius: '4px' },
     }}

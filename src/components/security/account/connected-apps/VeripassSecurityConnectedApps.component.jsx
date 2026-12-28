@@ -20,6 +20,7 @@ import { LIST_STATES, dayOf, initialsOf, phraseOf } from '../shared/security-flo
 import { useSecurityBase, useSecurityLook, useSecurityOpen } from '../shared/useSecurityBase.hook';
 import { SecurityStandalone } from '../shared/VeripassSecurityStandalone.component';
 import { useSecurityConnectedApps } from './useSecurityConnectedApps.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const APPLICATION_BACKGROUND = '#334155';
 
@@ -35,7 +36,7 @@ const ApplicationAvatar = ({ name }) => (
       backgroundColor: APPLICATION_BACKGROUND,
       color: '#ffffff',
       fontSize: 12,
-      fontWeight: 700,
+      fontWeight: TYPE_WEIGHTS.title,
       flex: 'none',
     }}
   >

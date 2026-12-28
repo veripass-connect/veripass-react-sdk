@@ -41,6 +41,7 @@ export const VeripassUserPreferences = ({ account, look }) => {
         <PeopleCardHeading title={copy.preferences.languageTitle} colors={colors} />
         <Box sx={{ maxWidth: LANGUAGE_WIDTH }}>
           <PeopleAutocomplete
+            isDense
             disableClearable
             label={copy.preferences.language}
             placeholder={copy.preferences.languagePlaceholder}

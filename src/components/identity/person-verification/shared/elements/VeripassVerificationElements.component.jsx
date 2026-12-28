@@ -13,6 +13,7 @@ import { SecurityButton } from '@components/security/account/shared/elements/Ver
 import { IN_PANEL } from '@constants/theme';
 
 import { PART_STATES, VERIFICATION_LEVELS } from '../verification-flow';
+import { TYPE_WEIGHTS, useCompactLook, lookOf } from '@constants/compact-look';
 
 import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
@@ -113,6 +114,7 @@ export const VerificationDialog = ({
   children,
 }) => {
   const titleId = useId();
+  const compactLook = useCompactLook();
 
   return (
     <Dialog
@@ -136,6 +138,7 @@ export const VerificationDialog = ({
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
           ...rootStyleOf(colors),
           ...floatingPaperOf(colors),
+          ...compactLook,
         },
       }}
     >
@@ -205,7 +208,7 @@ export const VerificationSteps = ({ current, copy, colors }) => {
                 flex: 'none',
                 borderRadius: '50%',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: TYPE_WEIGHTS.title,
                 border: isDone || isNow ? 0 : `1px solid ${colors.line}`,
                 backgroundColor: isDone || isNow ? colors.accent : colors.surface,
                 color: isDone || isNow ? colors.accentForeground : colors.soft,
@@ -218,7 +221,7 @@ export const VerificationSteps = ({ current, copy, colors }) => {
               sx={{
                 fontSize: 13,
                 lineHeight: '18px',
-                fontWeight: isNow ? 700 : 400,
+                fontWeight: isNow ? TYPE_WEIGHTS.title : 400,
                 color: isNow || isDone ? colors.ink : colors.soft,
                 whiteSpace: 'nowrap',
                 [VERIFICATION_NARROW]: isNow ? {} : visuallyHidden,
@@ -268,16 +271,19 @@ export const VerificationPanel = ({ title, lead = '', progress = null, copy, col
             id={frame.titleId}
             sx={{
               margin: 0,
-              fontSize: isPage ? 22 : 20,
-              lineHeight: isPage ? '28px' : '26px',
-              fontWeight: 700,
+              fontSize: isPage ? 22 : lookOf('heading', '20px'),
+              lineHeight: isPage ? '28px' : lookOf('heading-line', '26px'),
+              fontWeight: TYPE_WEIGHTS.title,
               color: colors.ink,
             }}
           >
             {title}
           </Box>
           {lead && (
-            <Box component="p" sx={{ margin: '4px 0 0', fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+            <Box
+              component="p"
+              sx={{ margin: '4px 0 0', fontSize: lookOf('text', '14px'), lineHeight: lookOf('line', '20px'), color: colors.soft }}
+            >
               {lead}
             </Box>
           )}
@@ -372,7 +378,14 @@ export const VerificationState = ({ state, copy, colors }) => {
     <Box
       component="span"
       className="veripass-d-flex veripass-align-items-center"
-      sx={{ gap: '6px', flex: 'none', fontSize: 13, lineHeight: '18px', fontWeight: 600, color: look.color || colors.soft }}
+      sx={{
+        gap: '6px',
+        flex: 'none',
+        fontSize: 13,
+        lineHeight: '18px',
+        fontWeight: TYPE_WEIGHTS.strong,
+        color: look.color || colors.soft,
+      }}
     >
       <Icon aria-hidden="true" sx={{ fontSize: 16 }} />
       {copy.common[look.label]}
@@ -401,7 +414,7 @@ export const VerificationLine = ({ icon: Icon, title, summary = '', state = '', 
       padding: '10px 12px',
       borderRadius: '8px',
       backgroundColor: colors.subtle,
-      [IN_PANEL]: { gap: '14px', minHeight: 60, padding: '8px 0', backgroundColor: 'transparent' },
+      [IN_PANEL]: { gap: '14px', minHeight: 52, padding: '6px 0', backgroundColor: 'transparent' },
       [VERIFICATION_NARROW]: action ? { flexWrap: 'wrap' } : {},
     }}
   >
@@ -419,26 +432,22 @@ export const VerificationLine = ({ icon: Icon, title, summary = '', state = '', 
         [IN_PANEL]: { width: 20, height: 20, backgroundColor: 'transparent', color: colors.soft },
       }}
     >
-      <Icon sx={{ fontSize: 18, [IN_PANEL]: { fontSize: 20 } }} />
+      <Icon sx={{ fontSize: 18 }} />
     </Box>
     <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
       <Box
         component="span"
         sx={{
-          fontSize: 14,
-          lineHeight: '20px',
-          fontWeight: 600,
+          fontSize: lookOf('text', '14px'),
+          lineHeight: lookOf('line', '20px'),
+          fontWeight: TYPE_WEIGHTS.strong,
           color: colors.ink,
-          [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
         }}
       >
         {title}
       </Box>
       {summary && (
-        <Box
-          component="span"
-          sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft, [IN_PANEL]: { fontSize: 14, lineHeight: '20px' } }}
-        >
+        <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {summary}
         </Box>
       )}
@@ -451,11 +460,23 @@ export const VerificationLine = ({ icon: Icon, title, summary = '', state = '', 
 /** What a capture asks for right now. It is announced when it changes. */
 export const VerificationAsk = ({ title, sub = '', colors }) => (
   <Box aria-live="polite" className="veripass-d-flex veripass-flex-column" sx={{ gap: '4px', textAlign: 'center' }}>
-    <Box component="p" sx={{ margin: 0, fontSize: 20, lineHeight: '26px', fontWeight: 700, color: colors.ink }}>
+    <Box
+      component="p"
+      sx={{
+        margin: 0,
+        fontSize: lookOf('heading', '20px'),
+        lineHeight: lookOf('heading-line', '26px'),
+        fontWeight: TYPE_WEIGHTS.title,
+        color: colors.ink,
+      }}
+    >
       {title}
     </Box>
     {sub && (
-      <Box component="p" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', color: colors.soft }}>
+      <Box
+        component="p"
+        sx={{ margin: 0, fontSize: lookOf('text', '14px'), lineHeight: lookOf('line', '20px'), color: colors.soft }}
+      >
         {sub}
       </Box>
     )}
@@ -467,7 +488,13 @@ export const VerificationHelper = ({ tone = 'plain', icon: Icon = null, children
   <Box
     role={role}
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ gap: '6px', fontSize: 14, lineHeight: '20px', textAlign: 'center', color: VERIFICATION_TONES[tone] || colors.soft }}
+    sx={{
+      gap: '6px',
+      fontSize: lookOf('text', '14px'),
+      lineHeight: lookOf('line', '20px'),
+      textAlign: 'center',
+      color: VERIFICATION_TONES[tone] || colors.soft,
+    }}
   >
     {Icon && <Icon aria-hidden="true" sx={{ fontSize: 16, flex: 'none' }} />}
     <span>{children}</span>
@@ -485,7 +512,7 @@ export const VerificationWaiting = ({ label, colors }) => (
   <Box
     role="status"
     className="veripass-d-flex veripass-align-items-center veripass-justify-content-center"
-    sx={{ gap: '10px', fontSize: 14, lineHeight: '20px', color: colors.soft }}
+    sx={{ gap: '10px', fontSize: lookOf('text', '14px'), lineHeight: lookOf('line', '20px'), color: colors.soft }}
   >
     <CircularProgress size={18} thickness={5} sx={{ color: colors.accent, flex: 'none' }} />
     <span>{label}</span>
@@ -509,7 +536,16 @@ export const VerificationFacts = ({ items, colors }) => (
         <Box component="dt" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
           {item.label}
         </Box>
-        <Box component="dd" sx={{ margin: 0, fontSize: 15, lineHeight: '22px', fontWeight: 600, color: colors.ink }}>
+        <Box
+          component="dd"
+          sx={{
+            margin: 0,
+            fontSize: lookOf('text', '15px'),
+            lineHeight: lookOf('line', '22px'),
+            fontWeight: TYPE_WEIGHTS.strong,
+            color: colors.ink,
+          }}
+        >
           {item.value}
         </Box>
       </Box>
@@ -538,7 +574,7 @@ export const VerificationSeal = ({ level, label = '', copy, colors, className = 
         fontFamily: VERIFICATION_FONT,
         fontSize: 13,
         lineHeight: '18px',
-        fontWeight: 600,
+        fontWeight: TYPE_WEIGHTS.strong,
         whiteSpace: 'nowrap',
         color: look.color || colors.soft,
       }}

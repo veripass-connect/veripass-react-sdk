@@ -17,6 +17,7 @@ import {
   PANEL_TITLE_SX,
 } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
+import { TYPE_WEIGHTS, useCompactLook, lookOf } from '@constants/compact-look';
 
 import '@styles/bootstrap-namespaced.css';
 import '@styles/fonts.css';
@@ -35,8 +36,8 @@ const IN_FULL_FLOW = ['@container veripass-guided (min-width: 0px)', '@container
 export const ROW_TOGGLE_CLASS = 'veripass-row-toggle';
 export const ROW_TOGGLE_IN_PANEL = {
   position: 'static',
-  width: 36,
-  height: 36,
+  width: 32,
+  height: 32,
   padding: 0,
   border: 0,
   gap: 0,
@@ -47,7 +48,7 @@ export const ROW_TOGGLE_IN_PANEL = {
   [`&.${ROW_TOGGLE_CLASS}:hover`]: { border: 0, backgroundColor: 'transparent' },
   [`&.${ROW_TOGGLE_CLASS}:focus-visible`]: { outline: 'none' },
   '&:focus-visible::after': { outline: '2px solid currentColor', outlineOffset: '-2px' },
-  '& svg': { fontSize: 20 },
+  '& svg': { fontSize: 18 },
 };
 const inFullFlow = (styles) => Object.fromEntries(IN_FULL_FLOW.map((query) => [query, styles]));
 
@@ -113,17 +114,23 @@ export const SecurityButton = ({
       aria-busy={isBusy || undefined}
       disableElevation
       sx={{
-        height: 30,
+        height: lookOf('button', '30px'),
         minWidth: 0,
         padding: '0 12px',
         borderRadius: '6px',
         textTransform: 'none',
         fontFamily: 'inherit',
         fontSize: 13,
-        fontWeight: 600,
+        fontWeight: TYPE_WEIGHTS.strong,
         gap: '6px',
-        ...inFullFlow({ height: 36, padding: '0 14px', borderRadius: '8px', fontSize: 14, gap: '8px' }),
-        [IN_PANEL]: { height: 36, padding: '0 14px', borderRadius: '8px', fontSize: 14 },
+        ...inFullFlow({
+          height: lookOf('button', '36px'),
+          padding: '0 14px',
+          borderRadius: '8px',
+          fontSize: lookOf('text', '14px'),
+          gap: '8px',
+        }),
+        [IN_PANEL]: { height: lookOf('button', '32px'), padding: '0 12px', borderRadius: '8px', fontSize: 13 },
         flex: 'none',
         whiteSpace: 'nowrap',
         ...look,
@@ -166,7 +173,7 @@ export const SecurityToggle = ({ isOpen, onToggle, controls, copy, colors, label
   </SecurityButton>
 );
 
-const IN_PANEL_SMALL = { fontSize: 14, lineHeight: '20px' };
+const IN_PANEL_SMALL = { fontSize: 13, lineHeight: '18px' };
 
 const Tile = ({ icon: Icon, colors }) => (
   <Box
@@ -183,7 +190,7 @@ const Tile = ({ icon: Icon, colors }) => (
       [IN_PANEL]: { width: 20, height: 20, backgroundColor: 'transparent', color: colors.soft },
     }}
   >
-    <Icon sx={{ fontSize: 16, [IN_PANEL]: { fontSize: 20 } }} />
+    <Icon sx={{ fontSize: 16, [IN_PANEL]: { fontSize: 18 } }} />
   </Box>
 );
 
@@ -195,9 +202,8 @@ const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId
       sx={{
         fontSize: 13,
         lineHeight: '18px',
-        fontWeight: 600,
+        fontWeight: TYPE_WEIGHTS.strong,
         color: colors.ink,
-        [IN_PANEL]: { fontSize: 15, lineHeight: '21px' },
       }}
     >
       {title}
@@ -235,7 +241,13 @@ const Texts = ({ title, summary, summaryShort = '', strong = '', colors, titleId
     {strong && (
       <Box
         component="span"
-        sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent, [IN_PANEL]: IN_PANEL_SMALL }}
+        sx={{
+          fontSize: 12,
+          lineHeight: '16px',
+          fontWeight: TYPE_WEIGHTS.strong,
+          color: colors.accent,
+          [IN_PANEL]: IN_PANEL_SMALL,
+        }}
       >
         {strong}
       </Box>
@@ -248,9 +260,9 @@ export const rowInPanelOf = (colors) => ({
   position: 'relative',
   flexWrap: 'nowrap',
   gap: '14px',
-  minHeight: 60,
+  minHeight: 52,
   margin: '0 -12px',
-  padding: '8px 12px',
+  padding: '6px 12px',
   borderRadius: '10px',
   '& > .veripass-security-action': { width: 'auto' },
   [`&:has(.${ROW_TOGGLE_CLASS}:not([aria-disabled="true"])):hover`]: {
@@ -360,7 +372,7 @@ export const SecurityEntry = ({ title, summary, strong = '', action = null, lead
     >
       <Box
         component="span"
-        sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink, overflowWrap: 'anywhere' }}
+        sx={{ fontSize: 13, lineHeight: '18px', fontWeight: TYPE_WEIGHTS.strong, color: colors.ink, overflowWrap: 'anywhere' }}
       >
         {title}
       </Box>
@@ -371,7 +383,7 @@ export const SecurityEntry = ({ title, summary, strong = '', action = null, lead
       )}
       {extra}
       {strong && (
-        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 600, color: colors.accent }}>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: TYPE_WEIGHTS.strong, color: colors.accent }}>
           {strong}
         </Box>
       )}
@@ -400,7 +412,7 @@ export const SecurityGroup = ({ title, children, colors }) => {
           margin: 0,
           fontSize: 12,
           lineHeight: '16px',
-          fontWeight: 600,
+          fontWeight: TYPE_WEIGHTS.strong,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
           color: colors.soft,
@@ -513,6 +525,7 @@ export const SecurityDialog = ({
   onSubmit = null,
 }) => {
   const titleId = useId();
+  const compactLook = useCompactLook();
   const content = (
     <>
       <Box className="veripass-d-flex" sx={{ alignItems: 'flex-start', gap: '10px' }}>
@@ -520,7 +533,7 @@ export const SecurityDialog = ({
           <Box
             component="h1"
             id={titleId}
-            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: 700, color: colors.ink }}
+            sx={{ margin: 0, fontSize: 15, lineHeight: '20px', fontWeight: TYPE_WEIGHTS.title, color: colors.ink }}
           >
             {title}
           </Box>
@@ -565,6 +578,7 @@ export const SecurityDialog = ({
           borderRadius: '14px',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
           ...floatingPaperOf(colors),
+          ...compactLook,
           '--veripass-font': SECURITY_FONT,
           fontFamily: SECURITY_FONT,
           '& *, & *::before, & *::after': { boxSizing: 'border-box' },

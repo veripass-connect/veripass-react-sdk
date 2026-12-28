@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Box } from '@mui/material';
 
 import { fill } from '../access.copy';
+import { lookOf } from '@constants/compact-look';
 
 const LENGTH = 6;
 const onlyDigits = (text) => String(text || '').replace(/\D/g, '');
@@ -120,14 +121,14 @@ export const VeripassAccessCodeInput = ({
           sx={{
             flex: 1,
             minWidth: 0,
-            height: 56,
+            height: lookOf('code', '56px'),
             boxSizing: 'border-box',
             border: `1px solid ${hasError ? colors.dangerLine : colors.line}`,
             borderRadius: '8px',
             textAlign: 'center',
             font: 'inherit',
-            fontSize: 24,
-            fontWeight: 600,
+            fontSize: lookOf('code-text', '24px'),
+            fontWeight: lookOf('strong', 600),
             color: colors.ink,
             backgroundColor: colors.surface,
             '&:focus': { outline: 'none', borderWidth: '2px', borderColor: hasError ? colors.dangerLine : colors.accent },

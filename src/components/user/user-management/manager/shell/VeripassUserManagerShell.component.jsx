@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Box } from '@mui/material';
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import ArrowOutwardOutlinedIcon from '@mui/icons-material/ArrowOutwardOutlined';
@@ -40,13 +40,14 @@ import { STEP_STATES, useUserVerification } from '../sections/verification/useUs
 import { NAVIGATION_TARGETS, SECTION_GROUPS, SECTION_KEYS, USER_SECTIONS } from '../user-manager-flow';
 import { PANEL_TONES } from './VeripassUserPanelElements.component';
 import { panelStyleOf } from './panel-style';
+import { COMPACT_LOOK, TYPE_WEIGHTS, CompactLookProvider, lookOf } from '@constants/compact-look';
 
 const PAGE_WIDTH = 1120;
-const NAVIGATION_WIDTH = 228;
-const RING_SIZE = 84;
-const RING_RADIUS = 39;
+const NAVIGATION_WIDTH = 212;
+const RING_SIZE = 68;
+const RING_RADIUS = 32;
 // Three arcs with a gap between them: the length of one and of the whole ring.
-const RING_DASH = '70 175';
+const RING_DASH = '57 144';
 const RING_TURNS = [-84, 36, 156];
 const STATE_SX = { padding: '32px', [PEOPLE_NARROW]: { padding: '16px' } };
 /** Under this measure the menu becomes a field to pick the section from. */
@@ -97,7 +98,7 @@ const VerificationRing = ({ account, name, look }) => {
         height={RING_SIZE}
         viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
         fill="none"
-        strokeWidth="4"
+        strokeWidth="3"
         strokeLinecap="round"
       >
         {steps.map((step, index) => (
@@ -112,12 +113,12 @@ const VerificationRing = ({ account, name, look }) => {
           />
         ))}
       </svg>
-      <Box sx={{ position: 'absolute', inset: '9px' }}>
+      <Box sx={{ position: 'absolute', inset: '7px' }}>
         <PeopleAvatar
           name={name}
           id={account.account.id}
           src={account.account.profile?.profile_ui_settings?.profile_picture_url || ''}
-          size={RING_SIZE - 18}
+          size={RING_SIZE - 14}
           colors={colors}
         />
       </Box>
@@ -135,8 +136,8 @@ const Header = ({ account, look, personalPortalUrl }) => {
       component="header"
       className="veripass-d-flex veripass-align-items-center"
       sx={{
-        gap: '20px',
-        padding: '28px 32px',
+        gap: '16px',
+        padding: '20px 28px',
         borderBottom: `1px solid ${colors.hair}`,
         [SHELL_NARROW]: { flexWrap: 'wrap', gap: '16px', padding: '20px 16px' },
       }}
@@ -147,12 +148,11 @@ const Header = ({ account, look, personalPortalUrl }) => {
           component="h2"
           sx={{
             ...PANEL_SECTION_TITLE_SX,
-            fontSize: 24,
-            lineHeight: '30px',
+            fontSize: 18,
+            lineHeight: '24px',
             letterSpacing: '-0.01em',
             color: colors.ink,
             overflowWrap: 'anywhere',
-            [SHELL_NARROW]: { fontSize: 21, lineHeight: '27px' },
           }}
         >
           {name}
@@ -160,18 +160,22 @@ const Header = ({ account, look, personalPortalUrl }) => {
         <Box
           component="span"
           sx={{
-            fontSize: 15,
-            lineHeight: '22px',
+            fontSize: 13,
+            lineHeight: '18px',
             color: colors.soft,
             overflowWrap: 'anywhere',
-            [SHELL_NARROW]: { fontSize: 14, lineHeight: '20px' },
           }}
         >
           {account.account.profile?.primary_email_address}
         </Box>
         <Box
           component="span"
-          sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, color: PANEL_TONES[level?.tone] || colors.soft }}
+          sx={{
+            fontSize: 13,
+            lineHeight: '18px',
+            fontWeight: TYPE_WEIGHTS.strong,
+            color: PANEL_TONES[level?.tone] || colors.soft,
+          }}
         >
           {copy.verification[level?.text]}
         </Box>
@@ -184,17 +188,10 @@ const Header = ({ account, look, personalPortalUrl }) => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={copy.shell.personalPortalLabel}
-          sx={{
-            height: 44,
-            padding: '0 16px',
-            borderRadius: '8px',
-            fontSize: 14,
-            gap: '8px',
-            [SHELL_NARROW]: { width: '100%' },
-          }}
+          sx={{ [SHELL_NARROW]: { width: '100%' } }}
         >
           {copy.shell.personalPortal}
-          <ArrowOutwardOutlinedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
+          <ArrowOutwardOutlinedIcon aria-hidden="true" sx={{ fontSize: 14 }} />
         </PeopleButton>
       )}
     </Box>
@@ -218,15 +215,15 @@ const NavigationItem = ({ section, isCurrent, onSection, look }) => {
       }}
       sx={{
         gap: '11px',
-        minHeight: 38,
-        padding: '6px 11px',
+        minHeight: lookOf('menu', '32px'),
+        padding: '5px 11px',
         borderRadius: '8px',
         textDecoration: 'none',
         backgroundColor: isCurrent ? selected : 'transparent',
         fontFamily: 'inherit',
-        fontSize: 14,
-        lineHeight: '20px',
-        fontWeight: isCurrent ? 700 : 500,
+        fontSize: 13,
+        lineHeight: '18px',
+        fontWeight: isCurrent ? TYPE_WEIGHTS.strong : 400,
         color: isCurrent ? colors.ink : colors.soft,
         '&:hover': {
           backgroundColor: isCurrent ? selected : 'var(--veripass-ui-bg-hover, #eff1f6)',
@@ -235,7 +232,7 @@ const NavigationItem = ({ section, isCurrent, onSection, look }) => {
         '&:focus-visible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
       }}
     >
-      <Icon aria-hidden="true" sx={{ flex: 'none', fontSize: 18 }} />
+      <Icon aria-hidden="true" sx={{ flex: 'none', fontSize: 17 }} />
       <span>{copy.sections[section]}</span>
     </Box>
   );
@@ -243,6 +240,7 @@ const NavigationItem = ({ section, isCurrent, onSection, look }) => {
 
 const Navigation = ({ section, onSection, look }) => {
   const { copy, colors } = look;
+  const groupId = useId();
 
   return (
     <Box
@@ -265,10 +263,25 @@ const Navigation = ({ section, onSection, look }) => {
         <Box
           key={group.key}
           role="group"
-          aria-label={copy.groups[group.key]}
+          aria-labelledby={`${groupId}-${group.key}`}
           className="veripass-d-flex veripass-flex-column"
           sx={{ gap: '2px' }}
         >
+          <Box
+            component="span"
+            id={`${groupId}-${group.key}`}
+            sx={{
+              padding: '0 11px 4px',
+              fontSize: 11,
+              lineHeight: '16px',
+              fontWeight: TYPE_WEIGHTS.strong,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: colors.soft,
+            }}
+          >
+            {copy.groups[group.key]}
+          </Box>
           {group.sections.map((key) => (
             <NavigationItem key={key} section={key} isCurrent={key === section} onSection={onSection} look={look} />
           ))}
@@ -284,6 +297,7 @@ const SectionPicker = ({ section, onSection, look }) => {
   return (
     <Box sx={{ display: 'none', padding: '20px 16px 0', [SHELL_NARROW]: { display: 'block' } }}>
       <PeopleAutocomplete
+        isDense
         disableClearable
         label={copy.shell.sectionPicker}
         options={SECTION_KEYS}
@@ -330,84 +344,86 @@ export const VeripassUserManagerShell = ({
   const isHidden = [LOAD_STATES.missing, LOAD_STATES.refused].includes(account.state);
 
   return (
-    <SecurityRoot colors={colors} padded={isFramed}>
-      <Box
-        sx={{
-          maxWidth: PAGE_WIDTH,
-          margin: '0 auto',
-          overflow: 'hidden',
-          border: `1px solid ${colors.hair}`,
-          backgroundColor: colors.surface,
-          color: colors.ink,
-          ...panelStyleOf(card),
-        }}
-      >
-        {account.state === LOAD_STATES.loading && (
-          <Box sx={STATE_SX}>
-            <SecurityLoading label={copy.shell.loading} colors={colors} rows={4} />
-          </Box>
-        )}
-        {account.state === LOAD_STATES.failed && (
-          <Box sx={STATE_SX}>
-            <SecurityFailure
-              message={copy.shell.failed}
-              retryLabel={copy.common.retry}
-              onRetry={account.reload}
-              colors={colors}
-            />
-          </Box>
-        )}
-        {isHidden && (
-          <Box sx={STATE_SX}>
-            <PeopleEmpty
-              icon={BlockOutlinedIcon}
-              tone="block"
-              title={copy.shell.noAccessTitle}
-              text={copy.shell.noAccessText}
-              colors={colors}
-              action={
-                onNavigate && (
-                  <PeopleButton
-                    colors={colors}
-                    onClick={() => onNavigate(NAVIGATION_TARGETS.users, userId)}
-                    sx={{ marginTop: '6px' }}
-                  >
-                    {copy.shell.back}
-                  </PeopleButton>
-                )
-              }
-            />
-          </Box>
-        )}
-        {account.state === LOAD_STATES.ready && (
-          <>
-            <Header account={account} look={look} personalPortalUrl={personalPortalUrl} />
-            <Box sx={{ display: 'flex', alignItems: 'stretch', [SHELL_NARROW]: { flexDirection: 'column' } }}>
-              <Navigation section={section} onSection={onSection} look={look} />
-              <SectionPicker section={section} onSection={onSection} look={look} />
-              <Box
-                component="main"
-                aria-label={copy.sections[section]}
-                sx={{
-                  flex: 1,
-                  minWidth: 0,
-                  minHeight: 560,
-                  padding: '28px 32px 36px',
-                  [SHELL_NARROW]: { padding: '20px 16px 28px' },
-                }}
-              >
+    <CompactLookProvider value={COMPACT_LOOK}>
+      <SecurityRoot colors={colors} padded={isFramed} sx={COMPACT_LOOK}>
+        <Box
+          sx={{
+            maxWidth: PAGE_WIDTH,
+            margin: '0 auto',
+            overflow: 'hidden',
+            border: `1px solid ${colors.hair}`,
+            backgroundColor: colors.surface,
+            color: colors.ink,
+            ...panelStyleOf(card),
+          }}
+        >
+          {account.state === LOAD_STATES.loading && (
+            <Box sx={STATE_SX}>
+              <SecurityLoading label={copy.shell.loading} colors={colors} rows={4} />
+            </Box>
+          )}
+          {account.state === LOAD_STATES.failed && (
+            <Box sx={STATE_SX}>
+              <SecurityFailure
+                message={copy.shell.failed}
+                retryLabel={copy.common.retry}
+                onRetry={account.reload}
+                colors={colors}
+              />
+            </Box>
+          )}
+          {isHidden && (
+            <Box sx={STATE_SX}>
+              <PeopleEmpty
+                icon={BlockOutlinedIcon}
+                tone="block"
+                title={copy.shell.noAccessTitle}
+                text={copy.shell.noAccessText}
+                colors={colors}
+                action={
+                  onNavigate && (
+                    <PeopleButton
+                      colors={colors}
+                      onClick={() => onNavigate(NAVIGATION_TARGETS.users, userId)}
+                      sx={{ marginTop: '6px' }}
+                    >
+                      {copy.shell.back}
+                    </PeopleButton>
+                  )
+                }
+              />
+            </Box>
+          )}
+          {account.state === LOAD_STATES.ready && (
+            <>
+              <Header account={account} look={look} personalPortalUrl={personalPortalUrl} />
+              <Box sx={{ display: 'flex', alignItems: 'stretch', [SHELL_NARROW]: { flexDirection: 'column' } }}>
+                <Navigation section={section} onSection={onSection} look={look} />
+                <SectionPicker section={section} onSection={onSection} look={look} />
                 <Box
-                  className="veripass-d-flex veripass-flex-column"
-                  sx={{ gap: '28px', containerType: 'inline-size', containerName: PANEL_CONTAINER }}
+                  component="main"
+                  aria-label={copy.sections[section]}
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    minHeight: 560,
+                    padding: '24px 28px 32px',
+                    [SHELL_NARROW]: { padding: '20px 16px 28px' },
+                  }}
                 >
-                  {children}
+                  <Box
+                    className="veripass-d-flex veripass-flex-column"
+                    sx={{ gap: '24px', containerType: 'inline-size', containerName: PANEL_CONTAINER }}
+                  >
+                    {children}
+                  </Box>
                 </Box>
               </Box>
-            </Box>
-          </>
-        )}
-      </Box>
-    </SecurityRoot>
+            </>
+          )}
+        </Box>
+      </SecurityRoot>
+    </CompactLookProvider>
   );
 };
 

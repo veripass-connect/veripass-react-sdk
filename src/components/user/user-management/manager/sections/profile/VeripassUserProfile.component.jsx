@@ -59,6 +59,7 @@ export const VeripassUserProfile = ({ account, look }) => {
 
               return (
                 <PeopleField
+                  isDense
                   key={field}
                   label={copy.profile.fields[field]}
                   placeholder={copy.profile.placeholders[field]}

@@ -128,11 +128,11 @@ const ContactList = ({ list, section, account, look }) => {
             <Box key={entry.index} className="veripass-d-flex veripass-align-items-center" sx={{ gap: '12px' }}>
               <Box
                 component="span"
-                sx={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: '22px', color: colors.ink, overflowWrap: 'anywhere' }}
+                sx={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: '18px', color: colors.ink, overflowWrap: 'anywhere' }}
               >
                 {entry.text}
                 {entry.isPrimary && (
-                  <Box component="span" sx={{ marginLeft: '8px', fontSize: 14, color: colors.soft }}>
+                  <Box component="span" sx={{ marginLeft: '8px', fontSize: 12, color: colors.soft }}>
                     {copy.identity.primary}
                   </Box>
                 )}

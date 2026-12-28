@@ -15,6 +15,7 @@ import {
 import { LOAD_STATES, SAVE_OUTCOMES, momentToDateInput } from '../../../shared/people-flow';
 import { failureTextOf } from '../../shell/VeripassUserManagerShell.component';
 import { SCOPE_KINDS, applicationsForProject, profileBindingsOf, roleNameOf, rolesForApplication } from '../../user-access-map';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const ALLOWS_WIDTH = 520;
 const DIALOG_WIDTH = 480;
@@ -221,6 +222,7 @@ export const UserAddRoleDialog = ({ isOpen, detail, personName, organizationName
     >
       {failure && <AccessNotice tone="error">{failureTextOf(failure, copy)}</AccessNotice>}
       <PeopleAutocomplete
+        isDense
         label={texts.application}
         placeholder={texts.applicationPlaceholder}
         options={applicationsForProject(detail, draft.project?.id)}
@@ -240,6 +242,7 @@ export const UserAddRoleDialog = ({ isOpen, detail, personName, organizationName
         }
       />
       <PeopleAutocomplete
+        isDense
         label={texts.project}
         placeholder={texts.projectPlaceholder}
         options={detail?.projects || []}
@@ -258,6 +261,7 @@ export const UserAddRoleDialog = ({ isOpen, detail, personName, organizationName
         }
       />
       <PeopleAutocomplete
+        isDense
         label={texts.role}
         placeholder={texts.rolePlaceholder}
         options={rolesForApplication(detail, draft.application?.id)}
@@ -271,6 +275,7 @@ export const UserAddRoleDialog = ({ isOpen, detail, personName, organizationName
       />
       <PeopleFormGrid>
         <PeopleField
+          isDense
           type="date"
           label={texts.from}
           value={draft.from}
@@ -278,6 +283,7 @@ export const UserAddRoleDialog = ({ isOpen, detail, personName, organizationName
           onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value }))}
         />
         <PeopleField
+          isDense
           type="date"
           label={texts.until}
           hint={texts.untilHint}
@@ -377,6 +383,7 @@ export const UserApplyProfileDialog = ({ isOpen, detail, loadProfiles, look, onC
       {profiles.state === LOAD_STATES.refused && <AccessNotice tone="info">{texts.refused}</AccessNotice>}
       {profiles.state === LOAD_STATES.failed && <AccessNotice tone="error">{copy.common.loadFailed}</AccessNotice>}
       <PeopleAutocomplete
+        isDense
         label={texts.profile}
         placeholder={texts.profilePlaceholder}
         options={profiles.items}
@@ -412,7 +419,7 @@ export const UserApplyProfileDialog = ({ isOpen, detail, loadProfiles, look, onC
               className="veripass-d-flex veripass-flex-column"
               sx={{ padding: '6px 10px', borderRadius: '8px', backgroundColor: colors.subtle }}
             >
-              <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
+              <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', fontWeight: TYPE_WEIGHTS.strong, color: colors.ink }}>
                 {binding.roleName}
               </Box>
               <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
@@ -497,6 +504,7 @@ export const UserAddOrganizationDialog = ({ isOpen, organizations, look, onClose
     >
       {failure && <AccessNotice tone="error">{failureTextOf(failure, copy)}</AccessNotice>}
       <PeopleAutocomplete
+        isDense
         label={texts.organization}
         placeholder={texts.organizationPlaceholder}
         options={organizations}

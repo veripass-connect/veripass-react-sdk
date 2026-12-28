@@ -38,6 +38,7 @@ import { useSecurityBase, useSecurityLook, useSecurityNotice, useSecurityOpen } 
 import { useSecurityOverview } from '../shared/useSecurityOverview.hook';
 import { SecurityStandalone } from '../shared/VeripassSecurityStandalone.component';
 import { TWO_STEP_ERRORS, TWO_STEP_VIEWS, useSecurityTwoStep } from './useSecurityTwoStep.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const CODE_LENGTH = 6;
 const NARROW = '@container veripass-security-dialog (max-width: 400px)';
@@ -85,7 +86,7 @@ function entrySummaryOf({ factor, copy, locale }) {
 
 const CodeStep = ({ label, value, onChange, error, isBusy, copy, colors }) => (
   <AccessStack gap={10}>
-    <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: 600, color: colors.ink }}>
+    <Box component="p" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: TYPE_WEIGHTS.strong, color: colors.ink }}>
       {label}
     </Box>
     <VeripassAccessCodeInput

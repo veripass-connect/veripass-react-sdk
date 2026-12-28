@@ -66,6 +66,7 @@ export const VeripassUserInformation = ({ account, look }) => {
         form={
           <PeopleFormGrid>
             <PeopleField
+              isDense
               type="date"
               label={fields.birthdate}
               value={draft.birthdate ?? ''}
@@ -73,6 +74,7 @@ export const VeripassUserInformation = ({ account, look }) => {
               onChange={(event) => editor.change({ birthdate: event.target.value })}
             />
             <PeopleAutocomplete
+              isDense
               label={fields.gender}
               placeholder={placeholders.gender}
               options={GENDERS}
@@ -83,6 +85,7 @@ export const VeripassUserInformation = ({ account, look }) => {
               onChange={(event, gender) => editor.change({ gender: gender || '' })}
             />
             <PeopleAutocomplete
+              isDense
               label={fields.principal_nationality}
               placeholder={placeholders.principal_nationality}
               options={countries}
@@ -112,6 +115,7 @@ export const VeripassUserInformation = ({ account, look }) => {
         form={
           <PeopleFormGrid>
             <PeopleAutocomplete
+              isDense
               label={fields.country}
               placeholder={placeholders.country}
               options={countries}
@@ -124,6 +128,7 @@ export const VeripassUserInformation = ({ account, look }) => {
             />
             {ADDRESS_TEXT_FIELDS.map((field) => (
               <PeopleField
+                isDense
                 key={field}
                 label={fields[field]}
                 placeholder={placeholders[field]}

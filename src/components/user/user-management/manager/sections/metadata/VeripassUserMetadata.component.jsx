@@ -10,6 +10,7 @@ import { PanelSectionHeading, PanelText } from '../../shell/VeripassUserPanelEle
 import { USER_SECTIONS } from '../../user-manager-flow';
 import { METADATA_BAGS, METADATA_ERRORS } from '../../user-metadata-values';
 import { useUserMetadata } from './useUserMetadata.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const BAGS = Object.values(METADATA_BAGS);
 const VIEW_TEMPLATE = '220px minmax(0, 1fr)';
@@ -46,9 +47,9 @@ const BagView = ({ rows, look }) => {
             component="dd"
             sx={{
               margin: 0,
-              fontSize: 15,
-              lineHeight: '22px',
-              fontWeight: 600,
+              fontSize: 13,
+              lineHeight: '18px',
+              fontWeight: TYPE_WEIGHTS.strong,
               color: colors.ink,
               overflowWrap: 'anywhere',
             }}

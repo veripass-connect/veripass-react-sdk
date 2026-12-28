@@ -446,7 +446,12 @@ test('the texts of a locale take the replacements of the host, by a locale or by
 
 test("a person's own portal is offered on their own account, and nowhere it makes no sense", () => {
   assert.equal(personalPortalUrlOf({ isOwn: true, currentOrigin: 'https://product.example' }), 'https://me.veripass.com.co');
-  assert.equal(personalPortalUrlOf({ isOwn: false }), '');
+  assert.equal(personalPortalUrlOf({ isOwn: true, username: 'laura.rojas' }), 'https://me.veripass.com.co/laura.rojas');
+  assert.equal(
+    personalPortalUrlOf({ url: 'https://portal.example/account', isOwn: true, username: 'laura.rojas' }),
+    'https://portal.example/account',
+  );
+  assert.equal(personalPortalUrlOf({ isOwn: false, username: 'laura.rojas' }), '');
   assert.equal(personalPortalUrlOf({ url: '', isOwn: true }), '');
   assert.equal(personalPortalUrlOf({ url: 'javascript:alert(1)', isOwn: true }), '');
   assert.equal(personalPortalUrlOf({ isOwn: true, currentOrigin: 'https://me.veripass.com.co' }), '');

@@ -12,6 +12,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 
 import { ACCESS_TONES } from '../access-theme';
+import { TYPE_WEIGHTS, lookOf } from '@constants/compact-look';
 
 const TONE_ICONS = {
   error: ErrorOutlineIcon,
@@ -28,7 +29,7 @@ export const AccessHeading = ({ title, lead = '', colors, headingRef = null }) =
       component="h1"
       ref={headingRef}
       tabIndex={-1}
-      sx={{ margin: 0, fontSize: 28, lineHeight: '34px', fontWeight: 700, color: colors.ink, outline: 'none' }}
+      sx={{ margin: 0, fontSize: 28, lineHeight: '34px', fontWeight: TYPE_WEIGHTS.title, color: colors.ink, outline: 'none' }}
     >
       {title}
     </Box>
@@ -65,7 +66,7 @@ export const AccessField = ({ id, label, error = '', type = 'text', colors, copy
               onClick={() => setIsShown((shown) => !shown)}
               onMouseDown={(event) => event.preventDefault()}
               edge="end"
-              sx={{ width: 44, height: 44, color: colors.soft }}
+              sx={{ width: 44, height: lookOf('field', '44px'), color: colors.soft }}
             >
               {isShown ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
             </IconButton>
@@ -74,10 +75,10 @@ export const AccessField = ({ id, label, error = '', type = 'text', colors, copy
       }}
       sx={{
         '& .MuiOutlinedInput-root': {
-          height: 46,
+          height: lookOf('field', '46px'),
           borderRadius: '6px',
           fontFamily: 'inherit',
-          fontSize: 15,
+          fontSize: lookOf('text', '15px'),
           color: colors.ink,
           backgroundColor: colors.surface,
           '& fieldset': { borderColor: colors.line },
@@ -87,6 +88,8 @@ export const AccessField = ({ id, label, error = '', type = 'text', colors, copy
         },
         '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--veripass-ui-text-disabled, rgba(0, 0, 0, 0.38))' },
         '& .MuiInputAdornment-root .MuiTypography-root': { color: colors.soft },
+        // The gap of the border answers to the label, not to the text of the field.
+        '& .MuiOutlinedInput-notchedOutline legend': { fontSize: '0.75rem' },
         '& .MuiInputLabel-root': { fontFamily: 'inherit', color: colors.soft },
         '& .MuiInputLabel-root.Mui-focused': { color: colors.accent },
         '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error': { color: colors.danger },
@@ -101,7 +104,7 @@ const buttonBase = {
   borderRadius: '8px',
   textTransform: 'none',
   fontFamily: 'inherit',
-  fontWeight: 600,
+  fontWeight: TYPE_WEIGHTS.strong,
   gap: '10px',
 };
 
@@ -114,8 +117,8 @@ export const AccessPrimaryButton = ({ children, isBusy = false, disabled = false
     aria-busy={isBusy || undefined}
     sx={{
       ...buttonBase,
-      height: 48,
-      fontSize: 16,
+      height: lookOf('field', '48px'),
+      fontSize: lookOf('text', '16px'),
       backgroundColor: colors.accent,
       color: colors.accentForeground,
       '&:hover': { backgroundColor: colors.accent, filter: 'brightness(1.15)' },
@@ -163,7 +166,14 @@ export const AccessSecondaryButton = ({
 );
 
 /** A link that acts in the screen is a button; one that leaves it is an anchor with its address. */
-export const AccessLink = ({ children, href = null, onClick = null, colors, size = 14, disabled = false }) => {
+export const AccessLink = ({
+  children,
+  href = null,
+  onClick = null,
+  colors,
+  size = lookOf('text', '14px'),
+  disabled = false,
+}) => {
   const sx = {
     // The text keeps its line; the padding only makes the target tall enough for a finger.
     padding: '4px 0',
@@ -173,7 +183,7 @@ export const AccessLink = ({ children, href = null, onClick = null, colors, size
     font: 'inherit',
     fontSize: size,
     lineHeight: '20px',
-    fontWeight: 600,
+    fontWeight: TYPE_WEIGHTS.strong,
     color: disabled ? colors.soft : colors.link,
     textDecoration: 'none',
     cursor: disabled ? 'default' : 'pointer',
@@ -228,8 +238,8 @@ export const AccessNotice = ({ tone = 'info', children }) => {
         borderRadius: '8px',
         backgroundColor: palette.background,
         color: palette.foreground,
-        fontSize: 14,
-        lineHeight: '20px',
+        fontSize: lookOf('text', '14px'),
+        lineHeight: lookOf('line', '20px'),
       }}
     >
       <Icon sx={{ fontSize: 18, marginTop: '1px', flex: 'none' }} aria-hidden="true" />
@@ -276,7 +286,7 @@ export const AccessIdentityChip = ({ email, changeLabel, onChange, colors }) => 
         backgroundColor: colors.accent,
         color: colors.accentForeground,
         fontSize: 13,
-        fontWeight: 600,
+        fontWeight: TYPE_WEIGHTS.strong,
         flex: 'none',
       }}
     >
@@ -367,7 +377,7 @@ export const AccessChoice = ({ id, label, options, value, onChange, disabled = f
                 color: colors.ink,
                 font: 'inherit',
                 fontSize: 14,
-                fontWeight: isChosen ? 600 : 400,
+                fontWeight: isChosen ? TYPE_WEIGHTS.strong : 400,
                 cursor: disabled ? 'default' : 'pointer',
                 opacity: disabled ? 0.6 : 1,
                 '&:hover': { borderColor: disabled || isChosen ? undefined : colors.soft },
@@ -392,7 +402,7 @@ export const AccessOption = ({ icon: Icon, title, hint, onClick, disabled = fals
     disabled={disabled}
     className="veripass-d-flex veripass-align-items-center veripass-w-100"
     sx={{
-      minHeight: 56,
+      minHeight: lookOf('option', '56px'),
       padding: '8px 12px',
       gap: '12px',
       border: `1px solid ${colors.hair}`,
@@ -416,7 +426,10 @@ export const AccessOption = ({ icon: Icon, title, hint, onClick, disabled = fals
       <Icon sx={{ fontSize: 18 }} />
     </Box>
     <Box component="span" className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-      <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>
+      <Box
+        component="span"
+        sx={{ fontSize: lookOf('text', '14px'), lineHeight: lookOf('line', '20px'), fontWeight: TYPE_WEIGHTS.strong }}
+      >
         {title}
       </Box>
       <Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: colors.soft }}>
@@ -538,14 +551,17 @@ export const AccessPerson = ({ initials, name = '', email = '', colors }) => (
         backgroundColor: colors.accent,
         color: colors.accentForeground,
         fontSize: 18,
-        fontWeight: 600,
+        fontWeight: TYPE_WEIGHTS.strong,
       }}
     >
       {initials}
     </Box>
     <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       {name && (
-        <Box component="span" sx={{ fontSize: 16, lineHeight: '22px', fontWeight: 600, color: colors.ink, ...ellipsis }}>
+        <Box
+          component="span"
+          sx={{ fontSize: 16, lineHeight: '22px', fontWeight: TYPE_WEIGHTS.strong, color: colors.ink, ...ellipsis }}
+        >
           {name}
         </Box>
       )}

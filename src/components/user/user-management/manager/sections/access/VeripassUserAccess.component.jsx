@@ -30,6 +30,7 @@ import {
   roleTextOf,
   scopeTextOf,
 } from './VeripassUserAccessDialogs.component';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const DIALOGS = Object.freeze({ addRole: 'addRole', applyProfile: 'applyProfile', addOrganization: 'addOrganization' });
 
@@ -241,7 +242,7 @@ const OrganizationDetail = ({
       {!hasAnyRole && <PanelText colors={colors}>{copy.access.noRoles}</PanelText>}
       {layers.throughProduct && (
         <AccessNotice tone="warn">
-          <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
+          <Box component="span" sx={{ display: 'block', fontWeight: TYPE_WEIGHTS.strong }}>
             {fill(copy.access.throughProductTitle, { organization: organizationName })}
           </Box>
           {fill(copy.access.throughProduct, {
@@ -268,7 +269,10 @@ const OrganizationDetail = ({
           },
         ].map((group) => (
           <Box key={group.key} className="veripass-d-flex veripass-flex-column" sx={{ gap: '2px' }}>
-            <Box component="h4" sx={{ margin: 0, fontSize: 14, lineHeight: '20px', fontWeight: 600, color: colors.soft }}>
+            <Box
+              component="h4"
+              sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: TYPE_WEIGHTS.strong, color: colors.soft }}
+            >
               {group.title}
             </Box>
             {!group.roles.length && !group.teamRoles.length && (

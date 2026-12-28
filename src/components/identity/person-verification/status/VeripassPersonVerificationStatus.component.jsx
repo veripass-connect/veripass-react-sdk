@@ -39,6 +39,7 @@ import {
 } from '../shared/verification-flow';
 import { usePersonVerificationRequests } from './usePersonVerificationRequests.hook';
 import { usePersonVerificationStatus } from './usePersonVerificationStatus.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const LEVEL_LOOKS = Object.freeze({
   [VERIFICATION_LEVELS.unverified]: { title: 'unverifiedTitle', lead: 'unverifiedLead' },
@@ -116,12 +117,12 @@ export const PersonVerificationAssurance = ({ level, copy, colors }) => {
       }}
     >
       <Box className="veripass-d-flex veripass-justify-content-between veripass-align-items-baseline" sx={{ gap: '12px' }}>
-        <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: colors.ink }}>
+        <Box component="span" sx={{ fontSize: 13, fontWeight: TYPE_WEIGHTS.strong, color: colors.ink }}>
           {copy.status.assuranceTitle}
         </Box>
         <Box
           component="span"
-          sx={{ fontSize: 13, fontWeight: 700, color: reached < 0 ? colors.soft : ACCESS_TONES.done.foreground }}
+          sx={{ fontSize: 13, fontWeight: TYPE_WEIGHTS.title, color: reached < 0 ? colors.soft : ACCESS_TONES.done.foreground }}
         >
           {value}
         </Box>
@@ -215,7 +216,7 @@ export const PersonVerificationCardView = ({ record, copy, colors, locale = 'en'
               margin: 0,
               fontSize: 18,
               lineHeight: '24px',
-              fontWeight: 600,
+              fontWeight: TYPE_WEIGHTS.strong,
               color: colors.ink,
               [IN_PANEL]: PANEL_BLOCK_TITLE_SX,
             }}
@@ -229,7 +230,7 @@ export const PersonVerificationCardView = ({ record, copy, colors, locale = 'en'
               fontSize: 12.5,
               lineHeight: '18px',
               color: colors.soft,
-              [IN_PANEL]: { fontSize: 14, lineHeight: '20px' },
+              [IN_PANEL]: { fontSize: 13, lineHeight: '18px' },
             }}
           >
             {lead}
@@ -302,7 +303,7 @@ export const PersonVerificationNotice = ({ tone = '', icon: Icon, title, lead = 
     >
       <Icon aria-hidden="true" sx={{ fontSize: 20, flex: 'none', color: ink }} />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ flex: 1, minWidth: 0 }}>
-        <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: ink }}>
+        <Box component="span" sx={{ fontSize: 14, lineHeight: '20px', fontWeight: TYPE_WEIGHTS.title, color: ink }}>
           {title}
         </Box>
         {lead && (

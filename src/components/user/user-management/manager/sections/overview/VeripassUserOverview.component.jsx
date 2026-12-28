@@ -16,6 +16,7 @@ import { NAVIGATION_TARGETS, USER_SECTIONS } from '../../user-manager-flow';
 import { roleTextOf } from '../access/VeripassUserAccessDialogs.component';
 import { whenTextOf, whereTextOf } from '../activity/VeripassUserActivity.component';
 import { useUserOverview } from './useUserOverview.hook';
+import { TYPE_WEIGHTS } from '@constants/compact-look';
 
 const ONE_COLUMN = `@container ${PANEL_CONTAINER} (max-width: 660px)`;
 const TASKS_HEIGHT = 150;
@@ -63,7 +64,7 @@ const Tasks = ({ tasks, onSection, look }) => {
             }}
           >
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Box component="h4" sx={{ margin: 0, fontSize: 15, lineHeight: '22px', fontWeight: 700 }}>
+              <Box component="h4" sx={{ margin: 0, fontSize: 13, lineHeight: '18px', fontWeight: TYPE_WEIGHTS.strong }}>
                 {copy.overview[`${task.key}Title`]}
               </Box>
               <PanelText colors={colors}>{copy.overview[`${task.key}Text`]}</PanelText>
@@ -167,10 +168,18 @@ const Organizations = ({ access, teams, account, look }) => {
 
   return (
     <Box className="veripass-d-flex" sx={{ gap: '14px' }}>
-      <PeopleAvatar name={name} id={shown.id} src={shown.logoSrc} size={44} isSquare colors={colors} />
+      <PeopleAvatar name={name} id={shown.id} src={shown.logoSrc} size={36} isSquare colors={colors} />
       <Box className="veripass-d-flex veripass-flex-column" sx={{ minWidth: 0, gap: '6px' }}>
         <Box>
-          <Box sx={{ fontSize: 15, lineHeight: '22px', fontWeight: 700, color: colors.ink, overflowWrap: 'anywhere' }}>
+          <Box
+            sx={{
+              fontSize: 13,
+              lineHeight: '18px',
+              fontWeight: TYPE_WEIGHTS.strong,
+              color: colors.ink,
+              overflowWrap: 'anywhere',
+            }}
+          >
             {name}
           </Box>
           {roles.length > 0 && <PanelText colors={colors}>{namesPhraseOf(roles, locale)}</PanelText>}
@@ -228,12 +237,20 @@ const Recent = ({ events, look }) => {
           sx={{ justifyContent: 'space-between', gap: '16px' }}
         >
           <Box sx={{ minWidth: 0 }}>
-            <Box sx={{ fontSize: 15, lineHeight: '21px', fontWeight: 600, color: colors.ink, overflowWrap: 'anywhere' }}>
+            <Box
+              sx={{
+                fontSize: 13,
+                lineHeight: '18px',
+                fontWeight: TYPE_WEIGHTS.strong,
+                color: colors.ink,
+                overflowWrap: 'anywhere',
+              }}
+            >
               {event.what || copy.activity.unnamed}
             </Box>
             <PanelText colors={colors}>{whereTextOf(event, copy)}</PanelText>
           </Box>
-          <Box component="span" sx={{ flex: 'none', fontSize: 14, lineHeight: '21px', color: colors.soft }}>
+          <Box component="span" sx={{ flex: 'none', fontSize: 12, lineHeight: '18px', color: colors.soft }}>
             {whenTextOf(event.at, look)}
           </Box>
         </Box>
@@ -326,15 +343,15 @@ export const VeripassUserOverview = ({ account, services, host, session, look, o
           display: 'grid',
           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           alignItems: 'start',
-          gap: '28px 40px',
+          gap: '24px 40px',
           [ONE_COLUMN]: { gridTemplateColumns: 'minmax(0, 1fr)' },
         }}
       >
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '28px', minWidth: 0 }}>
+        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '24px', minWidth: 0 }}>
           {where}
           {isRecentShown && rest}
         </Box>
-        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '28px', minWidth: 0 }}>
+        <Box className="veripass-d-flex veripass-flex-column" sx={{ gap: '24px', minWidth: 0 }}>
           {isRecentShown ? (
             <Block
               {...shared}
