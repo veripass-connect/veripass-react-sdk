@@ -21,7 +21,15 @@ import { VeripassUserSecurity } from './sections/security/VeripassUserSecurity.c
 import { VeripassUserSensitive } from './sections/sensitive/VeripassUserSensitive.component';
 import { VeripassUserVerification } from './sections/verification/VeripassUserVerification.component';
 import { VeripassUserManagerShell } from './shell/VeripassUserManagerShell.component';
-import { NAVIGATION_TARGETS, USER_EVENTS, USER_SECTIONS, contractSignUrlOf, sectionOfHash } from './user-manager-flow';
+import {
+  NAVIGATION_TARGETS,
+  PUBLIC_PROFILE_ORIGIN,
+  USER_EVENTS,
+  USER_SECTIONS,
+  contractSignUrlOf,
+  personalPortalUrlOf,
+  sectionOfHash,
+} from './user-manager-flow';
 import { userManagerCopyOf } from './user-manager.copy';
 import { useUserAccount } from './useUserAccount.hook';
 
@@ -52,6 +60,8 @@ import { useUserAccount } from './useUserAccount.hook';
  *   read from the profile. Called with `{ account, isOwn, level }`.
  * @param {string} [props.verificationContinueUrl] The page of the host that mounts `VeripassPersonVerificationPhone`,
  *   so the face step can be continued on a phone from the verification of the own account.
+ * @param {string} [props.personalPortalUrl='https://me.veripass.com.co'] The portal where a person manages their own Veripass account.
+ *   It is offered on the own account only. An empty text does not offer it.
  * @param {{ ids: Array<string>, isAdmin: boolean }} [props.viewer] Who looks, when the host knows it better than the session.
  * @param {{ id: string, name: string }} [props.organization] The organization of who looks, when the host knows it.
  * @param {boolean} [props.canEdit] Overrides who may change the account: by default its owner and a platform administrator.
@@ -70,6 +80,7 @@ const VeripassUserManager = ({
   onEvent = null,
   renderVerification = null,
   verificationContinueUrl = '',
+  personalPortalUrl = PUBLIC_PROFILE_ORIGIN,
   viewer = null,
   organization = null,
   canEdit = undefined,
@@ -170,6 +181,11 @@ const VeripassUserManager = ({
       isFramed={isFramed}
       onNavigate={onNavigate}
       userId={userId}
+      personalPortalUrl={personalPortalUrlOf({
+        url: personalPortalUrl,
+        isOwn: account.isOwn,
+        currentOrigin: window.location.origin,
+      })}
     >
       {account.account && sections[section]()}
     </VeripassUserManagerShell>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Box } from '@mui/material';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 
 import { PANEL_TITLE_SX } from '@constants/theme';
 import { fill } from '@components/auth/access/shared/access.copy';
@@ -33,7 +34,7 @@ const AVATAR_SIZE = 40;
 
 const groupOf = (section) => SECTION_GROUPS.find((group) => group.sections.includes(section));
 
-const Header = ({ account, look }) => {
+const Header = ({ account, look, personalPortalUrl }) => {
   const { copy, colors } = look;
   const name = account.name || copy.shell.nameless;
 
@@ -67,6 +68,20 @@ const Header = ({ account, look }) => {
       <Box sx={{ flex: 'none', [PEOPLE_NARROW]: { display: 'none' } }}>
         <PeopleVerificationMark level={account.level} copy={copy} colors={colors} />
       </Box>
+      {personalPortalUrl && (
+        <PeopleButton
+          colors={colors}
+          component="a"
+          href={personalPortalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={copy.shell.personalPortalLabel}
+          lead={<OpenInNewOutlinedIcon sx={{ fontSize: 16 }} />}
+          sx={{ flex: 'none', [PEOPLE_NARROW]: { width: '100%' } }}
+        >
+          {copy.shell.personalPortal}
+        </PeopleButton>
+      )}
     </PeopleCard>
   );
 };
@@ -169,6 +184,7 @@ const SectionPicker = ({ section, onSection, look }) => {
  * @param {boolean} props.isFramed Draws the page behind.
  * @param {Function} [props.onNavigate] The host's way to its own pages. Without it "Back to the list" is not drawn.
  * @param {string} props.userId
+ * @param {string} [props.personalPortalUrl] The person's own portal, or '' when it is not offered.
  */
 export const VeripassUserManagerShell = ({
   account,
@@ -178,6 +194,7 @@ export const VeripassUserManagerShell = ({
   isFramed,
   onNavigate = null,
   userId,
+  personalPortalUrl = '',
   children,
 }) => {
   const { copy, colors } = look;
@@ -214,7 +231,7 @@ export const VeripassUserManagerShell = ({
         )}
         {account.state === LOAD_STATES.ready && (
           <>
-            <Header account={account} look={look} />
+            <Header account={account} look={look} personalPortalUrl={personalPortalUrl} />
             <Box
               className="veripass-d-flex"
               sx={{

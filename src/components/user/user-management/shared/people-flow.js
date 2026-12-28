@@ -123,7 +123,8 @@ export function verificationOf(profile = {}) {
 
 const millisecondsOf = (moment) => {
   const value = typeof moment === 'object' && moment !== null ? moment.timestamp : moment;
-  const milliseconds = typeof value === 'number' ? value : Date.parse(value);
+  // The service keeps some moments as digits in a text ("1798425862488"), which no date parser reads.
+  const milliseconds = typeof value === 'number' || /^\d+$/.test(value) ? Number(value) : Date.parse(value);
 
   return Number.isFinite(milliseconds) && milliseconds > 0 ? milliseconds : null;
 };

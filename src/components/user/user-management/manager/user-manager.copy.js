@@ -60,6 +60,8 @@ export const USER_MANAGER_COPY = {
       noAccessText: 'It does not exist or is not part of an organization you manage.',
       back: 'Back to the list',
       nameless: 'Account without a name',
+      personalPortal: 'My Veripass portal',
+      personalPortalLabel: 'My Veripass portal, opens in another tab',
     },
     verification: { verified: 'Verified', identified: 'Identified, not verified', none: 'Not verified' },
     overview: {
@@ -717,6 +719,8 @@ export const USER_MANAGER_COPY = {
       noAccessText: 'No existe o no hace parte de una organización que administres.',
       back: 'Volver a la lista',
       nameless: 'Cuenta sin nombre',
+      personalPortal: 'Mi portal de Veripass',
+      personalPortalLabel: 'Mi portal de Veripass, se abre en otra pestaña',
     },
     verification: { verified: 'Verificada', identified: 'Identificada, sin verificar', none: 'Sin verificar' },
     overview: {
@@ -1373,6 +1377,8 @@ export const USER_MANAGER_COPY = {
       noAccessText: '该账户不存在，或不属于你管理的组织。',
       back: '返回列表',
       nameless: '未命名账户',
+      personalPortal: '我的 Veripass 门户',
+      personalPortalLabel: '我的 Veripass 门户，在新标签页中打开',
     },
     verification: { verified: '已验证', identified: '已识别，未验证', none: '未验证' },
     overview: {

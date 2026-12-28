@@ -39,6 +39,7 @@ import {
   readActivity,
   readContracts,
   sectionOfHash,
+  personalPortalUrlOf,
 } from '../src/components/user/user-management/manager/user-manager-flow.js';
 import { USER_MANAGER_COPY, userManagerCopyOf } from '../src/components/user/user-management/manager/user-manager.copy.js';
 import { LOAD_STATES } from '../src/components/user/user-management/shared/people-flow.js';
@@ -441,4 +442,12 @@ test('the texts of a locale take the replacements of the host, by a locale or by
     USER_MANAGER_COPY.es.shell.navigation,
   );
   assert.equal(USER_MANAGER_COPY.es.shell.back, 'Volver a la lista');
+});
+
+test("a person's own portal is offered on their own account, and nowhere it makes no sense", () => {
+  assert.equal(personalPortalUrlOf({ isOwn: true, currentOrigin: 'https://product.example' }), 'https://me.veripass.com.co');
+  assert.equal(personalPortalUrlOf({ isOwn: false }), '');
+  assert.equal(personalPortalUrlOf({ url: '', isOwn: true }), '');
+  assert.equal(personalPortalUrlOf({ url: 'javascript:alert(1)', isOwn: true }), '');
+  assert.equal(personalPortalUrlOf({ isOwn: true, currentOrigin: 'https://me.veripass.com.co' }), '');
 });

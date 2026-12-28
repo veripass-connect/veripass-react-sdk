@@ -8,6 +8,7 @@ import {
   SAVE_OUTCOMES,
   VERIFICATION_LEVELS,
   avatarHueOf,
+  momentOf,
   dateInputToMoment,
   documentEndOf,
   firstNameOf,
@@ -170,4 +171,12 @@ test('countries are offered by name in the language of the screen', () => {
   assert.deepEqual(findCountry(spanish, { name: 'Colombia' }), { code: 'CO', name: 'Colombia' });
   assert.deepEqual(findCountry(spanish, { code: '', name: 'Gran Colombia' }), { code: '', name: 'Gran Colombia' });
   assert.equal(findCountry(spanish, {}), null);
+});
+
+test('a moment kept as digits in a text is read like a number', () => {
+  assert.equal(momentOf({ timestamp: '1798425862488' }), 1798425862488);
+  assert.equal(momentOf({ timestamp: 1798425862488 }), 1798425862488);
+  assert.equal(momentOf('2026-12-27T00:00:00.000Z'), Date.parse('2026-12-27T00:00:00.000Z'));
+  assert.equal(momentOf({}), null);
+  assert.equal(momentOf(null), null);
 });

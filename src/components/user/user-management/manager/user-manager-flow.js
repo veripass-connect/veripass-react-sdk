@@ -364,6 +364,18 @@ export function personOf(entity) {
 
 export const PUBLIC_PROFILE_ORIGIN = 'https://me.veripass.com.co';
 
+/**
+ * The person's own portal (their vault, passkeys, devices and approvals), or '' when it is not offered: the account is
+ * somebody else's, the host said no (`personalPortalUrl=""`), or the host is that portal.
+ */
+export function personalPortalUrlOf({ url = PUBLIC_PROFILE_ORIGIN, isOwn = false, currentOrigin = '' } = {}) {
+  if (!isOwn || !/^https?:\/\//i.test(url || '')) {
+    return '';
+  }
+
+  return new URL(url).origin === currentOrigin ? '' : url;
+}
+
 /** The public address of a person, by their username, or '' when they have none. */
 export const publicProfileUrlOf = (username, origin = PUBLIC_PROFILE_ORIGIN) => {
   const handle = textOf(username).trim();
